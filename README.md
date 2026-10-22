@@ -93,21 +93,6 @@ El resto de letras no se tocan, así que se lee igual de bien incluso a 14 px.
 
 Archivos, instalación y licencia: [`diseno/fuente-kodelo-grotesk/`](diseno/fuente-kodelo-grotesk/LEEME.md).
 
-## Puesta en marcha
-
-Todo se desarrolla y se despliega en una máquina virtual de Linux Mint (VirtualBox) en el portátil del autor. ¿Primera vez? Sigue [`EMPEZAR_AQUI.txt`](EMPEZAR_AQUI.txt).
-
-En la Terminal de Linux Mint:
-
-```bash
-git clone git@github.com:JordiBasconParrilla/KODELO.git
-cd KODELO/app
-./kodelo.sh instalar   # solo la primera vez; después, cerrar sesión y volver a entrar
-./kodelo.sh dev        # web en http://localhost:8080
-```
-
-Resumen técnico: [`app/DESPLIEGUE.md`](app/DESPLIEGUE.md)
-
 ## Tecnologías
 
 | Capa | Tecnología |
@@ -133,7 +118,3 @@ Resumen técnico: [`app/DESPLIEGUE.md`](app/DESPLIEGUE.md)
 - [ ] Tienda, inventario y administración contra la API.
 - [ ] KODY con IA (chat y ayudas en el duelo).
 - [ ] Despliegue final con HTTPS y pruebas de rendimiento.
-
-## Historial
-
-Ver [`bitacora/CHANGELOG.md`](bitacora/CHANGELOG.md).
