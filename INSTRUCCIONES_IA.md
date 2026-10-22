@@ -28,7 +28,8 @@ Por cada mensaje de Jordi, añade al archivo de la sesión una sección con este
 
 ## Al terminar una tarea
 
-1. Añade una fila arriba del todo en `bitacora/CHANGELOG.md`, con la versión siguiente y el enlace a la sesión.
+1. Registra cada cambio en `docs/cambios/AAAA-MM-DD.md` siguiendo la plantilla de `docs/cambios/README.md`.
+1. Si sube de versión, añade una fila arriba del todo en `bitacora/CHANGELOG.md`, con la versión siguiente y el enlace a la sesión.
 2. Si se corrige algún punto de `docs/analisis/`, márcalo como hecho (`[x]`).
 3. Haz commit con un mensaje claro en español y súbelo (push).
 

@@ -42,6 +42,7 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 │   ├── presentacion/         Presentación del anteproyecto
 │   ├── investigacion/        Investigación de herramientas
 │   ├── analisis/             Revisiones del proyecto
+│   ├── cambios/              Registro de todos los cambios, un archivo por día
 │   ├── decisiones/           Decisiones técnicas tomadas (frontend, IA, entrega)
 │   ├── despliegue/           Bitácora de la máquina virtual
 │   ├── prototipo-antiguo/    Primer prototipo (KODELO-Ejemplo), para el antes y después
