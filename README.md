@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/recursos/BannerProyecto.png" alt="Banner del proyecto KODELO" width="100%">
+</p>
+
 <h1 align="center">KODELO</h1>
 
 <p align="center">
@@ -10,10 +14,6 @@
   <b>Proyecto Intermodular — I.E.S. Isidro de Arcenegui y Carmona</b><br>
   <b>Autor:</b> Jordi Bascón Parrilla | <b>Tutor:</b> Javier Atoche Ortega<br>
   <b>Fecha de defensa:</b> Mayo 2027 (por confirmar)
-</p>
-
-<p align="center">
-  <img src="diseno/fuente-kodelo-grotesk/kodelo-grotesk-muestra.png" alt="Muestra de la fuente Kodelo Grotesk" width="100%">
 </p>
 
 ---
@@ -44,7 +44,8 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 │   ├── analisis/             Revisiones del proyecto
 │   ├── decisiones/           Decisiones técnicas tomadas (frontend, IA, entrega)
 │   ├── despliegue/           Bitácora de la máquina virtual
-│   └── recursos/             Imágenes (banner, KODY…)
+│   ├── prototipo-antiguo/    Primer prototipo (KODELO-Ejemplo), para el antes y después
+│   └── recursos/             Banner, imágenes de KODY y logos
 ├── bitacora/                 Trabajo con IA                                → bitacora/README.md
 │   ├── prompts/              Una ficha por sesión con cada prompt
 │   └── CHANGELOG.md          Historial de versiones

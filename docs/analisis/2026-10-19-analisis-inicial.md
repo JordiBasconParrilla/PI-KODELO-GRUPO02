@@ -11,7 +11,7 @@
 - Modelo de datos coherente: USUARIO, PROBLEMA, DUELO, ENTREGA, ITEM_TIENDA e INVENTARIO, con reglas de negocio sensatas.
 - Prototipo vistoso, con modo claro/oscuro, flujo completo y un editor de práctica con resaltado y detección de errores propios.
 
-## Fallos del prototipo antiguo (`KODELO-Ejemplo/js/app.js`)
+## Fallos del prototipo antiguo ([`docs/prototipo-antiguo/KODELO-Ejemplo/js/app.js`](../prototipo-antiguo/KODELO-Ejemplo/js/app.js))
 
 > El 21/10/2026 este prototipo se sustituyó por uno nuevo ([sesión 04](../../bitacora/prompts/2026-10-21-sesion-04.md)), que ya tiene en cuenta varios de estos puntos (Arena en oscuro, aviso al rendirse, tiempo empleado, equipar y desequipar, ranking por lenguaje). Quedan abiertos hasta que la lógica real esté en el servidor.
 

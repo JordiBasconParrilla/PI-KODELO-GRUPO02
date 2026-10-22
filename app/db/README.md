@@ -21,7 +21,7 @@ MySQL 8.4 ejecuta los scripts de `init/` **solo la primera vez** que crea la bas
 
 Usuarios de prueba (solo desarrollo): `usuario@prueba.com` y `admin@prueba.com`, contraseña `kodelo123` (guardada en bcrypt).
 
-Los ítems de ejemplo apuntan a imágenes `assets/…` del prototipo antiguo, que no están en este repositorio. Hay que cambiarlas cuando se suban las imágenes definitivas.
+Los ítems de ejemplo apuntan a imágenes `assets/…` del prototipo antiguo (están en `docs/prototipo-antiguo/KODELO-Ejemplo/assets/` y en `docs/recursos/`). Hay que actualizar las rutas cuando el frontend real sirva sus imágenes.
 
 ## Cambios que pide el prototipo nuevo (pendiente)
 

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KODELO</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="assets/logo-colores.png">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="screen-login">
+  <div class="login-shell">
+    <div class="login-left">
+      <img src="assets/nombre-negro.2.png" style="height:42px;background:#fff;border-radius:10px;padding:4px 10px" alt="KODELO">
+      <h1>Compite.<br>Programa.<br>Gana.</h1>
+      <p>Duelos <b>1v1 en tiempo real:</b> mismo problema, dos devs, un ganador.</p>
+      <img class="kody" src="assets/Kody.3d.png" alt="KODY">
+      <div class="login-feats"><div>⚔️ Matchmaking por ELO</div><div>🛒 Tienda de cosméticos</div><div>🧪 Sandbox Docker &lt;3s</div><div>🦊 KODY, mascota IA</div></div>
+    </div>
+    <div class="login-right">
+      <h2>Iniciar sesión</h2><p style="color:var(--mut);font-size:13px">Cuenta demo ya rellenada. Pulsa <b>Entrar</b>.</p>
+      <form id="loginForm">
+        <label>Correo electrónico</label><input id="email" type="email" value="Usuario@prueba.com" required>
+        <label>Contraseña</label><input id="pass" type="password" value="1234" required>
+        <p id="loginError" class="hidden" style="color:#c0392b">Usa Usuario@prueba.com / 1234</p>
+        <div style="display:flex;gap:10px;margin-top:14px"><button class="btn" style="flex:1" type="submit">Entrar a la arena →</button></div>
+      </form>
+      <p style="font-size:12px;color:var(--mut)">Recuperar Cuenta</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="shell hidden" id="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img src="assets/logo-colores.png" alt="K"></div>
+    <button class="side-btn active" data-view="view-overview" title="Menú">▦</button>
+    <button class="side-btn" data-view="view-arena" title="Arena">🗂</button>
+    <button class="side-btn" data-view="view-practice" title="Practicar">⌨️</button>
+    <button class="side-btn" data-view="view-historial" title="Historial">📊</button>
+    <button class="side-btn" data-view="view-tienda" title="Tienda">📦</button>
+    <button class="side-btn" data-view="view-perfil" title="Perfil">👤</button>
+    <div class="side-spacer"></div>
+    <button class="side-btn" onclick="location.reload()" title="Salir">⏻</button>
+  </aside>
+
+  <main class="main">
+    <div class="main-head">
+      <h2>Overview</h2>
+      <span class="user-chip" style="margin-left:auto"></span>
+      <button class="icon-btn">🔍</button>
+      <button class="icon-btn">🔔<span class="dot"></span></button>
+      <button class="theme-btn" id="themeBtn">🌙 Oscuro</button>
+      <div class="user-chip"><img id="chipAvatar" src="assets/Kody-2d.png"><span id="chipName">Kodeler_042</span> ▾</div>
+    </div>
+
+    <!-- OVERVIEW = MENÚ -->
+    <section id="view-overview">
+      <div class="sec-title"><h3>Hola, <span id="helloName">Kodeler</span> — ¿duelo? ⚔️</h3></div>
+      <div class="sec-title"><h3>Mi ELO</h3><span style="flex:1"></span><h3>Tus modos</h3><span style="flex:.2"></span></div>
+      <div class="ov-grid">
+        <div class="elo-card"><small>Balance ELO</small><br><b>$ <span id="eloBig">1.200</span></b><span class="badge-dark">+18 ELO</span><br><small>Puntuación competitiva</small><br><canvas id="spark" width="300" height="80" style="width:100%"></canvas><div class="mini-filters"><span>1H</span><span>24H</span><b>1W</b><span>1M</span><span>ALL</span></div></div>
+        <div class="asset" style="background:var(--purple)">☕ Java<small>ELO 1210</small><b>+0.14%</b><div class="row"><span class="coin">J</span><span class="up">● two-sum listo</span></div></div>
+        <div class="asset" style="background:var(--green)">🐍 Python<small>ELO 1195</small><b>+0.31%</b><div class="row"><span class="coin">P</span><span class="up">● palíndromo listo</span></div></div>
+        <div class="asset" style="background:var(--yellow)">🗄 SQL<small>ELO 1205</small><b>+0.27%</b><div class="row"><span class="coin">S</span><span class="up">● ranking listo</span></div></div>
+      </div>
+
+      <div class="pillnav"><button data-view="view-overview" class="active">⚔️ Jugar</button><button data-view="view-tienda">🛒 Tienda · ◉ <span id="stCoins">1250</span></button><button data-view="view-historial">📊 Historial · <span id="stWins">7W</span></button><button data-view="view-perfil">👤 Perfil</button><button data-view="view-practice">⌨️ Practicar</button></div>
+      <div class="play-grid">
+        <div class="play"><div style="font-size:36px">🎲</div><h4>Emparejamiento aleatorio</h4><p>Cola pública por ELO con rango dinámico y problema adaptado al ELO medio. Al pulsar elegirás Java / SQL / Python / HTML.</p><button class="btn" id="btnQuick">Buscar partida aleatoria</button></div>
+        <div class="play"><div style="font-size:36px">🔗</div><h4>Duelo por enlace</h4><p>Sala privada con código de invitación para retar directo.</p><div style="display:flex;gap:8px"><button class="btn" id="btnPrivate">Crear sala</button><input id="joinCode" placeholder="KODELO-XXXX" style="flex:1"></div><button class="btn ghost" id="btnJoinCode" style="margin-top:8px">Unirse con código</button></div>
+      </div>
+
+      <div class="mid-grid" style="margin-top:12px">
+        <div class="table-card"><div class="sec-title"><h3>La arena sube +2.4%</h3><span style="flex:1"></span><small style="color:var(--mut)">24h ▾ · Top ELO ▾</small></div>
+          <table><thead><tr><th>Rival</th><th>ELO</th><th>Último</th><th>Winrate</th><th>★</th></tr></thead><tbody id="rankTable"></tbody></table>
+        </div>
+        <div class="promo"><h3>Gana <span>puntos</span><br>con KODY Earn!</h3><p>Victoria = +120 puntos. Canjéalos por avatares, marcos y fondos en la tienda.</p><button class="btn lime" data-view="view-tienda">Abrir tienda</button><br><img src="assets/Kody-2d.png" style="width:110px;border-radius:14px;margin-top:12px" alt="KODY"></div>
+      </div>
+    </section>
+
+    <!-- TIENDA -->
+    <section id="view-tienda" class="hidden">
+      <div class="sec-title"><h3>🛒 Tienda KODELO</h3></div>
+      <p style="color:var(--mut);font-size:13px">Avatares, marcos y fondos por puntos. Equipa lo comprado.</p>
+      <div class="shop" id="shopGrid"></div>
+      <h4>🎒 Inventario</h4><div id="invList" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section id="view-historial" class="hidden">
+      <div class="sec-title"><h3>📊 Historial y ELO</h3></div>
+      <p id="histStats" style="color:var(--mut)"></p>
+      <canvas id="eloChart" width="400" height="150" style="width:100%;max-width:560px;background:var(--card2);border:1px solid var(--line);border-radius:12px"></canvas>
+      <div class="table-card" style="margin-top:12px"><table><thead><tr><th>Rival</th><th>Lenguaje</th><th>Resultado</th><th>ELO</th><th>Tiempo</th></tr></thead><tbody id="histTable"></tbody></table></div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="view-perfil" class="hidden">
+      <div class="sec-title"><h3>👤 Perfil</h3></div>
+      <div class="panel"><label>Nombre</label><input id="profName"><label>Bio</label><input id="profBio"><div style="margin-top:12px"><button class="btn" id="btnSaveProf">Guardar</button></div></div>
+    </section>
+
+    <!-- PRACTICA -->
+    <section id="view-practice" class="hidden">
+      <div class="sec-title"><h3>⌨️ Editor de práctica</h3><span style="flex:1"></span>
+        <select id="practiceLang" style="width:auto;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)">
+          <option value="Java">☕ Java</option><option value="Python">🐍 Python</option><option value="SQL">🗄 SQL</option><option value="HTML">🌐 HTML</option>
+        </select></div>
+      <p style="color:var(--mut);font-size:13px">Escribe y el código se colorea como en Visual Studio Code. Solo práctica, sin timer ni rival. Atajo: Tab indenta, Ctrl+Enter ejecuta.</p>
+      <div class="panel"><h4>⌨️ Código · <small id="practiceStatus" style="color:var(--mut)"></small></h4>
+        <div class="code-editor">
+          <div class="code-gutter" id="practiceGutter">1</div>
+          <pre id="hlPre" aria-hidden="true"><code id="hlCode"></code></pre>
+          <textarea id="practiceEditor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Escribe tu código aquí…"></textarea>
+        </div>
+        <div id="practiceErrors" class="err-list"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="practiceRun">▶ Ejecutar</button><button class="btn ghost" id="practiceCopy">⧉ Copiar</button><button class="btn ghost" id="practiceClear">🗑 Limpiar</button></div>
+        <div class="console" id="practiceConsole"></div>
+      </div>
+    </section>
+
+    <!-- ARENA -->
+    <section id="view-arena" class="hidden">
+      <div class="sec-title"><h3 id="aTitle">Arena</h3><span style="flex:1"></span><span class="timer" id="timer">10:00</span><button class="btn ghost" id="btnQuit">✕ Salir</button></div>
+      <p id="aMeta" style="color:var(--mut);font-size:13px"></p>
+      <div class="arena-grid">
+        <div>
+          <div class="panel"><h4>📄 Enunciado · <span id="aDiff">Media</span></h4><p class="ink" id="aEnunciado"></p><pre class="code" id="aIO"></pre><h4>Ejemplos</h4><div id="aExamples"></div><h4>Restricciones</h4><ul id="aLimits"></ul></div>
+          <div class="panel" style="margin-top:12px"><h4>👾 <span id="aRival">Rival</span></h4><div class="bar"><i id="rivalBar"></i></div><small id="rivalPct">0%</small><h4 style="margin-top:10px">🦊 KODY</h4><p class="ink" id="aKody"></p><button class="btn ghost" id="btnHint" style="width:100%">Pedir pista</button></div>
+        </div>
+        <div class="panel"><h4>⌨️ Espacio de trabajo</h4>
+          <div class="ed-wrap"><div id="lines">1</div><textarea id="editor" spellcheck="false"></textarea></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" id="btnRun">▶ Ejecutar</button><button class="btn" id="btnSubmit">🚀 Submit</button><button class="btn danger" id="btnSurrender">Rendirse</button></div>
+          <div class="console" id="console"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">KODELO · Grupo 02 · Proyecto Intermodular · © JordiBascon 2026</div>
+  </main>
+</div>
+
+<!-- MODALES -->
+<div class="overlay hidden" id="modalLang"><div class="modal"><h3>Elige lenguaje</h3><p style="color:var(--mut)">Mismo reto para ambos rivales.</p>
+<div class="langs"><button class="lang" data-lang="Java"><b>☕ Java</b><br><small>Two Sum · HashMap</small></button><button class="lang" data-lang="SQL"><b>🗄 SQL</b><br><small>Top ELO · JOIN</small></button><button class="lang" data-lang="Python"><b>🐍 Python</b><br><small>Palíndromo</small></button><button class="lang" data-lang="HTML"><b>🌐 HTML</b><br><small>Card KODY</small></button></div>
+<button class="btn ghost" data-close="modalLang" style="margin-top:12px;width:100%">Cancelar</button></div></div>
+<div class="overlay hidden" id="modalSearch"><div class="modal" style="text-align:center"><h3>Buscando rival…</h3><p id="searchInfo"></p><button class="btn danger" id="btnCancelSearch">Cancelar</button></div></div>
+<div class="overlay hidden" id="modalPrivate"><div class="modal"><h3>Sala privada</h3><div class="codebox" id="roomCode">KODELO-XXXX</div><input id="roomLink" readonly value="" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="btnCopy">Copiar enlace</button><button class="btn" id="btnSimJoin">Simular rival</button></div><p id="privateStatus"></p><button class="btn ghost" data-close="modalPrivate" style="width:100%">Cerrar</button></div></div>
+<div class="overlay hidden" id="modalResult"><div class="modal" style="text-align:center"><h2 id="resTitle">🏆 ¡VICTORIA!</h2><p id="resDetail"></p><img src="assets/Kody.3d-2.jpg" style="width:130px;border-radius:14px" alt="Kody"><div><button class="btn" id="btnResMenu" style="margin-top:12px">Volver al menú</button></div></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/highlight.js"></script>
+</body>
+</html>

@@ -1,9 +1,15 @@
 # Recursos gráficos
 
-Imágenes del proyecto. Van aquí:
+| Ruta | Qué es |
+| --- | --- |
+| `BannerProyecto.png` | Banner del README principal |
+| `kody/kody-2d.png` | KODY en 2D |
+| `kody/kody-2d-retro.jpg` | KODY 2D, versión retro |
+| `kody/kody-3d.png` | KODY en 3D |
+| `kody/kody-3d-hd.jpg` | KODY 3D en alta definición |
+| `logo/` | Logo de KODELO (color y negro) y el nombre en negro |
+| `fondo-selector-modo.png` | Fondo del selector de modo del prototipo antiguo |
 
-- `BannerProyecto.png`: banner del README.
-- Logo de KODELO y las versiones de KODY (2D, 3D) que usaba el prototipo antiguo en `assets/`.
+En el prototipo nuevo KODY es un dibujo provisional en SVG; estas imágenes son las que se usarán para sustituirlo y para los avatares de la tienda.
 
-> Pendiente de subir: estaban en el repositorio antiguo `PROYECTO` (`resources/`) y en `KODELO-Ejemplo/assets/`.
-> Cuando estén, se puede volver a poner el banner en la cabecera del `README.md` principal.
+Origen: repositorio `PROYECTO` (`resources/` y `ANTEPROYECTO/PRESENTACION/KODELO-Ejemplo/assets/`).
