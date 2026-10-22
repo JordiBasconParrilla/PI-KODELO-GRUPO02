@@ -4,7 +4,7 @@ Todo lo que define cómo se ve KODELO.
 
 | Carpeta | Contenido |
 | --- | --- |
-| [`prototipo/`](prototipo/README.md) | Qué pantallas y funciones tiene el prototipo navegable y las decisiones de diseño. El archivo en sí está en [`app/frontend/public/index.html`](../app/frontend/public/index.html), que es el que sirve Nginx |
+| [`prototipo/`](prototipo/README.md) | El prototipo navegable, [`kodelo-prototipo.html`](prototipo/kodelo-prototipo.html), y la descripción de sus pantallas y decisiones de diseño |
 | [`fuente-kodelo-grotesk/`](fuente-kodelo-grotesk/LEEME.md) | La fuente propia de KODELO: archivos para la web y para Word, el script que la genera y la licencia |
 
 ## Sistema visual

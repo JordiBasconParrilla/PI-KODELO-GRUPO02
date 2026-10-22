@@ -6,7 +6,7 @@ Imagen de Nginx que sirve la web y redirige `/api/` y `/ws` al contenedor de la 
 | --- | --- |
 | `Dockerfile` | `nginx:1.28-alpine` + la configuración + la carpeta `public/` |
 | `nginx.conf` | Sirve `public/`, proxy a `api:3000` en `/api/` y `/ws` (con *upgrade* para WebSockets) y cabeceras básicas de seguridad |
-| `public/index.html` | **El prototipo navegable de KODELO**, en un solo archivo (HTML + CSS + JS) |
+| `public/index.html` | Copia desplegada del prototipo navegable. El original está en [`diseno/prototipo/kodelo-prototipo.html`](../../diseno/prototipo/kodelo-prototipo.html) |
 | `public/fonts/` | Kodelo Grotesk en `.woff2` + `kodelo-grotesk.css` + licencia OFL, para servirla desde Nginx |
 
 ## El prototipo (`public/index.html`)

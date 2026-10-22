@@ -35,7 +35,7 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 │   ├── kodelo.sh             Atajos: instalar, dev, prod, parar, logs, bd…
 │   └── DESPLIEGUE.md         Resumen técnico del despliegue
 ├── diseno/                   Diseño visual                                 → diseno/README.md
-│   ├── prototipo/            Qué pantallas y funciones tiene el prototipo
+│   ├── prototipo/            kodelo-prototipo.html + descripción de sus pantallas
 │   └── fuente-kodelo-grotesk/  Fuente propia de KODELO (web, Word y script)
 ├── docs/                     Documentación                                 → docs/README.md
 │   ├── anteproyecto/         Anteproyecto (.docx y .pdf)
@@ -54,7 +54,7 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 
 ## Ver el prototipo
 
-El prototipo es un único archivo autocontenido: [`app/frontend/public/index.html`](app/frontend/public/index.html).
+El prototipo es un único archivo autocontenido: [`diseno/prototipo/kodelo-prototipo.html`](diseno/prototipo/kodelo-prototipo.html).
 
 - **Rápido:** descárgalo y ábrelo con doble clic en Firefox o Chrome.
 - **Con Docker** (como en la defensa): `cd app && ./kodelo.sh dev` y abre <http://localhost:8080>.

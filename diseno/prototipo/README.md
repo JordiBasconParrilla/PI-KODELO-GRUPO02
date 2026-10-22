@@ -1,8 +1,10 @@
 # Prototipo navegable
 
-**Archivo:** [`app/frontend/public/index.html`](../../app/frontend/public/index.html) (≈270 KB, un solo archivo con HTML, CSS y JavaScript sin framework).
+**Archivo:** [`kodelo-prototipo.html`](kodelo-prototipo.html), en esta misma carpeta (≈270 KB, un solo archivo con HTML, CSS y JavaScript sin framework).
 
-Ábrelo con doble clic o con `./kodelo.sh dev` → <http://localhost:8080>. Los datos son de ejemplo y el login acepta cualquier cosa.
+Descárgalo y ábrelo con doble clic en Firefox o Chrome.
+
+La web que sirve Nginx es una copia: `app/frontend/public/index.html`. Si cambias el prototipo, cópialo también allí (`cp diseno/prototipo/kodelo-prototipo.html app/frontend/public/index.html`) y se verá en <http://localhost:8080> con `./kodelo.sh dev`. Los datos son de ejemplo y el login acepta cualquier cosa.
 
 ## Menú lateral
 
