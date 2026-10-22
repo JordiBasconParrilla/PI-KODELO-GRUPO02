@@ -1,0 +1,7 @@
+# Fuerza saltos de línea de Linux en los scripts aunque se editen en Windows
+# (si no, bash falla con errores tipo "$'\r': command not found")
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.yml  text eol=lf
+*.conf text eol=lf
+Dockerfile text eol=lf

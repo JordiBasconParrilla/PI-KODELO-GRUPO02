@@ -1,0 +1,7 @@
+/* Kodelo Grotesk — fuente propia de KODELO, derivada de Space Grotesk (SIL OFL 1.1).
+   Uso: <link rel="stylesheet" href="/fonts/kodelo-grotesk.css">  y  font-family: 'Kodelo Grotesk'
+   Glifo de KODY: &#xE000;   ·   Ligadura: escribe </> y se dibuja como un solo signo */
+@font-face { font-family: 'Kodelo Grotesk'; src: url('kodelo-grotesk-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kodelo Grotesk'; src: url('kodelo-grotesk-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kodelo Grotesk'; src: url('kodelo-grotesk-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kodelo Grotesk'; src: url('kodelo-grotesk-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }

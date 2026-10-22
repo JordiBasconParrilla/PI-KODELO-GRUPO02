@@ -1,0 +1,11 @@
+# Secretos
+.env
+
+# Dependencias y builds
+node_modules/
+dist/
+
+# Sistema / editor
+.DS_Store
+.vscode/
+*.log

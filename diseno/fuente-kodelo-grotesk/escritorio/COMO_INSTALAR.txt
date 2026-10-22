@@ -1,0 +1,40 @@
+KODELO GROTESK — CÓMO INSTALARLA PARA WORD
+==========================================
+
+Archivos:
+  KodeloGrotesk-Regular.ttf    (400)
+  KodeloGrotesk-Medium.ttf     (500)
+  KodeloGrotesk-SemiBold.ttf   (600)
+  KodeloGrotesk-Bold.ttf       (700)
+
+WINDOWS
+  1. Descomprime el zip (clic derecho -> "Extraer todo"). Desde dentro del
+     zip no se instala bien.
+  2. Selecciona los 4 archivos .ttf -> clic derecho -> "Instalar para todos
+     los usuarios" (o "Instalar").
+  3. Cierra Word por completo y vuelve a abrirlo.
+
+MAC
+  1. Descomprime el zip.
+  2. Doble clic en cada .ttf -> "Instalar tipo de letra" (se abre Catálogo
+     tipográfico).
+  3. Cierra Word (Cmd+Q) y vuelve a abrirlo.
+
+EN WORD
+  - "Kodelo Grotesk" es la fuente normal. El botón N (negrita) usa la Bold.
+  - "Kodelo Grotesk Medium" y "Kodelo Grotesk SemiBold" aparecen como
+    fuentes aparte en la lista: úsalas para títulos.
+  - Sugerencia para la memoria: títulos en Kodelo Grotesk SemiBold o Bold,
+    y el texto en Kodelo Grotesk a 11-12 pt.
+  - La cara de KODY: Insertar -> Símbolo -> Más símbolos, fuente Kodelo
+    Grotesk, código de carácter E000 (o escribe E000 y pulsa Alt+X).
+  - La ligadura </> sale sola al escribir esos tres caracteres seguidos
+    (si no, Fuente -> Avanzado -> Ligaduras: "Estándar").
+
+ENVIAR EL DOCUMENTO A OTRO PC (por ejemplo, al tutor)
+  Si el otro PC no tiene la fuente, Word la sustituirá por otra. Para que se
+  vea igual:
+  - Archivo -> Opciones -> Guardar -> marca "Incrustar fuentes en el archivo".
+  - O mejor, entrega la versión final en PDF: la fuente va dentro.
+
+Licencia: SIL Open Font License 1.1 (ver OFL.txt). Derivada de Space Grotesk.
