@@ -1,0 +1,10 @@
+---
+title: MER conceptual de KODELO
+---
+erDiagram
+    USUARIO ||--o{ INVENTARIO : posee
+    ITEM_TIENDA ||--o{ INVENTARIO : "aparece en"
+    USUARIO }o--o{ DUELO : "participa (2 por duelo)"
+    PROBLEMA ||--o{ DUELO : "se usa en"
+    DUELO ||--o{ ENTREGA : recibe
+    USUARIO ||--o{ ENTREGA : envia
