@@ -4,6 +4,7 @@ Aquí se apunta **todo cambio** que se haga en el proyecto: código, diseño, ba
 
 | Archivo | Resumen |
 | --- | --- |
+| [`2026-10-26.md`](2026-10-26.md) | Anteproyecto reordenado según el enunciado y diagrama ER completo |
 | [`2026-10-22.md`](2026-10-22.md) | Repositorio KODELO en GitHub, contenido de PROYECTO y README |
 | [`2026-10-21.md`](2026-10-21.md) | Prototipo navegable nuevo y fuente Kodelo Grotesk |
 | [`2026-10-20.md`](2026-10-20.md) | Bitácora de la máquina virtual con formato profesional |

@@ -8,3 +8,4 @@ Lo que se ha decidido en las sesiones de trabajo y por qué, para no tener que v
 | [`lenguajes-y-juez.md`](lenguajes-y-juez.md) | 7 lenguajes, ELO por lenguaje, tres tipos de juez y alcance del MVP |
 | [`kody-ia.md`](kody-ia.md) | Qué hace KODY, qué API de IA usar y cómo integrarla sin exponer la clave |
 | [`entrega.md`](entrega.md) | Qué enviar al tutor y cómo entregar la parte de Docker |
+| [`modelo-datos.md`](modelo-datos.md) | Tablas del modelo de datos, con su diagrama E-R, y las decisiones pendientes |

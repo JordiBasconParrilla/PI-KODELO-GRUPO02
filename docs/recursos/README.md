@@ -9,6 +9,8 @@
 | `kody/kody-3d-hd.jpg` | KODY 3D en alta definición |
 | `logo/` | Logo de KODELO (color y negro) y el nombre en negro |
 | `fondo-selector-modo.png` | Fondo del selector de modo del prototipo antiguo |
+| `KODELO_diagrama_ER.png` | Diagrama E-R completo (12 entidades), para el anteproyecto |
+| `kodelo_diagrama_er.html` | Mismo diagrama en HTML interactivo (se abre en el navegador) |
 
 En el prototipo nuevo KODY es un dibujo provisional en SVG; estas imágenes son las que se usarán para sustituirlo y para los avatares de la tienda.
 

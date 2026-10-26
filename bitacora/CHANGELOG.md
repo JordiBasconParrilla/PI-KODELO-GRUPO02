@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 26/10/2026 | `v2.9` | Anteproyecto reordenado según el enunciado (sin quitar contenido) con el MER nuevo; diagrama ER completo de 12 entidades y documento de decisiones del modelo de datos. | [Sesión 06](prompts/2026-10-26-sesion-06.md) |
 | 22/10/2026 | `v2.8` | README: apartado de la tipografía, sin puesta en marcha ni historial. Nueva carpeta `docs/cambios/` para registrar todos los cambios. | [Sesión 05](prompts/2026-10-22-sesion-05.md) |
 | 22/10/2026 | `v2.7` | Traído todo el repositorio antiguo `PROYECTO`: anteproyecto, presentación (recuperada del historial de Git), investigación, banner, imágenes de KODY y logos, y el prototipo `KODELO-Ejemplo` en `docs/prototipo-antiguo/`. Prototipo nuevo también como archivo propio en `diseno/prototipo/kodelo-prototipo.html`. | [Sesión 05](prompts/2026-10-22-sesion-05.md) |
 | 22/10/2026 | `v2.6` | Repositorio privado `KODELO` en GitHub con todo lo hecho en los chats: prototipo como `app/frontend/public/index.html`, fuente en `diseno/` y `public/fonts/`, decisiones técnicas en `docs/decisiones/`, bitácora de la máquina virtual en texto, sesiones 02–05 y un `README.md` por carpeta. `EMPEZAR_AQUI.txt` ya no usa el zip. | [Sesión 05](prompts/2026-10-22-sesion-05.md) |
