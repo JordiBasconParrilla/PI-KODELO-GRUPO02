@@ -1,6 +1,6 @@
 # Modelo de datos (MER / relacional de KODELO)
 
-Versión del 26/10/2026. Diagrama: `diseno/diagramas/kodelo_diagrama_er.html` y `docs/recursos/KODELO_diagrama_ER.png`.
+Versión del 26/10/2026. Diagrama: `docs/recursos/KODELO_diagrama_ER.png`.
 
 ## Tablas
 
