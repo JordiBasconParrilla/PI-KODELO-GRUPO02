@@ -2,9 +2,7 @@
 
 | Archivo | Qué es |
 | --- | --- |
-| `Anteproyecto.docx` | Documento editable |
-| `Anteproyecto.pdf` | Versión para entregar |
-| `Anteproyecto_KODELO_reorganizado.docx` | Versión ordenada según el enunciado, con el MER nuevo (26/10/2026) |
+| `Anteproyecto_KODELO_reorganizado.docx` | Anteproyecto ordenado según el enunciado, con el MER nuevo (26/10/2026). Único documento vigente; la versión anterior está en el historial de Git |
 
 Contiene el análisis de requisitos por actor (RF-U, RF-S, RF-A), los requisitos no funcionales (latencia < 200 ms, ejecución < 3 s, 30 s de margen de reconexión, Arena en oscuro…), el modelo E-R (USUARIO, PROBLEMA, DUELO, ENTREGA, ITEM_TIENDA, INVENTARIO) y el estado del arte.
 
