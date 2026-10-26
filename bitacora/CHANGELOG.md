@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 26/10/2026 | `v2.11` | Retirada la carpeta `app/` (Docker, API, base de datos) hasta que esté terminada; sigue en el historial de Git. | [Sesión 06](prompts/2026-10-26-sesion-06.md) |
 | 26/10/2026 | `v2.10` | Nueva versión del prototipo navegable (`diseno/prototipo/kodelo-prototipo.html`, copiada también a `app/frontend/public/index.html`). | [Sesión 06](prompts/2026-10-26-sesion-06.md) |
 | 26/10/2026 | `v2.9` | Anteproyecto reordenado según el enunciado (sin quitar contenido) con el MER nuevo; diagrama ER completo de 12 entidades y documento de decisiones del modelo de datos. | [Sesión 06](prompts/2026-10-26-sesion-06.md) |
 | 22/10/2026 | `v2.8` | README: apartado de la tipografía, sin puesta en marcha ni historial. Nueva carpeta `docs/cambios/` para registrar todos los cambios. | [Sesión 05](prompts/2026-10-22-sesion-05.md) |
