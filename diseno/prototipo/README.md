@@ -1,6 +1,6 @@
 # Prototipo navegable
 
-**Archivo:** [`kodelo-prototipo.html`](kodelo-prototipo.html), en esta misma carpeta (≈270 KB, un solo archivo con HTML, CSS y JavaScript sin framework).
+**Archivo:** [`kodelo-prototipo.html`](kodelo-prototipo.html), en esta misma carpeta (≈330 KB, un solo archivo con HTML, CSS y JavaScript sin framework).
 
 Descárgalo y ábrelo con doble clic en Firefox o Chrome.
 
