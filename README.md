@@ -27,39 +27,33 @@
 Cada carpeta tiene su propio `README.md` que explica qué contiene.
 
 ```text
-├── app/                      Aplicación y despliegue con Docker            → app/README.md
-│   ├── frontend/             Nginx + web (prototipo navegable y fuentes)
-│   ├── backend/              API REST + WebSockets (Node.js 24 + Express)
-│   ├── db/init/              Esquema y datos de ejemplo (MySQL 8.4)
-│   ├── scripts/              Instalación de Docker en Linux Mint
-│   ├── kodelo.sh             Atajos: instalar, dev, prod, parar, logs, bd…
-│   └── DESPLIEGUE.md         Resumen técnico del despliegue
 ├── diseno/                   Diseño visual                                 → diseno/README.md
 │   ├── prototipo/            kodelo-prototipo.html + descripción de sus pantallas
 │   └── fuente-kodelo-grotesk/  Fuente propia de KODELO (web, Word y script)
 ├── docs/                     Documentación                                 → docs/README.md
-│   ├── anteproyecto/         Anteproyecto (.docx y .pdf)
+│   ├── anteproyecto/         Anteproyecto reorganizado según el enunciado (.docx)
 │   ├── presentacion/         Presentación del anteproyecto
 │   ├── investigacion/        Investigación de herramientas
 │   ├── analisis/             Revisiones del proyecto
 │   ├── cambios/              Registro de todos los cambios, un archivo por día
-│   ├── decisiones/           Decisiones técnicas tomadas (frontend, IA, entrega)
+│   ├── decisiones/           Decisiones técnicas, incluido el modelo de datos
 │   ├── despliegue/           Bitácora de la máquina virtual
 │   ├── prototipo-antiguo/    Primer prototipo (KODELO-Ejemplo), para el antes y después
-│   └── recursos/             Banner, imágenes de KODY y logos
+│   └── recursos/             Banner, imágenes de KODY, logos y diagramas (ER y MER conceptual)
 ├── bitacora/                 Trabajo con IA                                → bitacora/README.md
 │   ├── prompts/              Una ficha por sesión con cada prompt
 │   └── CHANGELOG.md          Historial de versiones
-├── EMPEZAR_AQUI.txt          Guía paso a paso: portátil → VirtualBox → Linux Mint → Docker
 └── INSTRUCCIONES_IA.md       Reglas para que cualquier IA continúe la bitácora
 ```
+
+La carpeta `app/` (Docker, API y base de datos) y la guía `EMPEZAR_AQUI.txt` están retiradas hasta que estén terminadas. Siguen en el historial de Git.
 
 ## Ver el prototipo
 
 El prototipo es un único archivo autocontenido: [`diseno/prototipo/kodelo-prototipo.html`](diseno/prototipo/kodelo-prototipo.html).
 
 - **Rápido:** descárgalo y ábrelo con doble clic en Firefox o Chrome.
-- **Con Docker** (como en la defensa): `cd app && ./kodelo.sh dev` y abre <http://localhost:8080>.
+- **Con Docker** (como en la defensa): pendiente, mientras se restaura la carpeta `app/`.
 
 Recorrido: Login (entra con cualquier dato) → Inicio → elegir lenguaje → Buscar rival → Arena → Resultado. El resto de pantallas, desde el menú lateral. Detalle en [`diseno/prototipo/README.md`](diseno/prototipo/README.md).
 
@@ -108,8 +102,9 @@ Archivos, instalación y licencia: [`diseno/fuente-kodelo-grotesk/`](diseno/fuen
 ## Estado
 
 - [x] Análisis de requisitos y estudio de viabilidad (anteproyecto).
-- [x] Diseño de la base de datos (esquema inicial en `app/db/init/`).
-- [x] Entorno de despliegue con Docker.
+- [x] Anteproyecto reorganizado según el enunciado, con el modelo de datos nuevo.
+- [x] Diseño de la base de datos: MER conceptual y lógico (`docs/recursos/`, `docs/decisiones/modelo-datos.md`).
+- [ ] Entorno de despliegue con Docker (carpeta `app/` pendiente de terminar).
 - [x] Prototipo navegable de todas las pantallas (usuario y administración).
 - [x] Identidad visual: fuente propia Kodelo Grotesk.
 - [ ] Separar el prototipo en archivos (`css/`, `js/`, una vista por pantalla).
