@@ -30,7 +30,12 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 ├── diseno/                   Diseño visual                                 → diseno/README.md
 │   ├── prototipo/            kodelo-prototipo.html + descripción de sus pantallas
 │   └── fuente-kodelo-grotesk/  Fuente propia de KODELO (web, Word y script)
+├── app/                      Aplicación: Docker, API, base de datos y web   → README de abajo
 ├── docs/                     Documentación                                 → docs/README.md
+│   ├── memoria/              Memoria de la Revisión 2 (PDF y Word)
+│   ├── planificacion/        Diagrama de Gantt (GanttProject)
+│   ├── pruebas/              Resultados de las pruebas del 6.4
+│   ├── proyecto/             Enunciado y rúbricas
 │   ├── anteproyecto/         Anteproyecto reorganizado según el enunciado (.docx)
 │   ├── presentacion/         Presentación del anteproyecto
 │   ├── investigacion/        Investigación de herramientas
@@ -46,7 +51,30 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 └── INSTRUCCIONES_IA.md       Reglas para que cualquier IA continúe la bitácora
 ```
 
-La carpeta `app/` (Docker, API y base de datos) y la guía `EMPEZAR_AQUI.txt` están retiradas hasta que estén terminadas. Siguen en el historial de Git.
+## Puesta en marcha
+
+Todo se hace en la Terminal de Linux Mint, dentro de la máquina virtual:
+
+```bash
+cd app
+chmod +x kodelo.sh
+./kodelo.sh instalar   # solo la primera vez; después, cerrar sesión y volver a entrar
+./kodelo.sh dev        # web en http://localhost:8080
+./kodelo.sh test       # pruebas unitarias con la cobertura
+```
+
+Usuarios de prueba (contraseña `kodelo123`): `usuario@prueba.com` (jugador), `admin@prueba.com` (administrador) y `moderador@prueba.com` (moderador).
+
+Para abrir la web desde el ordenador anfitrión, añade en VirtualBox una regla de reenvío de puertos: Configuración → Red → Adaptador 1 (NAT) → Avanzadas → Reenvío de puertos → TCP, anfitrión `127.0.0.1:8080`, invitado `8080`.
+
+| Carpeta de `app/` | Contenido |
+| --- | --- |
+| `docker-compose.yml` y `docker-compose.dev.yml` | Los 3 contenedores (web, api y db) en producción y los cambios para desarrollo |
+| `kodelo.sh` | Atajos: instalar, dev, prod, parar, logs, estado, bd, reset-bd y test |
+| `db/init/` | Esquema y datos de ejemplo de MySQL |
+| `backend/` | API REST y WebSockets (Node.js 24, Express 5 y ws), por capas: rutas, controladores, servicios y modelos |
+| `backend/test/` | Pruebas unitarias con node:test |
+| `frontend/` | Nginx y la web: Login, Inicio, Arena, Tienda y el panel de administración |
 
 ## Ver el prototipo
 

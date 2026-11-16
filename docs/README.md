@@ -2,6 +2,10 @@
 
 | Carpeta | Contenido |
 | --- | --- |
+| [`memoria/`](memoria/README.md) | Memoria de la Revisión 2 en PDF y Word |
+| [`planificacion/`](planificacion/README.md) | Diagrama de Gantt en GanttProject y su imagen |
+| [`pruebas/`](pruebas/README.md) | Resultados de las pruebas unitarias y de accesibilidad |
+| [`proyecto/`](proyecto/readme.md) | Enunciado del proyecto intermodular y rúbrica de la Revisión 2 |
 | [`anteproyecto/`](anteproyecto/README.md) | Anteproyecto (`.docx` y `.pdf`): requisitos, modelo E-R, estado del arte |
 | [`presentacion/`](presentacion/README.md) | Presentación del anteproyecto (`.pptx` y `.pdf`) |
 | [`investigacion/`](investigacion/README.md) | Investigación de herramientas (prueba de chat con Firebase) |
