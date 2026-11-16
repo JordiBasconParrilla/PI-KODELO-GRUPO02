@@ -7,6 +7,7 @@
 | `kody/kody-2d-retro.jpg` | KODY 2D, versión retro |
 | `kody/kody-3d.png` | KODY en 3D |
 | `kody/kody-3d-hd.jpg` | KODY 3D en alta definición |
+| `kody/frases-kody-365.txt` | Las 365 frases del día de KODY, una por cada día del año (fecha, número de día y frase) |
 | `logo/` | Logo de KODELO (color y negro) y el nombre en negro |
 | `fondo-selector-modo.png` | Fondo del selector de modo del prototipo antiguo |
 | `KODELO_diagrama_ER.png` | Diagrama E-R completo (12 entidades), para el anteproyecto |

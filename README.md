@@ -48,12 +48,19 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 ├── bitacora/                 Trabajo con IA                                → bitacora/README.md
 │   ├── prompts/              Una ficha por sesión con cada prompt
 │   └── CHANGELOG.md          Historial de versiones
+├── instalar-kodelo.sh       Instalador completo: Docker, el proyecto y el arranque, en un solo archivo
 └── INSTRUCCIONES_IA.md       Reglas para que cualquier IA continúe la bitácora
 ```
 
 ## Puesta en marcha
 
-Todo se hace en la Terminal de Linux Mint, dentro de la máquina virtual:
+Todo se hace en la Terminal de Linux Mint, dentro de la máquina virtual. La forma más rápida es el instalador, que instala Docker, copia el proyecto en `~/KODELO/kodelo` y lo arranca:
+
+```bash
+bash instalar-kodelo.sh
+```
+
+Si ya tienes Docker, también se puede arrancar a mano:
 
 ```bash
 cd app

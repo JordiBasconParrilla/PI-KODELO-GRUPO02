@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 16/11/2026 | `v3.1` | Instalador completo `instalar-kodelo.sh` (Docker, proyecto y arranque en un solo archivo) y las 365 frases del día de KODY en `docs/recursos/kody/`. | [Sesión 07](prompts/2026-11-16-sesion-07.md) |
 | 16/11/2026 | `v3.0` | Revisión 2: vuelve `app/` con la aplicación de la Revisión 1, 17 pruebas unitarias (`./kodelo.sh test`), 4 fallos corregidos (validación, contraste del modo oscuro y ARIA del login), y en `docs/` la memoria de la Revisión 2 (PDF y Word), el Gantt en GanttProject, los resultados de las pruebas, el enunciado v7.0.0 y la rúbrica. | [Sesión 07](prompts/2026-11-16-sesion-07.md) |
 | 26/10/2026 | `v2.11` | Retirada la carpeta `app/` (Docker, API, base de datos) hasta que esté terminada; sigue en el historial de Git. | [Sesión 06](prompts/2026-10-26-sesion-06.md) |
 | 26/10/2026 | `v2.10` | Nueva versión del prototipo navegable (`diseno/prototipo/kodelo-prototipo.html`, copiada también a `app/frontend/public/index.html`). | [Sesión 06](prompts/2026-10-26-sesion-06.md) |
