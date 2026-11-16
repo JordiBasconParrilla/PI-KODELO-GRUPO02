@@ -1493,8 +1493,56 @@ Los colores serán admin - amarillo, moderador - morado
 16.- Cuando entras a la pestaña Perfil en la ventana del buscador pone Usuario · Perfil · KODELO, cambialo que solo ponga Perfil · KODELO
 17.- KODY se superpone algunas veces al texto de su contenedor, siempre debe estar abajo del texto, botones...
 18.- Añade forma de cambiar el banner del perfil (sigue estando KODY) pero con fondos personalizados (los compras en la tienda, además se añade uno que valga 100.000 de ELO que permita subir la foto que quiera el usuario al banner
-19.- Con lo del banner que añadimos en el punto anterior, los administradores deben poder ver los banner, nombre, descripcion y foto de perfil de los usuarios para poder moderar correctamente los perfiles para que exista un espacio seguro sin fotos ni textos raros.
-20.- Diseña una textura para las monedas con la K del logo diseñado anteriormente y aplicala (enseñamela antes de aplicarla)
-21.- Ahora mismo en el repo hay un banner arriba del md principal, crea uno nuevo con temática de KODELO y ponlo eliminando el anterior
+19.- El banner del perfil es diferente al fondo de kody de inicio, por lo que deben ser cosméticos diferentes
+20.- Con lo del banner que añadimos en el punto anterior, los administradores deben poder ver los banner, nombre, descripcion y foto de perfil de los usuarios para poder moderar correctamente los perfiles para que exista un espacio seguro sin fotos ni textos raros.
+21.- Diseña una textura para las monedas con la K del logo diseñado anteriormente y aplicala (enseñamela antes de aplicarla)
+22.- Ahora mismo en el repo hay un banner arriba del md principal, crea uno nuevo con temática de KODELO y ponlo eliminando el anterior
 
 Por último: Añadimos todo esto al repositorio y a la memoria proporcionandome un ZIP con todo KODELO (la instalación y un manual.txt) y la memoria el pdf y word
+
+
+//NO AÑADIR NADA DE ESTO, SOLO SON APUNTES DE ADMINISTRACIÓN\\
+Comprobar la posibilidad de añadir un límite diario de competiciones por usuario (de 5 a 10) en el
+caso de que un usuario quiera practicar más puede adquirir un pase:
+	Pase a largo plazo(por semana, mes, 3 meses o año)
+	Pase a corto plazo(por horas o competiciones)
+Estos pases tendrían un costo real, por ejemplo el pase a largo plazo de 1 mes alomejor serían 4,99€,
+mientras que el pase a corto plazo de 1 hora sería 1€. 
+Obviamente sale mucho mas rentable que adquieran pases por día pero no podemos subir precios ya que si no
+los usuarios no adquiririan los pases.
+Precios orientativos:
+	-Pases a largo plazo:
+		- 1 semana:
+		- 1 mes:
+		- 3 meses:
+		- 1 año:
+	-Pases a corto plazo:
+		-Por horas:
+			- 1 hora:
+			- 12 horas:
+			- 24 horas:
+		-Por competiciones
+			- 10 competiciones:
+			- 25 competiciones:
+			- 50 competiciones:
+Con los pases se añadiria un nuevo menú de usuario llamado Pase donde se mostrarían las tarifas de estos
+y en el caso de que el usuario tenga adquirido uno saldría el que tiene con sus detalles y un botón de
+"Mejora tu pase", donde ahí saldrían los precios y detalles de los demás pases.
+Para los administradores se añadiría un menú para poder modificar los pases, podiendo cambiar desde el:
+	- Nombre del pase
+	- Precio del pase
+	- Qué incluye el pase
+os administradores desde el menú de perfile podrian ver quien tiene el pase y quien no y 
+proporcionar un pase a usuarios en forma de compensación por algún error.
+
+Tambien podriamos añadir un chat de soporte donde en el apartado de usuarios saldría en Inicio la opcion mientras que en
+el apartado de administración saldría en un nuevo menú.
+Este chat funcionaría así:
+	- Un usuario abre un hilo de soporte
+	- Mediante un canal de telegram se avisaría a todos los administradores y moderadores de que hay un hilo abierto
+	- El admin entraría mediante su usuario y comprobaría que es real la necesidad del usuario de soporte
+	- En este caso aprobaría el  hilo y mediante el canal se enviaría otro mensaje avisando a los demás admins y mods
+	de que el usuario está siendo atendido para que no se colapse
+	- Se abriría un chat interno en la web donde el usuario y el admin/mod hablan sobre el tema
+	- Al terminar el tema se cerraría el chat, para el usuarió se almacenaría en inicio en chats anteriores y para el
+	admin en el menú de soporte que se crearía
