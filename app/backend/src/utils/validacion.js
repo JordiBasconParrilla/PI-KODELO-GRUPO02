@@ -33,3 +33,17 @@ export function validarId(valor) {
   }
   return id;
 }
+
+export const LIMITES_HILO = { nombreMin: 2, nombreMax: 60, consultaMin: 10, consultaMax: 1000 };
+
+export function validarHilo({ nombre, consulta }) {
+  const nombreLimpio = typeof nombre === 'string' ? nombre.trim().replace(/\s+/g, ' ') : '';
+  const consultaLimpia = typeof consulta === 'string' ? consulta.trim() : '';
+  if (nombreLimpio.length < LIMITES_HILO.nombreMin || nombreLimpio.length > LIMITES_HILO.nombreMax) {
+    throw new HttpError(400, `Escribe tu nombre (entre ${LIMITES_HILO.nombreMin} y ${LIMITES_HILO.nombreMax} caracteres)`);
+  }
+  if (consultaLimpia.length < LIMITES_HILO.consultaMin || consultaLimpia.length > LIMITES_HILO.consultaMax) {
+    throw new HttpError(400, `La consulta debe tener entre ${LIMITES_HILO.consultaMin} y ${LIMITES_HILO.consultaMax} caracteres`);
+  }
+  return { nombre: nombreLimpio, consulta: consultaLimpia };
+}

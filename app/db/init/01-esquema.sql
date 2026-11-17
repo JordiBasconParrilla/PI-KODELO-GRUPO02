@@ -153,3 +153,16 @@ CREATE TABLE frase (
   CONSTRAINT uk_frase_dia UNIQUE (dia_del_anio),
   CONSTRAINT ck_frase_dia CHECK (dia_del_anio BETWEEN 1 AND 366)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE hilo (
+  id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  usuario_id INT UNSIGNED  NOT NULL,
+  nombre     VARCHAR(60)   NOT NULL,
+  consulta   VARCHAR(1000) NOT NULL,
+  fecha      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT pk_hilo PRIMARY KEY (id),
+  CONSTRAINT fk_hilo_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT ck_hilo_nombre CHECK (CHAR_LENGTH(nombre) BETWEEN 2 AND 60),
+  CONSTRAINT ck_hilo_consulta CHECK (CHAR_LENGTH(consulta) BETWEEN 10 AND 1000),
+  INDEX idx_hilo_usuario_fecha (usuario_id, fecha)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

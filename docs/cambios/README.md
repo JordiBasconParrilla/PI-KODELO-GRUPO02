@@ -4,7 +4,7 @@ Aquí se apunta **todo cambio** que se haga en el proyecto: código, diseño, ba
 
 | Archivo | Resumen |
 | --- | --- |
-| [`2026-11-17.md`](2026-11-17.md) | Preparación del canal de avisos de Telegram |
+| [`2026-11-17.md`](2026-11-17.md) | Canal de avisos de Telegram y nueva sección «Hilos» |
 | [`2026-11-16.md`](2026-11-16.md) | Revisión 2: app de la Revisión 1, pruebas unitarias, correcciones, memoria y Gantt |
 | [`2026-10-26.md`](2026-10-26.md) | Anteproyecto reordenado según el enunciado y diagrama ER completo |
 | [`2026-10-22.md`](2026-10-22.md) | Repositorio KODELO en GitHub, contenido de PROYECTO y README |

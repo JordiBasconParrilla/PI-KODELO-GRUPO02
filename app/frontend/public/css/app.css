@@ -116,6 +116,7 @@
 .icono--buscar { --icono: url('/img/iconos/buscar.svg'); }
 .icono--escudo { --icono: url('/img/iconos/escudo.svg'); }
 .icono--monedas { --icono: url('/img/iconos/monedas.svg'); }
+.icono--hilos { --icono: url('/img/iconos/hilos.svg'); }
 
 .nav__grupo {
   margin: 22px 0 8px;

@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 17/11/2026 | `v3.3` | Nueva sección **Hilos**: el usuario manda su nombre y su consulta, y llegan al canal de Telegram con su email, la fecha y la hora. Se guardan en la tabla nueva `hilo`. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
 | 17/11/2026 | `v3.2` | Preparado el canal de avisos de Telegram: variables en `.env.example`, pasadas a la API, y comando `./kodelo.sh telegram` para enviar un mensaje de prueba. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
 | 16/11/2026 | `v3.1` | Instalador completo `instalar-kodelo.sh` (Docker, proyecto y arranque en un solo archivo) y las 365 frases del día de KODY en `docs/recursos/kody/`. | [Sesión 07](prompts/2026-11-16-sesion-07.md) |
 | 16/11/2026 | `v3.0` | Revisión 2: vuelve `app/` con la aplicación de la Revisión 1, 17 pruebas unitarias (`./kodelo.sh test`), 4 fallos corregidos (validación, contraste del modo oscuro y ARIA del login), y en `docs/` la memoria de la Revisión 2 (PDF y Word), el Gantt en GanttProject, los resultados de las pruebas, el enunciado v7.0.0 y la rúbrica. | [Sesión 07](prompts/2026-11-16-sesion-07.md) |

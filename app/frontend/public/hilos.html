@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hilos · KODELO</title>
+  <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
+  <script src="/js/tema-inicial.js"></script>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/hilos.css">
+  <script type="module" src="/js/hilos.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="lateral" aria-label="Menú principal">
+      <a class="marca" href="/inicio">
+        <span class="marca__logo" aria-hidden="true">&lt;/&gt;</span>
+        <span class="marca__texto">KODELO</span>
+      </a>
+      <ul class="navegacion">
+        <li><a class="nav__enlace" href="/inicio"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nav__texto">Inicio</span></a></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nav__texto">Perfil</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El chat con KODY"><img src="/img/kody.svg" width="24" height="24" alt="" class="nav__kody"><span class="nav__texto">KODY</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nav__texto">Tienda</span></a></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nav__texto">Ranking</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nav__texto">Historial</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El modo práctica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nav__texto">Práctica</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/hilos" aria-current="page"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nav__texto">Hilos</span></a></li>
+      </ul>
+      <ul class="lateral__pie">
+        <li><button class="nav__enlace nav__enlace--tema" type="button" id="boton-tema"><span class="icono icono--luna" aria-hidden="true"></span><span class="nav__texto">Modo oscuro</span></button></li>
+        <li><button class="nav__enlace" type="button" id="boton-salir"><span class="icono icono--salir" aria-hidden="true"></span><span class="nav__texto">Cerrar sesión</span></button></li>
+      </ul>
+    </nav>
+
+    <main class="contenido">
+      <header class="cabecera-pagina cabecera-pagina--hilos">
+        <div>
+          <h1 class="cabecera-pagina__titulo">Hilos</h1>
+          <p class="cabecera-pagina__subtitulo">¿Tienes una duda, una consulta o has encontrado un error? Cuéntanoslo y te respondemos.</p>
+        </div>
+      </header>
+
+      <section class="tarjeta hilo-nuevo" aria-labelledby="titulo-nuevo">
+        <h2 class="hilos__titulo" id="titulo-nuevo">Abrir un hilo</h2>
+        <form class="hilo-nuevo__formulario" id="formulario-hilo" novalidate>
+          <div class="campo">
+            <label class="campo__etiqueta" for="nombre">Tu nombre</label>
+            <input class="campo__entrada" id="nombre" name="nombre" type="text" maxlength="60" autocomplete="name" placeholder="Por ejemplo, Ana García" required aria-describedby="error-nombre">
+            <p class="campo__error" id="error-nombre" aria-live="polite"></p>
+          </div>
+          <div class="campo">
+            <label class="campo__etiqueta" for="consulta">Asunto</label>
+            <textarea class="campo__entrada campo__entrada--area" id="consulta" name="consulta" rows="6" maxlength="1000" placeholder="Explica tu duda, consulta o el error que has visto" required aria-describedby="error-consulta contador"></textarea>
+            <div class="hilo-nuevo__ayuda">
+              <p class="campo__error" id="error-consulta" aria-live="polite"></p>
+              <span class="hilo-nuevo__contador" id="contador">0 / 1000</span>
+            </div>
+          </div>
+          <p class="hilo-nuevo__nota">Se enviará al equipo de KODELO junto con el correo de tu cuenta, la fecha y la hora.</p>
+          <button class="boton boton--principal hilo-nuevo__enviar" type="submit" id="boton-enviar">Enviar</button>
+        </form>
+      </section>
+
+      <section class="hilos" aria-labelledby="titulo-mios">
+        <h2 class="hilos__titulo" id="titulo-mios">Mis hilos</h2>
+        <ul class="hilos__lista" id="lista-hilos" aria-busy="true"></ul>
+        <p class="hilos__vacio" id="hilos-vacio" hidden>Todavía no has abierto ningún hilo.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

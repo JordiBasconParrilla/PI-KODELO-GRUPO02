@@ -3,6 +3,7 @@ import * as auth from '../controllers/auth-controller.js';
 import * as catalogo from '../controllers/catalog-controller.js';
 import * as problemas from '../controllers/problem-controller.js';
 import * as tienda from '../controllers/shop-controller.js';
+import * as hilos from '../controllers/thread-controller.js';
 import * as usuarios from '../controllers/user-controller.js';
 import { requiereSesion } from '../middlewares/auth-middleware.js';
 import { rutasAdmin } from './admin-routes.js';
@@ -24,5 +25,8 @@ rutas.get('/problemas/:id', requiereSesion, problemas.porId);
 rutas.get('/tienda', requiereSesion, tienda.listar);
 rutas.post('/tienda/:id/comprar', requiereSesion, tienda.comprar);
 rutas.post('/tienda/:id/equipar', requiereSesion, tienda.equipar);
+
+rutas.get('/hilos', requiereSesion, hilos.mios);
+rutas.post('/hilos', requiereSesion, hilos.abrir);
 
 rutas.use('/admin', requiereSesion, rutasAdmin);
