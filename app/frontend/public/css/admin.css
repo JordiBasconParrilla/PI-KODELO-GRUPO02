@@ -89,52 +89,9 @@
   margin-left: auto;
 }
 
-select.campo__entrada {
-  padding-right: 36px;
-  cursor: pointer;
-  appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-}
-
-textarea.campo__entrada {
-  height: auto;
-  min-height: 96px;
-  padding: 12px 15px;
-  line-height: 1.5;
-  resize: vertical;
-}
-
 .campo__entrada--codigo {
   font-family: var(--fuente-codigo);
   font-size: 13px;
-}
-
-.boton--pequeno {
-  height: 40px;
-  padding: 0 16px;
-  font-size: 14px;
-}
-
-.boton--secundario {
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-}
-
-.boton--secundario:hover:not(:disabled) {
-  background: var(--surface2);
-}
-
-.boton--peligro {
-  color: var(--white);
-  background: #d92d20;
-}
-
-.boton--peligro:hover:not(:disabled) {
-  background: #b42318;
 }
 
 .boton .icono {
@@ -475,83 +432,10 @@ textarea.campo__entrada {
   overflow-wrap: anywhere;
 }
 
-.dialogo {
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
-  padding: 0;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 24px 60px rgb(16 24 40 / 0.3);
-}
-
-.dialogo--ancho {
-  width: min(860px, calc(100vw - 32px));
-}
-
-.dialogo::backdrop {
-  background: rgb(16 24 40 / 0.55);
-}
-
-.dialogo form {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 50px);
-}
-
-.dialogo__cabecera {
-  padding: 22px 24px 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-.dialogo__titulo {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.dialogo__texto {
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.dialogo__cuerpo {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px 24px;
-  overflow-y: auto;
-}
-
-.dialogo__pie {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--border);
-}
-
-.dialogo__error {
-  margin: 0;
-}
-
 .fila-campos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
-}
-
-.campo__ayuda {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.campo__contador {
-  align-self: flex-end;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
 }
 
 .opciones {
@@ -688,7 +572,7 @@ textarea.campo__entrada {
 
 .frase-hoy {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   gap: 20px;
   align-items: center;
   margin-bottom: 24px;
@@ -696,6 +580,11 @@ textarea.campo__entrada {
   color: var(--hero-text);
   background: var(--panel);
   border-radius: var(--radio-grande);
+}
+
+.frase-hoy__kody {
+  width: 84px;
+  height: 80px;
 }
 
 .frase-hoy__etiqueta {

@@ -8,10 +8,11 @@ export function listar(usuarioId) {
 
 export function comprar(usuarioId, itemId) {
   return enTransaccion(async (conexion) => {
-    const saldo = await tienda.bloquearSaldo(conexion, usuarioId);
-    if (saldo === null) {
+    const cuenta = await tienda.bloquearSaldo(conexion, usuarioId);
+    if (!cuenta) {
       throw new HttpError(404, 'El usuario no existe');
     }
+    const ilimitadas = cuenta.rol === 'ADMIN';
 
     const item = await tienda.buscarItem(conexion, itemId);
     if (!item || !item.activo) {
@@ -20,14 +21,16 @@ export function comprar(usuarioId, itemId) {
     if (await tienda.loTiene(conexion, usuarioId, itemId)) {
       throw new HttpError(409, 'Ya tienes este ítem');
     }
-    if (saldo < item.precio) {
-      throw new HttpError(409, `Te faltan ${item.precio - saldo} monedas para comprar ${item.nombre}`);
+    if (!ilimitadas && cuenta.monedas < item.precio) {
+      throw new HttpError(409, `Te faltan ${item.precio - cuenta.monedas} monedas para comprar ${item.nombre}`);
     }
 
-    await tienda.cobrar(conexion, usuarioId, item.precio);
+    if (!ilimitadas) {
+      await tienda.cobrar(conexion, usuarioId, item.precio);
+    }
     await tienda.anadirAlInventario(conexion, usuarioId, itemId);
 
-    return { item: item.nombre, monedas: saldo - item.precio };
+    return { item: item.nombre, monedas: ilimitadas ? cuenta.monedas : cuenta.monedas - item.precio, monedasIlimitadas: ilimitadas };
   });
 }
 

@@ -1,8 +1,9 @@
 import { api, exigirSesion } from './api.js';
-import { iniciarBarraLateral, mostrarToast } from './barra-lateral.js';
+import { iniciarBarraLateral, mostrarToast, pintarMonedero } from './barra-lateral.js';
+import { KODY } from './kody.js';
+import { sigla as siglaDe } from './lenguajes.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
-const SIGLAS = { Python: 'PY', JavaScript: 'JS', Java: 'JAVA', PHP: 'PHP', SQL: 'SQL', HTML: 'HTML', CSS: 'CSS' };
 
 const $ = (id) => document.getElementById(id);
 
@@ -10,7 +11,35 @@ const estado = {
   perfil: null,
   lenguajes: [],
   seleccionado: null,
+  kody: null,
 };
+
+const ESTRECHO = window.matchMedia('(max-width: 720px)');
+
+function encajarKody() {
+  if (!estado.kody) return;
+  const hero = $('bienvenida');
+  if (ESTRECHO.matches) {
+    const texto = hero.querySelector('.bienvenida__texto');
+    const ocupado = texto.offsetTop + texto.offsetHeight + 8;
+    estado.kody.configurar({ escala: 0.72, zonaIzq: 0, zonaArr: Math.min(0.85, ocupado / hero.clientHeight) });
+  } else {
+    estado.kody.configurar({ escala: 1, zonaIzq: 0.55, zonaArr: 0 });
+  }
+}
+
+function montarKody() {
+  const hero = $('bienvenida');
+  estado.kody = KODY.montar(hero, {
+    modo: 'libre',
+    zonaIzq: 0.55,
+    id: 'Inicio',
+    saludo: () => (estado.perfil ? `¡Hola, ${estado.perfil.nick}!` : '¡Hola!'),
+    evitar: () => [...hero.querySelectorAll('.bienvenida__texto > *')],
+  });
+  encajarKody();
+  ESTRECHO.addEventListener('change', encajarKody);
+}
 
 function conSigno(numero) {
   if (numero > 0) return `+${numero}`;
@@ -31,7 +60,7 @@ function datosDe(nombre) {
 }
 
 function pintarCabecera() {
-  const { nick, monedas, racha, eloSemana, duelos, victorias, fraseDelDia } = estado.perfil;
+  const { nick, racha, eloSemana, duelos, victorias, fraseDelDia } = estado.perfil;
 
   $('saludo').textContent = `Hola, ${nick}. ¿Listo para el siguiente duelo?`;
   if (fraseDelDia) {
@@ -44,7 +73,7 @@ function pintarCabecera() {
   chipSemana.textContent = `${conSigno(eloSemana)} ELO esta semana`;
   chipSemana.className = `chip ${claseTendencia(eloSemana, 'chip')}`;
 
-  $('monedas').textContent = `${monedas.toLocaleString('es-ES')} monedas`;
+  pintarMonedero($('monedas'), estado.perfil);
   $('avatar').textContent = nick.charAt(0).toUpperCase();
   $('avatar').title = nick;
 
@@ -113,7 +142,7 @@ function crearBotonLenguaje({ lenguaje, elo }) {
 
   const sigla = document.createElement('span');
   sigla.className = 'lenguaje__sigla';
-  sigla.textContent = SIGLAS[lenguaje] ?? lenguaje.slice(0, 4).toUpperCase();
+  sigla.textContent = siglaDe(lenguaje);
 
   const nombre = document.createElement('span');
   nombre.className = 'lenguaje__nombre';
@@ -177,11 +206,14 @@ async function cargar() {
   pintarCabecera();
   pintarLenguajes();
   seleccionar(lenguajeInicial());
+  encajarKody();
+  setTimeout(() => estado.kody?.hacer('saludar'), 500);
 }
 
 if (exigirSesion()) {
   iniciarBarraLateral();
   iniciarSala();
+  montarKody();
   cargar()
     .catch((error) => mostrarToast(error.message, 'error'))
     .finally(() => document.querySelector('.contenido').removeAttribute('aria-busy'));

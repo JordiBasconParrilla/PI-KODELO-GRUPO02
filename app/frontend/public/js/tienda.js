@@ -1,5 +1,5 @@
 import { api, exigirSesion } from './api.js';
-import { iniciarBarraLateral, mostrarToast } from './barra-lateral.js';
+import { iniciarBarraLateral, mostrarToast, pintarMonedero } from './barra-lateral.js';
 
 const RAREZAS = {
   COMUN: ['COMÚN', ''],
@@ -20,11 +20,12 @@ const $ = (id) => document.getElementById(id);
 const estado = {
   items: [],
   monedas: 0,
+  ilimitadas: false,
   filtro: 'AVATAR',
 };
 
 function pintarMonedas() {
-  $('monedas').textContent = `${estado.monedas.toLocaleString('es-ES')} monedas`;
+  pintarMonedero($('monedas'), { monedas: estado.monedas, monedasIlimitadas: estado.ilimitadas });
 }
 
 function crearBoton(texto, clase, alPulsar) {
@@ -121,7 +122,8 @@ async function comprar(item, boton) {
     estado.monedas = resultado.monedas;
     pintarMonedas();
     await recargarItems();
-    mostrarToast(`¡Comprado! ${resultado.item} ya está en tu inventario. Te quedan ${resultado.monedas} monedas.`, 'ok');
+    const saldo = resultado.monedasIlimitadas ? 'Como administrador no gastas monedas.' : `Te quedan ${resultado.monedas} monedas.`;
+    mostrarToast(`¡Comprado! ${resultado.item} ya está en tu inventario. ${saldo}`, 'ok');
   } catch (error) {
     mostrarToast(error.message, 'error');
     boton.disabled = false;
@@ -167,6 +169,7 @@ function iniciarPestanas() {
 async function cargar() {
   const [perfil, items] = await Promise.all([api('/usuarios/yo'), api('/tienda')]);
   estado.monedas = perfil.monedas;
+  estado.ilimitadas = perfil.monedasIlimitadas;
   estado.items = items;
   $('avatar').textContent = perfil.nick.charAt(0).toUpperCase();
   $('avatar').title = perfil.nick;

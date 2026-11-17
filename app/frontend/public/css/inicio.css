@@ -1,4 +1,5 @@
 .bienvenida {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -72,51 +73,24 @@
   text-decoration: none;
 }
 
-.bienvenida__kody {
-  flex: none;
-  align-self: flex-start;
-  margin-top: -14px;
+.bienvenida .bienvenida__texto {
+  position: relative;
+  z-index: 3;
+  max-width: min(54%, 600px);
+  pointer-events: none;
 }
 
-.estadisticas {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
+.bienvenida__texto a {
+  pointer-events: auto;
 }
 
-.estadistica {
-  display: flex;
-  flex-direction: column;
-  min-height: 120px;
-  padding: 19px 23px;
-}
-
-.estadistica__titulo {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.estadistica__valor {
-  margin-top: 6px;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.estadistica__detalle {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.estadistica__detalle--sube {
-  color: var(--ok);
-}
-
-.estadistica__detalle--baja {
-  color: var(--ko);
+.bienvenida::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
 }
 
 .selector {
@@ -351,20 +325,16 @@
 
 @media (max-width: 720px) {
   .bienvenida {
-    padding: 24px;
+    padding: 24px 24px 170px;
   }
 
-  .bienvenida__kody {
-    display: none;
+  .bienvenida .bienvenida__texto {
+    max-width: none;
   }
 
   .bienvenida__boton {
     min-width: 0;
     width: 100%;
-  }
-
-  .estadisticas {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .selector__lista {

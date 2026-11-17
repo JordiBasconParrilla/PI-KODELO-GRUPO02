@@ -1,10 +1,12 @@
 import { api, exigirSesion } from './api.js';
+import { KODY } from './kody.js';
+import { DIFICULTADES, sigla } from './lenguajes.js';
 
 const DURACION_MS = 10 * 60 * 1000;
 const CLAVE_PARTIDA = 'kodelo.arena';
+const CLAVE_INTENTOS = 'kodelo.practica.intentos';
 const FACTOR_K = 32;
 
-const SIGLAS = { Python: 'PY', JavaScript: 'JS', Java: 'JAVA', PHP: 'PHP', SQL: 'SQL', HTML: 'HTML', CSS: 'CSS' };
 const ARCHIVOS = { Python: 'solucion.py', JavaScript: 'solucion.js', Java: 'Main.java', PHP: 'solucion.php', SQL: 'solucion.sql', HTML: 'index.html', CSS: 'estilos.css' };
 const PLANTILLAS = {
   Python: 'datos = input()\n',
@@ -13,13 +15,10 @@ const PLANTILLAS = {
   PHP: '<?php\n$entrada = trim(stream_get_contents(STDIN));\n',
   SQL: 'SELECT\n',
 };
-const DIFICULTADES = {
-  FACIL: ['Fácil', 'dificultad--facil'],
-  MEDIA: ['Media', 'dificultad--media'],
-  DIFICIL: ['Difícil', 'dificultad--dificil'],
-};
 
 const $ = (id) => document.getElementById(id);
+
+let kody = null;
 
 function cambioElo(propio, rival, resultado) {
   const esperado = 1 / (1 + 10 ** ((rival - propio) / 400));
@@ -194,25 +193,40 @@ function avisar(texto) {
   $('aviso-tests').textContent = texto;
 }
 
-function iniciarAcciones() {
-  const comprobar = (accion) => {
-    const codigo = $('codigo').value.trim();
-    if (!codigo || Object.values(PLANTILLAS).some((p) => p.trim() === codigo)) {
-      avisar(`Escribe tu solución antes de ${accion}la.`);
-      return;
-    }
-    avisar('Tu código está guardado. El juez que ejecuta las soluciones en un entorno aislado llega en la siguiente revisión: entonces aquí verás qué tests superas.');
-  };
-  $('boton-ejecutar').addEventListener('click', () => comprobar('ejecutar'));
-  $('boton-enviar').addEventListener('click', () => comprobar('enviar'));
+function codigoVacio() {
+  const codigo = $('codigo').value.trim();
+  return !codigo || Object.values(PLANTILLAS).some((p) => p.trim() === codigo);
+}
 
+function iniciarAyudas(practica) {
+  if (practica) {
+    $('contador-ayudas').textContent = 'ilimitadas';
+    $('puntos-ayudas').hidden = true;
+    $('mensaje-kody').textContent = 'En práctica no hay límite de ayudas. Pídeme una pista o que revise tu código cuando quieras.';
+  }
   document.querySelectorAll('[data-ayuda]').forEach((boton) => {
     boton.addEventListener('click', () => {
-      $('mensaje-kody').textContent = boton.dataset.ayuda === 'pista'
+      const pista = boton.dataset.ayuda === 'pista';
+      kody?.hacer(pista ? 'idea' : 'programar');
+      $('mensaje-kody').textContent = pista
         ? 'Las pistas con IA llegan en la siguiente revisión. De momento: vuelve a leer el ejemplo y piensa en los casos límite.'
         : 'La revisión de código con IA llega en la siguiente revisión. De momento: comprueba que lees la entrada y escribes la salida exactamente como en el ejemplo.';
     });
   });
+}
+
+function iniciarAcciones() {
+  const comprobar = (accion) => {
+    if (codigoVacio()) {
+      avisar(`Escribe tu solución antes de ${accion}la.`);
+      return;
+    }
+    kody?.hacer('programar');
+    avisar('Tu código está guardado. El juez que ejecuta las soluciones en un entorno aislado llega en la siguiente revisión: entonces aquí verás qué tests superas.');
+  };
+  $('boton-ejecutar').addEventListener('click', () => comprobar('ejecutar'));
+  $('boton-enviar').addEventListener('click', () => comprobar('enviar'));
+  iniciarAyudas(false);
 
   const dialogo = $('dialogo-rendirse');
   $('boton-rendirse').addEventListener('click', () => dialogo.showModal());
@@ -221,6 +235,52 @@ function iniciarAcciones() {
     sessionStorage.removeItem(CLAVE_PARTIDA);
     window.location.replace('/inicio');
   });
+}
+
+function leerIntentos(id) {
+  try {
+    return Number(localStorage.getItem(`${CLAVE_INTENTOS}.${id}`)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function guardarIntentos(id, intentos) {
+  try {
+    localStorage.setItem(`${CLAVE_INTENTOS}.${id}`, String(intentos));
+  } catch {}
+}
+
+function iniciarAccionesPractica(problema) {
+  let intentos = leerIntentos(problema.id);
+  $('intentos').textContent = intentos;
+
+  $('boton-ejecutar').addEventListener('click', () => {
+    if (codigoVacio()) {
+      avisar('Escribe tu solución antes de ejecutarla.');
+      return;
+    }
+    kody?.hacer('programar');
+    avisar('Tu código está guardado. Cuando llegue el juez, «Ejecutar» probará tu solución con los ejemplos.');
+  });
+  $('boton-enviar').addEventListener('click', () => {
+    if (codigoVacio()) {
+      avisar('Escribe tu solución antes de enviarla.');
+      return;
+    }
+    intentos += 1;
+    guardarIntentos(problema.id, intentos);
+    $('intentos').textContent = intentos;
+    kody?.hacer('programar');
+    $('correccion').textContent = `Intento ${intentos} guardado. El juez que corrige las soluciones llega en la siguiente revisión: entonces verás aquí qué tests superas y, si los pasas todos, ganarás tus monedas.`;
+    avisar('Tu código está guardado.');
+  });
+  iniciarAyudas(true);
+
+  const salir = $('boton-rendirse');
+  salir.textContent = 'Salir';
+  salir.classList.add('arena__rendirse--salir');
+  salir.addEventListener('click', () => window.location.assign('/practica'));
 }
 
 function terminarTiempo() {
@@ -252,13 +312,86 @@ function mostrarError(mensaje) {
   $('boton-rendirse').hidden = true;
 }
 
-async function cargar() {
-  const lenguaje = new URLSearchParams(location.search).get('lenguaje');
+function mostrarErrorPractica(mensaje) {
+  mostrarError(mensaje);
+  const volver = document.querySelector('.arena__error .boton');
+  volver.href = '/practica';
+  volver.textContent = 'Volver a Práctica';
+  $('nombre-duelo').textContent = 'Práctica';
+}
+
+function montarKody() {
+  kody = KODY.montar($('kody-ayudas'), {
+    modo: 'tranquilo',
+    escala: 0.3,
+    mudo: true,
+    perseguir: false,
+    esArena: true,
+    id: 'Arena',
+  });
+}
+
+function pintarPractica(problema, perfil, practica) {
+  document.body.classList.add('arena--practica');
+  document.title = `${problema.titulo} · Práctica · KODELO`;
+  $('nombre-duelo').textContent = `Práctica de ${problema.lenguaje}`;
+  $('sigla-lenguaje').textContent = sigla(problema.lenguaje);
+  $('avatar-propio').textContent = perfil.nick.charAt(0).toUpperCase();
+  $('nick-propio').textContent = perfil.nick;
+  $('elo-propio').textContent = 'Sin ELO en juego';
+
+  const reloj = $('reloj');
+  reloj.textContent = 'Sin límite';
+  reloj.classList.add('reloj--libre');
+  reloj.removeAttribute('role');
+  reloj.setAttribute('aria-label', 'Práctica sin límite de tiempo');
+
+  $('panel-estado').setAttribute('aria-label', 'Estado de la práctica');
+  $('estado-duelo').hidden = true;
+  $('estado-practica').hidden = false;
+
+  const actual = practica.problemas.find((p) => p.id === problema.id);
+  if (actual?.resuelto) {
+    $('recompensa-titulo').textContent = 'Recompensa';
+    $('recompensa').textContent = 'Ya conseguida';
+  } else {
+    $('recompensa').textContent = `+${practica.resumen.monedasPorProblema} monedas`;
+  }
+
+  const pendientes = practica.problemas.filter((p) => !p.resuelto && p.id !== problema.id);
+  const siguiente = pendientes.find((p) => p.lenguaje === problema.lenguaje) ?? pendientes[0];
+  if (siguiente) {
+    const enlace = $('siguiente-problema');
+    enlace.href = `/arena?practica=${siguiente.id}`;
+    enlace.title = siguiente.titulo;
+    enlace.hidden = false;
+  }
+}
+
+async function cargarPractica(valor) {
+  const id = Number(valor);
+  $('nombre-duelo').textContent = 'Práctica';
+  if (!Number.isInteger(id) || id < 1) {
+    mostrarErrorPractica('Ese problema de práctica no existe');
+    return;
+  }
+  try {
+    const [perfil, problema, practica] = await Promise.all([api('/usuarios/yo'), api(`/problemas/${id}`), api('/practica')]);
+    pintarPractica(problema, perfil, practica);
+    pintarProblema(problema);
+    iniciarEditor(problema);
+    iniciarAccionesPractica(problema);
+  } catch (error) {
+    mostrarErrorPractica(error.message);
+  }
+}
+
+async function cargarDuelo(lenguaje) {
   if (!lenguaje) {
     mostrarError('Elige un lenguaje en inicio para entrar a la Arena');
     return;
   }
-  $('sigla-lenguaje').textContent = SIGLAS[lenguaje] ?? lenguaje.slice(0, 4).toUpperCase();
+  $('sigla-lenguaje').textContent = sigla(lenguaje);
   $('nombre-duelo').textContent = `Duelo de ${lenguaje}`;
 
   try {
@@ -271,6 +404,12 @@ async function cargar() {
   } catch (error) {
     mostrarError(error.message);
   }
+}
+
+function cargar() {
+  const parametros = new URLSearchParams(location.search);
+  montarKody();
+  return parametros.has('practica') ? cargarPractica(parametros.get('practica')) : cargarDuelo(parametros.get('lenguaje'));
 }
 
 if (exigirSesion()) {

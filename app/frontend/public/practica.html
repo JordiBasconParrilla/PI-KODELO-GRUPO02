@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica · KODELO</title>
+  <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
+  <script src="/js/tema-inicial.js"></script>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/practica.css">
+  <script type="module" src="/js/practica.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="lateral" aria-label="Menú principal">
+      <a class="marca" href="/inicio">
+        <span class="marca__logo" aria-hidden="true">&lt;/&gt;</span>
+        <span class="marca__texto">KODELO</span>
+      </a>
+      <ul class="navegacion">
+        <li><a class="nav__enlace" href="/inicio"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nav__texto">Inicio</span></a></li>
+        <li><a class="nav__enlace" href="/perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nav__texto">Perfil</span></a></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El chat con KODY"><img src="/img/kody.svg" width="24" height="24" alt="" class="nav__kody"><span class="nav__texto">KODY</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nav__texto">Tienda</span></a></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nav__texto">Ranking</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nav__texto">Historial</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/practica" aria-current="page"><span class="icono icono--practica" aria-hidden="true"></span><span class="nav__texto">Práctica</span></a></li>
+        <li><a class="nav__enlace" href="/hilos"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nav__texto">Hilos</span></a></li>
+      </ul>
+      <ul class="lateral__pie">
+        <li><button class="nav__enlace nav__enlace--tema" type="button" id="boton-tema"><span class="icono icono--luna" aria-hidden="true"></span><span class="nav__texto">Modo oscuro</span></button></li>
+        <li><button class="nav__enlace" type="button" id="boton-salir"><span class="icono icono--salir" aria-hidden="true"></span><span class="nav__texto">Cerrar sesión</span></button></li>
+      </ul>
+    </nav>
+
+    <main class="contenido" aria-busy="true">
+      <header class="cabecera-pagina cabecera-pagina--practica">
+        <div>
+          <h1 class="cabecera-pagina__titulo">Práctica</h1>
+          <p class="cabecera-pagina__subtitulo">Problemas sin tiempo ni ELO para entrenar a tu ritmo</p>
+        </div>
+        <div class="cabecera-pagina__acciones">
+          <span class="monedero"><img src="/img/iconos/moneda.svg" width="14" height="14" alt=""><span id="monedas">— monedas</span></span>
+          <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
+        </div>
+      </header>
+
+      <section class="estadisticas" aria-label="Tu progreso en práctica">
+        <article class="tarjeta estadistica">
+          <h2 class="estadistica__titulo">Resueltos</h2>
+          <p class="estadistica__valor" id="valor-resueltos">—</p>
+          <p class="estadistica__detalle" id="detalle-resueltos">&nbsp;</p>
+        </article>
+        <article class="tarjeta estadistica">
+          <h2 class="estadistica__titulo">Por resolver</h2>
+          <p class="estadistica__valor" id="valor-pendientes">—</p>
+          <p class="estadistica__detalle" id="detalle-pendientes">&nbsp;</p>
+        </article>
+        <article class="tarjeta estadistica">
+          <h2 class="estadistica__titulo">Monedas por conseguir</h2>
+          <p class="estadistica__valor estadistica__valor--monedas" id="valor-monedas">—</p>
+          <p class="estadistica__detalle" id="detalle-monedas">&nbsp;</p>
+        </article>
+      </section>
+
+      <div class="filtros" role="group" aria-label="Filtrar por lenguaje" id="filtros"></div>
+
+      <section class="problemas" id="problemas" aria-live="polite" aria-label="Problemas de práctica"></section>
+      <p class="problemas__vacio" id="vacio" hidden></p>
+    </main>
+  </div>
+</body>
+</html>

@@ -114,6 +114,10 @@ img {
   display: block;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .oculto-accesible {
   position: absolute;
   width: 1px;

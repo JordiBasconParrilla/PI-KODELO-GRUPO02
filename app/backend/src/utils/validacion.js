@@ -1,6 +1,6 @@
 import { HttpError } from './http-error.js';
 
-const PATRON_NICK = /^[A-Za-z0-9_]{3,30}$/;
+export const PATRON_NICK = /^[A-Za-z0-9_]{3,30}$/;
 const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MAX_BYTES_BCRYPT = 72;

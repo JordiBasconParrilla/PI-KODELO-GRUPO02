@@ -26,7 +26,7 @@
         </span>
       </div>
       <div class="reloj" id="reloj" role="timer" aria-live="off" aria-label="Tiempo restante">10:00</div>
-      <div class="jugador jugador--rival">
+      <div class="jugador jugador--rival" id="jugador-rival">
         <span class="jugador__datos">
           <span class="jugador__nick">Rival</span>
           <span class="jugador__elo">Emparejamiento en la R2</span>
@@ -50,11 +50,11 @@
 
       <aside class="ayudas" aria-labelledby="titulo-ayudas">
         <div class="ayudas__cabecera">
-          <img src="/img/iconos/bombilla.svg" width="20" height="20" alt="">
+          <div class="ayudas__kody" id="kody-ayudas" aria-hidden="true"></div>
           <h2 class="ayudas__titulo" id="titulo-ayudas">Ayudas de KODY</h2>
           <span class="ayudas__contador" id="contador-ayudas">tú 0/3</span>
         </div>
-        <div class="ayudas__puntos" aria-hidden="true">
+        <div class="ayudas__puntos" id="puntos-ayudas" aria-hidden="true">
           <span class="ayudas__punto ayudas__punto--libre"></span>
           <span class="ayudas__punto ayudas__punto--libre"></span>
           <span class="ayudas__punto ayudas__punto--libre"></span>
@@ -88,7 +88,8 @@
       </div>
     </section>
 
-    <aside class="panel panel--estado" aria-label="Estado del duelo">
+    <aside class="panel panel--estado" aria-label="Estado del duelo" id="panel-estado">
+      <div id="estado-duelo">
       <h2 class="estado__titulo">PROGRESO</h2>
       <div class="progreso">
         <div class="progreso__fila"><span class="progreso__nombre">Tú</span><span id="progreso-propio-texto">0/0</span></div>
@@ -107,6 +108,22 @@
         <div><dt>Ayudas de KODY</dt><dd id="ayudas-resumen">tú 0/3</dd></div>
       </dl>
       <p class="en-juego__nota">Calculado con la fórmula ELO frente a un rival de tu mismo nivel en este lenguaje.</p>
+      </div>
+
+      <div class="estado-practica" id="estado-practica" hidden>
+        <h2 class="estado__titulo">CORRECCIÓN</h2>
+        <p class="correccion" id="correccion" aria-live="polite">Escribe tu solución y pulsa Enviar. Aquí verás qué tests superas cuando llegue el juez.</p>
+        <hr class="estado__separador">
+        <dl class="en-juego">
+          <div><dt>Intentos</dt><dd id="intentos">0</dd></div>
+          <div><dt>Tiempo</dt><dd>Sin límite</dd></div>
+          <div><dt id="recompensa-titulo">Recompensa (1.ª vez)</dt><dd class="en-juego__monedas" id="recompensa">+10 monedas</dd></div>
+        </dl>
+        <div class="estado-practica__acciones">
+          <a class="boton boton--secundario" id="siguiente-problema" href="/practica" hidden>Siguiente problema →</a>
+          <a class="estado-practica__volver" href="/practica">Volver a Práctica</a>
+        </div>
+      </div>
     </aside>
   </main>
 

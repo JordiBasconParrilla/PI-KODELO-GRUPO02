@@ -18,6 +18,17 @@ export function mostrarToast(mensaje, tipo = '') {
   temporizadorToast = setTimeout(() => toast.classList.remove('toast--visible'), 3200);
 }
 
+export function pintarMonedero(elemento, { monedas, monedasIlimitadas }) {
+  const monedero = elemento.closest('.monedero');
+  elemento.textContent = monedasIlimitadas ? '∞ monedas' : `${monedas.toLocaleString('es-ES')} monedas`;
+  monedero?.classList.toggle('monedero--ilimitado', Boolean(monedasIlimitadas));
+  if (monedasIlimitadas) {
+    monedero?.setAttribute('title', 'Monedas ilimitadas: eres administrador y puedes probar todos los cosméticos');
+  } else {
+    monedero?.removeAttribute('title');
+  }
+}
+
 const SECCIONES_ADMIN = [
   { href: '/admin-cuentas', texto: 'Cuentas', icono: 'cuentas', roles: ['ADMIN', 'MODERADOR'] },
   { href: '/admin-tienda', texto: 'Tienda', icono: 'etiqueta', roles: ['ADMIN'] },

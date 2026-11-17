@@ -6,6 +6,7 @@ CREATE TABLE usuario (
   email           VARCHAR(255) NOT NULL,
   password_hash   VARCHAR(255) NOT NULL,
   bio             VARCHAR(280) NULL,
+  lenguaje_favorito_id TINYINT UNSIGNED NULL,
   rol             ENUM('JUGADOR','MODERADOR','ADMIN') NOT NULL DEFAULT 'JUGADOR',
   estado          ENUM('ACTIVO','BLOQUEADO','SIN_VERIFICAR') NOT NULL DEFAULT 'ACTIVO',
   bloqueado_hasta DATETIME     NULL,
@@ -26,6 +27,9 @@ CREATE TABLE lenguaje (
   CONSTRAINT pk_lenguaje PRIMARY KEY (id),
   CONSTRAINT uk_lenguaje_nombre UNIQUE (nombre)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+ALTER TABLE usuario
+  ADD CONSTRAINT fk_usuario_lenguaje_favorito FOREIGN KEY (lenguaje_favorito_id) REFERENCES lenguaje(id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 CREATE TABLE usuario_lenguaje (
   usuario_id  INT UNSIGNED     NOT NULL,

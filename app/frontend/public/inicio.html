@@ -20,12 +20,12 @@
       </a>
       <ul class="navegacion">
         <li><a class="nav__enlace" href="/inicio" aria-current="page"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nav__texto">Inicio</span></a></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nav__texto">Perfil</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nav__texto">Perfil</span></a></li>
         <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El chat con KODY"><img src="/img/kody.svg" width="24" height="24" alt="" class="nav__kody"><span class="nav__texto">KODY</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
         <li><a class="nav__enlace" href="/tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nav__texto">Tienda</span></a></li>
         <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nav__texto">Ranking</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
         <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nav__texto">Historial</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El modo práctica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nav__texto">Práctica</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/practica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nav__texto">Práctica</span></a></li>
         <li><a class="nav__enlace" href="/hilos"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nav__texto">Hilos</span></a></li>
       </ul>
       <ul class="lateral__pie">
@@ -35,7 +35,7 @@
     </nav>
 
     <main class="contenido" aria-busy="true">
-      <section class="bienvenida" aria-labelledby="saludo">
+      <section class="bienvenida" id="bienvenida" aria-labelledby="saludo">
         <div class="bienvenida__texto">
           <p class="bienvenida__antetitulo">KODY · TU COMPAÑERO DE DUELOS</p>
           <h1 class="bienvenida__titulo" id="saludo">Hola. ¿Listo para el siguiente duelo?</h1>
@@ -46,7 +46,6 @@
           </div>
           <a class="boton boton--principal bienvenida__boton" id="boton-buscar-hero" href="/arena">Buscar partida</a>
         </div>
-        <img class="bienvenida__kody" src="/img/kody.svg" width="130" height="130" alt="KODY saludando">
       </section>
 
       <header class="cabecera-pagina">

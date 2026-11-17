@@ -3,12 +3,6 @@
   margin: 8px 0 26px;
 }
 
-.cabecera-pagina__subtitulo {
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
 .pestanas-tienda {
   display: inline-flex;
   flex-wrap: wrap;

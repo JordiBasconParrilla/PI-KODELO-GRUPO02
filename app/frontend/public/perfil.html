@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil · KODELO</title>
+  <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
+  <script src="/js/tema-inicial.js"></script>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/perfil.css">
+  <script type="module" src="/js/perfil.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="lateral" aria-label="Menú principal">
+      <a class="marca" href="/inicio">
+        <span class="marca__logo" aria-hidden="true">&lt;/&gt;</span>
+        <span class="marca__texto">KODELO</span>
+      </a>
+      <ul class="navegacion">
+        <li><a class="nav__enlace" href="/inicio"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nav__texto">Inicio</span></a></li>
+        <li><a class="nav__enlace" href="/perfil" aria-current="page"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nav__texto">Perfil</span></a></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El chat con KODY"><img src="/img/kody.svg" width="24" height="24" alt="" class="nav__kody"><span class="nav__texto">KODY</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nav__texto">Tienda</span></a></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nav__texto">Ranking</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nav__texto">Historial</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
+        <li><a class="nav__enlace" href="/practica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nav__texto">Práctica</span></a></li>
+        <li><a class="nav__enlace" href="/hilos"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nav__texto">Hilos</span></a></li>
+      </ul>
+      <ul class="lateral__pie">
+        <li><button class="nav__enlace nav__enlace--tema" type="button" id="boton-tema"><span class="icono icono--luna" aria-hidden="true"></span><span class="nav__texto">Modo oscuro</span></button></li>
+        <li><button class="nav__enlace" type="button" id="boton-salir"><span class="icono icono--salir" aria-hidden="true"></span><span class="nav__texto">Cerrar sesión</span></button></li>
+      </ul>
+    </nav>
+
+    <main class="contenido" aria-busy="true">
+      <section class="perfil" aria-labelledby="perfil-nick">
+        <div class="perfil__banner" id="perfil-banner" aria-label="KODY revoloteando por tu perfil"></div>
+        <div class="perfil__cabecera">
+          <div class="perfil__avatar" id="perfil-avatar" aria-hidden="true">?</div>
+          <div class="perfil__datos">
+            <div class="perfil__titulo">
+              <h1 class="perfil__nick" id="perfil-nick">Cargando perfil…</h1>
+              <span class="rango" id="perfil-rango" hidden></span>
+            </div>
+            <p class="perfil__bio" id="perfil-bio"></p>
+            <p class="perfil__meta" id="perfil-meta"></p>
+          </div>
+          <button class="boton boton--secundario boton--pequeno perfil__editar" type="button" id="boton-editar" disabled>Editar perfil</button>
+        </div>
+      </section>
+
+      <section class="estadisticas" aria-label="Tus estadísticas">
+        <article class="tarjeta estadistica">
+          <h2 class="estadistica__titulo" id="titulo-elo">ELO</h2>
+          <p class="estadistica__valor" id="valor-elo">—</p>
+          <p class="estadistica__detalle" id="detalle-elo">&nbsp;</p>
+        </article>
+        <article class="tarjeta estadistica">
+          <h2 class="estadistica__titulo">Duelos</h2>
+          <p class="estadistica__valor" id="valor-duelos">—</p>
+          <p class="estadistica__detalle" id="detalle-duelos">&nbsp;</p>
+        </article>
+        <article class="tarjeta estadistica">
+          <h2 class="estadistica__titulo">Tiempo medio</h2>
+          <p class="estadistica__valor" id="valor-tiempo">—</p>
+          <p class="estadistica__detalle" id="detalle-tiempo">en victorias</p>
+        </article>
+      </section>
+
+      <div class="perfil__paneles">
+        <section class="tarjeta grafica" aria-labelledby="grafica-titulo">
+          <h2 class="panel-titulo" id="grafica-titulo">Evolución del ELO</h2>
+          <p class="panel-subtitulo" id="grafica-subtitulo">&nbsp;</p>
+          <div class="grafica__barras" id="grafica" role="img" aria-label="Cargando la evolución del ELO"></div>
+          <p class="grafica__vacia" id="grafica-vacia" hidden></p>
+        </section>
+
+        <section class="tarjeta por-lenguaje" aria-labelledby="por-lenguaje-titulo">
+          <h2 class="panel-titulo" id="por-lenguaje-titulo">ELO por lenguaje</h2>
+          <p class="panel-subtitulo">Elige uno para ver su evolución</p>
+          <ul class="por-lenguaje__lista" id="lista-lenguajes"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog class="dialogo" id="dialogo-perfil" aria-labelledby="dialogo-perfil-titulo">
+    <form novalidate>
+      <div class="dialogo__cabecera">
+        <h2 class="dialogo__titulo" id="dialogo-perfil-titulo">Editar perfil</h2>
+      </div>
+      <div class="dialogo__cuerpo">
+        <div class="campo">
+          <label class="campo__etiqueta" for="campo-nick">Nick</label>
+          <input class="campo__entrada" id="campo-nick" name="nick" type="text" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" autocomplete="username" spellcheck="false" required>
+          <p class="campo__ayuda">Entre 3 y 30 caracteres: letras, números o guion bajo.</p>
+        </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="campo-bio">Biografía</label>
+          <textarea class="campo__entrada" id="campo-bio" name="bio" maxlength="280" rows="3" placeholder="Cuéntale a tus rivales algo sobre ti"></textarea>
+          <span class="campo__contador" id="contador-bio" aria-live="polite">0/280</span>
+        </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="campo-lenguaje">Lenguaje favorito</label>
+          <select class="campo__entrada" id="campo-lenguaje" name="lenguajeFavorito"></select>
+        </div>
+        <p class="aviso aviso--error dialogo__error" id="error-perfil" role="alert" hidden></p>
+      </div>
+      <div class="dialogo__pie">
+        <button class="boton boton--secundario boton--pequeno" type="button" id="cancelar-perfil">Cancelar</button>
+        <button class="boton boton--principal boton--pequeno" type="submit" id="guardar-perfil">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

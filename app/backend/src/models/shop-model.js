@@ -20,8 +20,8 @@ export async function listarParaUsuario(usuarioId) {
 }
 
 export async function bloquearSaldo(conexion, usuarioId) {
-  const [[fila]] = await conexion.query('SELECT monedas FROM usuario WHERE id = ? FOR UPDATE', [usuarioId]);
-  return fila?.monedas ?? null;
+  const [[fila]] = await conexion.query('SELECT monedas, rol FROM usuario WHERE id = ? FOR UPDATE', [usuarioId]);
+  return fila ?? null;
 }
 
 export async function buscarItem(conexion, itemId) {

@@ -270,6 +270,12 @@
   gap: 8px;
 }
 
+.ayudas__kody {
+  flex: none;
+  width: 36px;
+  height: 34px;
+}
+
 .ayudas__titulo {
   font-size: 14px;
   font-weight: 700;
@@ -561,6 +567,62 @@
 
 .en-juego__baja {
   color: var(--ko);
+}
+
+.en-juego__monedas {
+  color: var(--coin-ink);
+}
+
+.correccion {
+  margin-top: 12px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink2);
+  background: var(--surface2);
+  border-radius: var(--radio);
+}
+
+.correccion--ok {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.estado-practica__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.estado-practica__acciones .boton {
+  height: 40px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.estado-practica__volver {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.reloj--libre {
+  width: auto;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.arena--practica .jugador--rival {
+  visibility: hidden;
+}
+
+.arena__rendirse--salir {
+  color: var(--ink2);
+  background: var(--surface2);
 }
 
 .en-juego__nota {

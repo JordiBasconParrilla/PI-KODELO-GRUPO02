@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
+import { KODY } from './kody.js';
 import {
   $, h, icono, prepararAdmin, pintarEstadisticas, pintarError, abrirDialogo,
   prepararCierreDialogos, prepararContadores, confirmar, normalizar,
@@ -11,6 +12,7 @@ const DIA_MS = 86_400_000;
 
 let frases = [];
 let hoy = 0;
+let kody = null;
 
 function fechaDeDia(dia) {
   return new Date(Date.UTC(ANIO, 0, dia));
@@ -74,6 +76,7 @@ function pintarFraseDeHoy() {
   $('frase-hoy-etiqueta').textContent = `Frase de hoy · ${nombreDia(hoy)}`;
   $('frase-hoy-texto').textContent = deHoy ? `«${deHoy.texto}»` : 'Hoy no hay frase. KODY mostrará la de respaldo: añade una para este día.';
   $('frase-hoy-texto').classList.toggle('frase-hoy__texto--vacia', !deHoy);
+  kody?.hacer(deHoy ? 'idea' : 'mirar');
 }
 
 async function cargar() {
@@ -150,6 +153,7 @@ async function eliminar(frase) {
 }
 
 if (sesion) {
+  kody = KODY.montar($('kody-frase'), { modo: 'tranquilo', escala: 0.62, mudo: true, perseguir: false, id: 'Gestión de KODY' });
   prepararCierreDialogos();
   prepararContadores();
   $('frase-dia').addEventListener('input', pintarAyudaDia);

@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { app } from './app.js';
 import { config } from './config/env.js';
+import { actualizarEsquema } from './db/migraciones.js';
 import { pool } from './db/pool.js';
 import { iniciarSocketDuelos } from './sockets/duel-socket.js';
 
@@ -14,6 +15,15 @@ servidor.listen(config.puerto, async () => {
     console.log('Base de datos conectada');
   } catch (error) {
     console.error(`Sin conexión con la base de datos: ${error.code ?? error.message}`);
+    return;
+  }
+  try {
+    const aplicadas = await actualizarEsquema();
+    if (aplicadas.length) {
+      console.log(`Esquema actualizado: ${aplicadas.join(', ')}`);
+    }
+  } catch (error) {
+    console.error(`No se pudo actualizar el esquema: ${error.code ?? error.message}`);
   }
 });
 

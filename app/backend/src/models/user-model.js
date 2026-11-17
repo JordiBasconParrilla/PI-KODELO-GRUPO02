@@ -56,6 +56,7 @@ export async function desbloquear(id) {
 export async function buscarPerfil(id) {
   const [filas] = await pool.query(
     `SELECT u.id, u.nick, u.bio, u.rol, u.elo, u.monedas, u.fecha_registro,
+            (SELECT l.nombre FROM lenguaje l WHERE l.id = u.lenguaje_favorito_id) AS lenguajeFavorito,
             (SELECT i.imagen
                FROM inventario inv
                JOIN item_tienda i ON i.id = inv.item_id
@@ -98,6 +99,44 @@ export async function estadisticasPorLenguaje(id) {
     [id]
   );
   return filas.map((fila) => ({ ...fila, eloSemana: Number(fila.eloSemana) }));
+}
+
+export async function duelosPorLenguaje(id) {
+  const [filas] = await pool.query(
+    `SELECT l.nombre AS lenguaje,
+            IF(d.jugador1_id = ?, d.elo_cambio_jugador1, d.elo_cambio_jugador2) AS cambio,
+            (d.ganador_id = ?) AS ganado,
+            TIMESTAMPDIFF(SECOND, d.fecha_inicio, d.fecha_fin) AS segundos
+       FROM duelo d
+       JOIN problema p ON p.id = d.problema_id
+       JOIN lenguaje l ON l.id = p.lenguaje_id
+      WHERE d.estado = 'FINALIZADO' AND ? IN (d.jugador1_id, d.jugador2_id)
+      ORDER BY d.fecha_fin DESC, d.id DESC`,
+    [id, id, id]
+  );
+  return filas.map((fila) => ({
+    lenguaje: fila.lenguaje,
+    cambio: Number(fila.cambio ?? 0),
+    ganado: Boolean(fila.ganado),
+    segundos: Number(fila.segundos ?? 0),
+  }));
+}
+
+export async function actualizarPerfil(id, { nick, bio, lenguajeFavoritoId }) {
+  await pool.query(
+    'UPDATE usuario SET nick = ?, bio = ?, lenguaje_favorito_id = ? WHERE id = ?',
+    [nick, bio, lenguajeFavoritoId, id]
+  );
+}
+
+export async function buscarLenguaje(nombre) {
+  const [filas] = await pool.query('SELECT id, nombre FROM lenguaje WHERE nombre = ?', [nombre]);
+  return filas[0] ?? null;
+}
+
+export async function nickEnUso(nick, id) {
+  const [filas] = await pool.query('SELECT 1 FROM usuario WHERE nick = ? AND id <> ?', [nick, id]);
+  return filas.length > 0;
 }
 
 export async function ultimosGanadores(id, limite = 20) {

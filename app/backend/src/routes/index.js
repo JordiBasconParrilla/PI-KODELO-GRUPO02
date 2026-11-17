@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as auth from '../controllers/auth-controller.js';
 import * as catalogo from '../controllers/catalog-controller.js';
+import * as practica from '../controllers/practice-controller.js';
 import * as problemas from '../controllers/problem-controller.js';
 import * as tienda from '../controllers/shop-controller.js';
 import * as hilos from '../controllers/thread-controller.js';
@@ -18,6 +19,10 @@ rutas.post('/auth/registro', auth.registro);
 rutas.post('/auth/login', auth.login);
 
 rutas.get('/usuarios/yo', requiereSesion, usuarios.yo);
+rutas.get('/usuarios/yo/perfil', requiereSesion, usuarios.perfil);
+rutas.patch('/usuarios/yo', requiereSesion, usuarios.editarPerfil);
+
+rutas.get('/practica', requiereSesion, practica.listar);
 
 rutas.get('/problemas/aleatorio', requiereSesion, problemas.aleatorio);
 rutas.get('/problemas/:id', requiereSesion, problemas.porId);
