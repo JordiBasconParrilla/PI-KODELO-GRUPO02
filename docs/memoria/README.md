@@ -2,6 +2,7 @@
 
 | Archivo | Contenido |
 | --- | --- |
+| `KODELO_Memoria_R1.docx` | Memoria de la Revisión 1 (17/11/2026) solo con los apartados que se evalúan en ella: 2, 3, 4, 5.1, 6.1.4, 6.2, 6.3 y 7 |
 | `KODELO_Memoria_R2.pdf` | Memoria de la Revisión 2 (actualizada el 17/11/2026), para leer y comentar |
 | `KODELO_Memoria_R2.docx` | La misma memoria en Word, que es el formato de entrega |
 
