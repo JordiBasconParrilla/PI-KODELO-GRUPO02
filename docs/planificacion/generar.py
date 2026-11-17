@@ -11,7 +11,7 @@ from matplotlib.lines import Line2D
 
 from datos import FASES, HITOS_R1, PERSONA, fecha
 
-HOY = date(2026, 11, 16)
+HOY = date(2026, 11, 17)
 ENTREGA_R2 = date(2027, 2, 1)
 VACACIONES = (date(2026, 12, 21), date(2027, 1, 7))
 
@@ -33,7 +33,7 @@ def plan_r2():
 
     poner('T1.5', inicio='2026-11-09', fin='2026-11-12')
     poner('T3.4', inicio='2026-11-30')
-    poner('T5.2', nombre='Pruebas unitarias y de accesibilidad (R2)', inicio='2026-11-18', fin='2026-11-20',
+    poner('T5.2', nombre='Pruebas unitarias y de accesibilidad (R2)', inicio='2026-11-16', fin='2026-11-16',
           horas=8, deps=['T3.1'], recursos='node:test (incluido en Node.js 24), Lighthouse y Google Chrome')
     anadir('F5', ('T5.5', 'Pruebas unitarias del juez', '2027-02-08', '2027-02-26', 10, ['T3.5'],
                   'node:test y el juez funcionando en Docker'))
@@ -42,13 +42,21 @@ def plan_r2():
     anadir('F7', ('T7.5', 'Memoria: Revisiones 3 y 4', '2027-02-08', '2027-04-30', 18, ['T7.2'],
                   'Microsoft Word y las rúbricas de las revisiones 3 y 4'))
     poner('T7.4', deps=['T7.5'])
+    poner('T3.7', nombre='Ranking, historial y resolución de práctica', horas=20)
+    anadir('F3', ('T3.9', 'API de perfil y de la lista de práctica', '2026-11-13', '2026-11-15', 8, ['T3.1'],
+                  'La API base y la columna nueva de lenguaje favorito (migración automática)'))
+    poner('T4.4', nombre='Ranking, historial y práctica con el juez', horas=16)
+    anadir('F4', ('T4.6', 'Vistas de Perfil y Práctica y KODY animado en la web', '2026-11-13', '2026-11-15', 10, ['T3.9'],
+                  'El prototipo de Figma, kody.js y la API de perfil y práctica'))
+    anadir('F3', ('T3.10', 'Hilos de consulta y avisos por Telegram', '2026-11-17', '2026-11-17', 8, ['T3.1'],
+                  'Un bot de Telegram creado con BotFather, un canal privado y la tabla nueva hilo'))
     for f in fases:
         f[2].sort(key=lambda t: (t[0].split('.')[0], int(t[0].split('.')[1])))
     hitos = HITOS_R1 + [('H3', 'Revisión 2', ENTREGA_R2.isoformat())]
     return fases, hitos
 
 
-CAMBIADAS = {'T1.5', 'T3.4', 'T5.2', 'T5.5', 'T7.2', 'T7.5'}
+CAMBIADAS = {'T1.5', 'T3.4', 'T5.2', 'T5.5', 'T7.2', 'T7.5', 'T3.7', 'T3.9', 'T3.10', 'T4.4', 'T4.6'}
 
 
 def es_vacaciones(d):

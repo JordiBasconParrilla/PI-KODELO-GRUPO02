@@ -78,14 +78,14 @@
 <task id="6" name="F2. Diseño" color="#1e1b4b" meeting="false" start="2026-10-19" duration="16" complete="100" expand="true">
 <customproperty taskproperty-id="tpc0" value="64"/>
 <task id="7" name="T2.1 Prototipo en Figma (62 pantallas, claro y oscuro)" color="#4f46e5" meeting="false" start="2026-10-19" duration="14" complete="100" expand="true">
-<depend id="21" type="2" difference="0" hardness="Strong"/>
+<depend id="23" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="30"/>
 <customproperty taskproperty-id="tpc1" value="Una cuenta gratuita de Figma"/>
 </task>
 <task id="8" name="T2.2 Modelo E-R, modelo relacional y normalización" color="#4f46e5" meeting="false" start="2026-10-19" duration="10" complete="100" expand="true">
 <depend id="9" type="2" difference="0" hardness="Strong"/>
 <depend id="10" type="2" difference="0" hardness="Strong"/>
-<depend id="36" type="2" difference="0" hardness="Strong"/>
+<depend id="39" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="16"/>
 <customproperty taskproperty-id="tpc1" value="Una herramienta de diagramas y los requisitos de información"/>
 </task>
@@ -99,15 +99,17 @@
 <customproperty taskproperty-id="tpc1" value="La máquina virtual de Linux Mint con Docker y Docker Compose"/>
 </task>
 </task>
-<task id="11" name="F3. Desarrollo del backend" color="#1e1b4b" meeting="false" start="2026-11-06" duration="82" complete="14" expand="true">
-<customproperty taskproperty-id="tpc0" value="175"/>
+<task id="11" name="F3. Desarrollo del backend" color="#1e1b4b" meeting="false" start="2026-11-06" duration="82" complete="22" expand="true">
+<customproperty taskproperty-id="tpc0" value="183"/>
 <task id="12" name="T3.1 API base: registro, login, sesión y roles" color="#4f46e5" meeting="false" start="2026-11-06" duration="3" complete="100" expand="true">
 <depend id="13" type="2" difference="0" hardness="Strong"/>
 <depend id="14" type="2" difference="0" hardness="Strong"/>
 <depend id="15" type="2" difference="0" hardness="Strong"/>
-<depend id="22" type="2" difference="0" hardness="Strong"/>
-<depend id="27" type="2" difference="0" hardness="Strong"/>
-<depend id="28" type="2" difference="0" hardness="Strong"/>
+<depend id="20" type="2" difference="0" hardness="Strong"/>
+<depend id="21" type="2" difference="0" hardness="Strong"/>
+<depend id="24" type="2" difference="0" hardness="Strong"/>
+<depend id="30" type="2" difference="0" hardness="Strong"/>
+<depend id="31" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="10"/>
 <customproperty taskproperty-id="tpc1" value="Node.js 24, Express y el entorno Docker"/>
 </task>
@@ -121,14 +123,14 @@
 </task>
 <task id="15" name="T3.4 Emparejamiento y duelos en tiempo real (WebSockets)" color="#f59e0b" meeting="false" start="2026-11-30" duration="15" complete="0" expand="true">
 <depend id="16" type="2" difference="0" hardness="Strong"/>
-<depend id="23" type="2" difference="0" hardness="Strong"/>
+<depend id="25" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="40"/>
 <customproperty taskproperty-id="tpc1" value="La librería ws y dos navegadores para probar el duelo"/>
 </task>
 <task id="16" name="T3.5 Juez de código en contenedores aislados" color="#4f46e5" meeting="false" start="2027-01-08" duration="21" complete="0" expand="true">
 <depend id="17" type="2" difference="0" hardness="Strong"/>
 <depend id="19" type="2" difference="0" hardness="Strong"/>
-<depend id="31" type="2" difference="0" hardness="Strong"/>
+<depend id="34" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="45"/>
 <customproperty taskproperty-id="tpc1" value="Docker e imágenes oficiales de cada lenguaje"/>
 </task>
@@ -137,116 +139,129 @@
 <customproperty taskproperty-id="tpc0" value="14"/>
 <customproperty taskproperty-id="tpc1" value="El juez terminado y el servicio de ELO"/>
 </task>
-<task id="18" name="T3.7 Perfil, ranking, historial y modo práctica" color="#4f46e5" meeting="false" start="2027-02-08" duration="20" complete="0" expand="true">
-<depend id="24" type="2" difference="0" hardness="Strong"/>
-<customproperty taskproperty-id="tpc0" value="28"/>
+<task id="18" name="T3.7 Ranking, historial y resolución de práctica" color="#f59e0b" meeting="false" start="2027-02-08" duration="20" complete="0" expand="true">
+<depend id="26" type="2" difference="0" hardness="Strong"/>
+<customproperty taskproperty-id="tpc0" value="20"/>
 <customproperty taskproperty-id="tpc1" value="Duelos finalizados en la base de datos"/>
 </task>
 <task id="19" name="T3.8 KODY con IA generativa (chat y ayudas)" color="#4f46e5" meeting="false" start="2027-03-01" duration="15" complete="0" expand="true">
-<depend id="25" type="2" difference="0" hardness="Strong"/>
-<depend id="33" type="2" difference="0" hardness="Strong"/>
+<depend id="27" type="2" difference="0" hardness="Strong"/>
+<depend id="36" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="24"/>
 <customproperty taskproperty-id="tpc1" value="Una clave de una API de IA generativa con créditos de prueba"/>
 </task>
+<task id="20" name="T3.9 API de perfil y de la lista de práctica" color="#f59e0b" meeting="false" start="2026-11-13" duration="1" complete="100" expand="true">
+<depend id="28" type="2" difference="0" hardness="Strong"/>
+<customproperty taskproperty-id="tpc0" value="8"/>
+<customproperty taskproperty-id="tpc1" value="La API base y la columna nueva de lenguaje favorito (migración automática)"/>
 </task>
-<task id="20" name="F4. Desarrollo del frontend" color="#1e1b4b" meeting="false" start="2026-11-06" duration="87" complete="32" expand="true">
+<task id="21" name="T3.10 Hilos de consulta y avisos por Telegram" color="#f59e0b" meeting="false" start="2026-11-17" duration="1" complete="100" expand="true">
+<customproperty taskproperty-id="tpc0" value="8"/>
+<customproperty taskproperty-id="tpc1" value="Un bot de Telegram creado con BotFather, un canal privado y la tabla nueva hilo"/>
+</task>
+</task>
+<task id="22" name="F4. Desarrollo del frontend" color="#1e1b4b" meeting="false" start="2026-11-06" duration="87" complete="42" expand="true">
 <customproperty taskproperty-id="tpc0" value="106"/>
-<task id="21" name="T4.1 Login, Inicio, Arena y Tienda" color="#4f46e5" meeting="false" start="2026-11-06" duration="5" complete="100" expand="true">
+<task id="23" name="T4.1 Login, Inicio, Arena y Tienda" color="#4f46e5" meeting="false" start="2026-11-06" duration="5" complete="100" expand="true">
 <customproperty taskproperty-id="tpc0" value="24"/>
 <customproperty taskproperty-id="tpc1" value="El prototipo de Figma y la API base"/>
 </task>
-<task id="22" name="T4.2 Vistas del panel de administración" color="#4f46e5" meeting="false" start="2026-11-11" duration="2" complete="100" expand="true">
+<task id="24" name="T4.2 Vistas del panel de administración" color="#4f46e5" meeting="false" start="2026-11-11" duration="2" complete="100" expand="true">
 <customproperty taskproperty-id="tpc0" value="10"/>
 <customproperty taskproperty-id="tpc1" value="Las rutas de administración de la API"/>
 </task>
-<task id="23" name="T4.3 Arena en tiempo real y pantalla de resultado" color="#4f46e5" meeting="false" start="2026-12-07" duration="16" complete="0" expand="true">
+<task id="25" name="T4.3 Arena en tiempo real y pantalla de resultado" color="#4f46e5" meeting="false" start="2026-12-07" duration="16" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="30"/>
 <customproperty taskproperty-id="tpc1" value="El servidor de WebSockets funcionando"/>
 </task>
-<task id="24" name="T4.4 Perfil, ranking, historial y práctica" color="#4f46e5" meeting="false" start="2027-02-15" duration="20" complete="0" expand="true">
-<depend id="29" type="2" difference="0" hardness="Strong"/>
-<customproperty taskproperty-id="tpc0" value="26"/>
+<task id="26" name="T4.4 Ranking, historial y práctica con el juez" color="#f59e0b" meeting="false" start="2027-02-15" duration="20" complete="0" expand="true">
+<depend id="32" type="2" difference="0" hardness="Strong"/>
+<customproperty taskproperty-id="tpc0" value="16"/>
 <customproperty taskproperty-id="tpc1" value="Las rutas de perfil y ranking de la API"/>
 </task>
-<task id="25" name="T4.5 Chat con KODY y ayudas en el duelo" color="#4f46e5" meeting="false" start="2027-03-08" duration="15" complete="0" expand="true">
+<task id="27" name="T4.5 Chat con KODY y ayudas en el duelo" color="#4f46e5" meeting="false" start="2027-03-08" duration="15" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="16"/>
 <customproperty taskproperty-id="tpc1" value="El servicio de KODY en la API"/>
 </task>
+<task id="28" name="T4.6 Vistas de Perfil y Práctica y KODY animado en la web" color="#f59e0b" meeting="false" start="2026-11-13" duration="1" complete="100" expand="true">
+<customproperty taskproperty-id="tpc0" value="10"/>
+<customproperty taskproperty-id="tpc1" value="El prototipo de Figma, kody.js y la API de perfil y práctica"/>
 </task>
-<task id="26" name="F5. Pruebas" color="#1e1b4b" meeting="false" start="2026-11-11" duration="104" complete="10" expand="true">
+</task>
+<task id="29" name="F5. Pruebas" color="#1e1b4b" meeting="false" start="2026-11-11" duration="104" complete="23" expand="true">
 <customproperty taskproperty-id="tpc0" value="60"/>
-<task id="27" name="T5.1 Pruebas de la API y de concurrencia (R1)" color="#4f46e5" meeting="false" start="2026-11-11" duration="2" complete="100" expand="true">
+<task id="30" name="T5.1 Pruebas de la API y de concurrencia (R1)" color="#4f46e5" meeting="false" start="2026-11-11" duration="2" complete="100" expand="true">
 <customproperty taskproperty-id="tpc0" value="6"/>
 <customproperty taskproperty-id="tpc1" value="curl y la aplicación arrancada en Docker"/>
 </task>
-<task id="28" name="T5.2 Pruebas unitarias y de accesibilidad (R2)" color="#f59e0b" meeting="false" start="2026-11-18" duration="3" complete="0" expand="true">
+<task id="31" name="T5.2 Pruebas unitarias y de accesibilidad (R2)" color="#f59e0b" meeting="false" start="2026-11-16" duration="1" complete="100" expand="true">
 <customproperty taskproperty-id="tpc0" value="8"/>
 <customproperty taskproperty-id="tpc1" value="node:test (incluido en Node.js 24), Lighthouse y Google Chrome"/>
 </task>
-<task id="29" name="T5.3 Pruebas de extremo a extremo con navegador" color="#4f46e5" meeting="false" start="2027-03-15" duration="15" complete="0" expand="true">
-<depend id="30" type="2" difference="0" hardness="Strong"/>
+<task id="32" name="T5.3 Pruebas de extremo a extremo con navegador" color="#4f46e5" meeting="false" start="2027-03-15" duration="15" complete="0" expand="true">
+<depend id="33" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="16"/>
 <customproperty taskproperty-id="tpc1" value="Playwright y Chromium"/>
 </task>
-<task id="30" name="T5.4 Pruebas con usuarios reales y corrección de errores" color="#4f46e5" meeting="false" start="2027-04-05" duration="15" complete="0" expand="true">
+<task id="33" name="T5.4 Pruebas con usuarios reales y corrección de errores" color="#4f46e5" meeting="false" start="2027-04-05" duration="15" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="20"/>
 <customproperty taskproperty-id="tpc1" value="Cinco compañeros de clase y un cuestionario"/>
 </task>
-<task id="31" name="T5.5 Pruebas unitarias del juez" color="#f59e0b" meeting="false" start="2027-02-08" duration="15" complete="0" expand="true">
+<task id="34" name="T5.5 Pruebas unitarias del juez" color="#f59e0b" meeting="false" start="2027-02-08" duration="15" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="10"/>
 <customproperty taskproperty-id="tpc1" value="node:test y el juez funcionando en Docker"/>
 </task>
 </task>
-<task id="32" name="F6. Despliegue" color="#1e1b4b" meeting="false" start="2027-03-29" duration="15" complete="0" expand="true">
+<task id="35" name="F6. Despliegue" color="#1e1b4b" meeting="false" start="2027-03-29" duration="15" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="18"/>
-<task id="33" name="T6.1 Servidor, dominio y HTTPS" color="#4f46e5" meeting="false" start="2027-03-29" duration="10" complete="0" expand="true">
-<depend id="34" type="2" difference="0" hardness="Strong"/>
-<depend id="38" type="2" difference="0" hardness="Strong"/>
-<depend id="42" type="2" difference="0" hardness="Strong"/>
+<task id="36" name="T6.1 Servidor, dominio y HTTPS" color="#4f46e5" meeting="false" start="2027-03-29" duration="10" complete="0" expand="true">
+<depend id="37" type="2" difference="0" hardness="Strong"/>
+<depend id="41" type="2" difference="0" hardness="Strong"/>
+<depend id="45" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="12"/>
 <customproperty taskproperty-id="tpc1" value="Un VPS con Docker, un dominio y un certificado de Let's Encrypt"/>
 </task>
-<task id="34" name="T6.2 Copias de seguridad y monitorización" color="#4f46e5" meeting="false" start="2027-04-12" duration="5" complete="0" expand="true">
+<task id="37" name="T6.2 Copias de seguridad y monitorización" color="#4f46e5" meeting="false" start="2027-04-12" duration="5" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="6"/>
 <customproperty taskproperty-id="tpc1" value="El servidor en producción"/>
 </task>
 </task>
-<task id="35" name="F7. Documentación y defensa" color="#1e1b4b" meeting="false" start="2026-11-02" duration="131" complete="22" expand="true">
+<task id="38" name="F7. Documentación y defensa" color="#1e1b4b" meeting="false" start="2026-11-02" duration="131" complete="24" expand="true">
 <customproperty taskproperty-id="tpc0" value="68"/>
-<task id="36" name="T7.1 Memoria: Revisión 1" color="#4f46e5" meeting="false" start="2026-11-02" duration="9" complete="100" expand="true">
-<depend id="37" type="2" difference="0" hardness="Strong"/>
+<task id="39" name="T7.1 Memoria: Revisión 1" color="#4f46e5" meeting="false" start="2026-11-02" duration="9" complete="100" expand="true">
+<depend id="40" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="14"/>
 <customproperty taskproperty-id="tpc1" value="Microsoft Word y el enunciado"/>
 </task>
-<task id="37" name="T7.2 Memoria: Revisión 2" color="#f59e0b" meeting="false" start="2026-11-16" duration="10" complete="10" expand="true">
-<depend id="40" type="2" difference="0" hardness="Strong"/>
+<task id="40" name="T7.2 Memoria: Revisión 2" color="#f59e0b" meeting="false" start="2026-11-16" duration="10" complete="20" expand="true">
+<depend id="43" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="12"/>
 <customproperty taskproperty-id="tpc1" value="Microsoft Word, la rúbrica de la Revisión 2 y la normativa de autónomos (BOE y Seguridad Social)"/>
 </task>
-<task id="38" name="T7.3 Manual de usuario" color="#4f46e5" meeting="false" start="2027-04-19" duration="10" complete="0" expand="true">
+<task id="41" name="T7.3 Manual de usuario" color="#4f46e5" meeting="false" start="2027-04-19" duration="10" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="10"/>
 <customproperty taskproperty-id="tpc1" value="La aplicación desplegada y capturas de pantalla"/>
 </task>
-<task id="39" name="T7.4 Preparación y ensayo de la defensa" color="#4f46e5" meeting="false" start="2027-05-03" duration="15" complete="0" expand="true">
+<task id="42" name="T7.4 Preparación y ensayo de la defensa" color="#4f46e5" meeting="false" start="2027-05-03" duration="15" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="14"/>
 <customproperty taskproperty-id="tpc1" value="Un proyector y la aplicación desplegada"/>
 </task>
-<task id="40" name="T7.5 Memoria: Revisiones 3 y 4" color="#f59e0b" meeting="false" start="2027-02-08" duration="60" complete="0" expand="true">
-<depend id="39" type="2" difference="0" hardness="Strong"/>
+<task id="43" name="T7.5 Memoria: Revisiones 3 y 4" color="#f59e0b" meeting="false" start="2027-02-08" duration="60" complete="0" expand="true">
+<depend id="42" type="2" difference="0" hardness="Strong"/>
 <customproperty taskproperty-id="tpc0" value="18"/>
 <customproperty taskproperty-id="tpc1" value="Microsoft Word y las rúbricas de las revisiones 3 y 4"/>
 </task>
 </task>
-<task id="41" name="F8. Mantenimiento y soporte" color="#1e1b4b" meeting="false" start="2027-04-19" duration="30" complete="0" expand="true">
+<task id="44" name="F8. Mantenimiento y soporte" color="#1e1b4b" meeting="false" start="2027-04-19" duration="30" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="10"/>
-<task id="42" name="T8.1 Corrección de incidencias tras el despliegue" color="#4f46e5" meeting="false" start="2027-04-19" duration="30" complete="0" expand="true">
+<task id="45" name="T8.1 Corrección de incidencias tras el despliegue" color="#4f46e5" meeting="false" start="2027-04-19" duration="30" complete="0" expand="true">
 <customproperty taskproperty-id="tpc0" value="10"/>
 <customproperty taskproperty-id="tpc1" value="El servidor en producción y el registro de incidencias"/>
 </task>
 </task>
-<task id="43" name="Entrega del anteproyecto" color="#d92d20" meeting="true" start="2026-10-23" duration="0" complete="100" expand="true"/>
-<task id="44" name="Revisión 1" color="#d92d20" meeting="true" start="2026-11-12" duration="0" complete="100" expand="true"/>
-<task id="45" name="Revisión 2" color="#d92d20" meeting="true" start="2027-02-01" duration="0" complete="0" expand="true"/>
+<task id="46" name="Entrega del anteproyecto" color="#d92d20" meeting="true" start="2026-10-23" duration="0" complete="100" expand="true"/>
+<task id="47" name="Revisión 1" color="#d92d20" meeting="true" start="2026-11-12" duration="0" complete="100" expand="true"/>
+<task id="48" name="Revisión 2" color="#d92d20" meeting="true" start="2027-02-01" duration="0" complete="0" expand="true"/>
 </tasks>
 <resources><resource id="0" name="Jordi Bascón Parrilla" function="Default:0" contacts="jordibaspas07@gmail.com" phone=""/></resources>
 <allocations>
@@ -267,24 +282,27 @@
 <allocation task-id="17" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="18" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="19" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+<allocation task-id="20" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="21" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
-<allocation task-id="22" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="23" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="24" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="25" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+<allocation task-id="26" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="27" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="28" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
-<allocation task-id="29" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="30" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="31" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+<allocation task-id="32" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="33" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="34" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="36" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="37" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
-<allocation task-id="38" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="39" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="40" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+<allocation task-id="41" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 <allocation task-id="42" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+<allocation task-id="43" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+<allocation task-id="45" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
 </allocations>
 <vacations/>
 <previous/>

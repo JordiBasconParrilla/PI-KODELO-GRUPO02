@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 17/11/2026 | `v3.5` | Memoria de la Revisión 2 revisada (v0.11.0): todo lo hecho hasta hoy, Gantt con T3.9, T4.6 y T3.10, tabla `hilo`, capturas nuevas, incidencias 09-12, apartado 6.5 con los accesos y apartado «Funciones añadidas durante el desarrollo» con los hilos. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
 | 17/11/2026 | `v3.4` | Recuperadas Perfil, Práctica, KODY animado y las migraciones (estaban solo en el instalador) y unidas con la Revisión 2, Telegram y los Hilos. La tabla `hilo` se crea sola al arrancar. Instalador regenerado. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
 | 17/11/2026 | `v3.3` | Nueva sección **Hilos**: el usuario manda su nombre y su consulta, y llegan al canal de Telegram con su email, la fecha y la hora. Se guardan en la tabla nueva `hilo`. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
 | 17/11/2026 | `v3.2` | Preparado el canal de avisos de Telegram: variables en `.env.example`, pasadas a la API, y comando `./kodelo.sh telegram` para enviar un mensaje de prueba. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
