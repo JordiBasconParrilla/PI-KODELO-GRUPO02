@@ -15,6 +15,38 @@ preparar_env() {
   fi
 }
 
+valor_env() {
+  grep -E "^$1=" .env 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//'
+}
+
+probar_telegram() {
+  [ -f .env ] || { echo "✘ No hay .env. Arranca antes KODELO con ./kodelo.sh dev"; exit 1; }
+  for clave in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
+    grep -qE "^$clave=" .env || echo "$clave=" >> .env
+  done
+  local token chat
+  token="$(valor_env TELEGRAM_BOT_TOKEN)"
+  chat="$(valor_env TELEGRAM_CHAT_ID)"
+  if [ -z "$token" ] || [ -z "$chat" ]; then
+    echo "✘ Falta el token o el chat_id. Ábrelo con:  nano .env"
+    echo "  y rellena las líneas TELEGRAM_BOT_TOKEN= y TELEGRAM_CHAT_ID= (el del canal empieza por -100)."
+    exit 1
+  fi
+  local respuesta
+  respuesta="$(curl -s "https://api.telegram.org/bot${token}/sendMessage" \
+    --data-urlencode "chat_id=${chat}" \
+    --data-urlencode "text=✅ KODELO: prueba de avisos desde $(hostname) el $(date '+%d/%m/%Y a las %H:%M')" || true)"
+  if [ -z "$respuesta" ]; then
+    echo "✘ No se ha podido conectar con Telegram. Comprueba que la máquina virtual tiene Internet."
+  elif echo "$respuesta" | grep -q '"ok":true'; then
+    echo "✔ Mensaje enviado. Míralo en el canal de Telegram."
+  else
+    echo "✘ Telegram ha contestado con un error:"
+    echo "$respuesta" | sed -n 's/.*"description":"\([^"]*\)".*/  \1/p'
+    echo "  Revisa el token, que el bot sea administrador del canal y que el chat_id empiece por -100."
+  fi
+}
+
 diagnosticar() {
   echo
   echo "✘ KODELO no ha arrancado bien."
@@ -64,6 +96,7 @@ case "${1:-ayuda}" in
   test)      comprobar_docker test
              docker run --rm -v "$(pwd)/backend":/app -w /app node:24-alpine \
                node --test --test-reporter=spec --experimental-test-coverage --test-coverage-include='src/**' ;;
+  telegram)  probar_telegram ;;
   reset-bd)  read -rp "Esto BORRA la base de datos y la recrea con db/init. ¿Seguro? (s/N) " r
              [ "$r" = "s" ] || exit 0
              docker compose $DEV down -v; docker compose $DEV up -d --build ;;
@@ -78,6 +111,7 @@ KODELO — comandos:
   ./kodelo.sh bd         Abre una consola MySQL
   ./kodelo.sh reset-bd   Borra y recrea la BD con los scripts de db/init
   ./kodelo.sh test       Ejecuta las pruebas unitarias (backend/test)
+  ./kodelo.sh telegram   Envía un mensaje de prueba al canal de avisos de Telegram
 EOF
   ;;
 esac
