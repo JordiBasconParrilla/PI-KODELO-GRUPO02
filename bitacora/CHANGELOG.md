@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 07/12/2026 | `v3.7` | Memoria de la Revisión 1 terminada (v1.0.0) en Word y PDF: portada, índice, resumen, anexos, bibliografía APA y pie con etiqueta en imágenes, diagramas, tablas y código. | [Sesión 09](prompts/2026-12-07-sesion-09.md) |
 | 17/11/2026 | `v3.6` | Memoria de la Revisión 1 en Word solo con lo que se evalúa (2, 3, 4, 5.1, 6.1.4, 6.2, 6.3 y 7) y Gantt hasta la Revisión 1. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
 | 17/11/2026 | `v3.5` | Memoria de la Revisión 2 revisada (v0.11.0): todo lo hecho hasta hoy, Gantt con T3.9, T4.6 y T3.10, tabla `hilo`, capturas nuevas, incidencias 09-12, apartado 6.5 con los accesos y apartado «Funciones añadidas durante el desarrollo» con los hilos. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
 | 17/11/2026 | `v3.4` | Recuperadas Perfil, Práctica, KODY animado y las migraciones (estaban solo en el instalador) y unidas con la Revisión 2, Telegram y los Hilos. La tabla `hilo` se crea sola al arrancar. Instalador regenerado. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
