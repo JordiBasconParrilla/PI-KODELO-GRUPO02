@@ -4,6 +4,7 @@ Aquí se apunta **todo cambio** que se haga en el proyecto: código, diseño, ba
 
 | Archivo | Resumen |
 | --- | --- |
+| [`2026-12-10.md`](2026-12-10.md) | MER conceptual de la Revisión 1 con las 9 entidades |
 | [`2026-12-07.md`](2026-12-07.md) | Memoria de la Revisión 1 terminada en Word y PDF |
 | [`2026-11-17.md`](2026-11-17.md) | Canal de avisos de Telegram y nueva sección «Hilos» |
 | [`2026-11-16.md`](2026-11-16.md) | Revisión 2: app de la Revisión 1, pruebas unitarias, correcciones, memoria y Gantt |

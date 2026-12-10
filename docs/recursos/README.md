@@ -11,7 +11,7 @@
 | `logo/` | Logo de KODELO (color y negro) y el nombre en negro |
 | `fondo-selector-modo.png` | Fondo del selector de modo del prototipo antiguo |
 | `KODELO_diagrama_ER.png` | Diagrama E-R completo (12 entidades), para el anteproyecto |
-| `KODELO_MER_conceptual.png` | MER conceptual (sin claves ni tipos), como pide el enunciado del anteproyecto |
+| `KODELO_MER_conceptual.png` | MER conceptual de KODELO con 9 entidades, sus atributos principales y las cardinalidades (sin tipos ni claves), el mismo que la Revisión 1 de la memoria |
 
 En el prototipo nuevo KODY es un dibujo provisional en SVG; estas imágenes son las que se usarán para sustituirlo y para los avatares de la tienda.
 
