@@ -52,6 +52,8 @@ if (!ACTIVA) {
     await crearUsuario('jugador', 'JUGADOR');
     await crearUsuario('otro', 'JUGADOR');
     await crearUsuario('equipo', 'MODERADOR');
+    await crearUsuario('cont', 'JUGADOR');
+    await crearUsuario('lim', 'JUGADOR');
     servidor = http.createServer(app).listen(0);
     await new Promise((r) => servidor.once('listening', r));
     base = `http://127.0.0.1:${servidor.address().port}/api`;
@@ -126,5 +128,75 @@ if (!ACTIVA) {
     assert.equal(respuestaEquipo.autor, 'Equipo de KODELO');
     const [nickEquipo] = await pool.query('SELECT nick FROM usuario WHERE id = ?', [usuarios.equipo.id]);
     assert.ok(!JSON.stringify(vista.datos).includes(nickEquipo[0].nick));
+  });
+
+  test('/usuarios/yo: el jugador ve sus respuestas sin leer y el equipo ve las abiertas', async () => {
+    const creado = await peticion('POST', '/hilos', 'cont', { nombre: 'Ayuda', consulta });
+    const hiloId = creado.datos.id;
+    await peticion('POST', `/admin/hilos/${hiloId}/mensajes`, 'equipo', { texto: 'Te respondo aquí' });
+    const jugador = await peticion('GET', '/usuarios/yo', 'cont');
+    assert.equal(jugador.datos.hilosSinLeer, 1);
+    assert.equal((await peticion('PATCH', `/hilos/${hiloId}/leido`, 'cont')).estado, 200);
+    assert.equal((await peticion('GET', '/usuarios/yo', 'cont')).datos.hilosSinLeer, 0);
+    const [abiertos] = await pool.query("SELECT COUNT(*) AS total FROM hilo WHERE estado = 'ABIERTO'");
+    const equipo = await peticion('GET', '/usuarios/yo', 'equipo');
+    assert.equal(equipo.datos.hilosSinResponder, Number(abiertos[0].total));
+    assert.equal((await peticion('GET', '/usuarios/yo', 'lim')).datos.hilosSinResponder, null);
+  });
+
+  test('GET /admin/hilos: ABIERTO primero por espera más antigua, y contadores por estado', async () => {
+    const a = (await peticion('POST', '/hilos', 'cont', { nombre: 'Ayuda', consulta })).datos.id;
+    const b = (await peticion('POST', '/hilos', 'cont', { nombre: 'Ayuda', consulta })).datos.id;
+    const c = (await peticion('POST', '/hilos', 'cont', { nombre: 'Ayuda', consulta })).datos.id;
+    await pool.query("UPDATE hilo SET esperando_desde = '2026-01-02 10:00:00' WHERE id = ?", [a]);
+    await pool.query("UPDATE hilo SET esperando_desde = '2026-01-01 10:00:00' WHERE id = ?", [b]);
+    assert.equal((await peticion('PATCH', `/admin/hilos/${c}`, 'equipo', { accion: 'cerrar' })).estado, 200);
+    const cont = usuarios.cont;
+    const nick = `ayu_cont_${sufijo}`.slice(0, 30);
+    const lista = await peticion('GET', `/admin/hilos?q=${encodeURIComponent(nick)}`, 'equipo');
+    assert.equal(lista.estado, 200);
+    const [respondidos] = await pool.query("SELECT id FROM hilo WHERE usuario_id = ? AND estado = 'RESPONDIDO'", [cont.id]);
+    assert.deepEqual(lista.datos.hilos.map((h) => h.id), [b, a, c, ...respondidos.map((f) => f.id)]);
+    const [cuentas] = await pool.query('SELECT estado, COUNT(*) AS total FROM hilo GROUP BY estado');
+    const porEstado = Object.fromEntries(cuentas.map((f) => [f.estado, Number(f.total)]));
+    assert.equal(lista.datos.contadores.ABIERTO, porEstado.ABIERTO ?? 0);
+    assert.equal(lista.datos.contadores.CERRADO, porEstado.CERRADO ?? 0);
+    assert.equal(lista.datos.contadores.RESPONDIDO, porEstado.RESPONDIDO ?? 0);
+    const cerrados = await peticion('GET', `/admin/hilos?q=${encodeURIComponent(nick)}&estado=CERRADO`, 'equipo');
+    assert.deepEqual(cerrados.datos.hilos.map((h) => h.id), [c]);
+  });
+
+  test('límite de 20 mensajes del jugador por hora', async () => {
+    const hilos = [];
+    for (let i = 0; i < 4; i++) {
+      hilos.push((await peticion('POST', '/hilos', 'lim', { nombre: 'Ayuda', consulta })).datos.id);
+    }
+    for (let i = 0; i < 16; i++) {
+      const hiloId = hilos[i % 4];
+      assert.equal((await peticion('POST', `/hilos/${hiloId}/mensajes`, 'lim', { texto: `Mensaje ${i + 1}` })).estado, 201);
+    }
+    const veintiuno = await peticion('POST', `/hilos/${hilos[0]}/mensajes`, 'lim', { texto: 'Mensaje de más' });
+    assert.equal(veintiuno.estado, 429);
+  });
+
+  test('la respuesta no espera a Telegram: aunque no conteste, la consulta vuelve enseguida', async () => {
+    config.telegram.token = 'TOKEN-COLGADO';
+    config.telegram.chatId = '1';
+    globalThis.fetch = (url, opciones) => {
+      if (String(url).includes('api.telegram.org')) {
+        return new Promise(() => {});
+      }
+      return fetchOriginal(url, opciones);
+    };
+    try {
+      const inicio = Date.now();
+      const respuesta = await peticion('POST', '/hilos', 'otro', { nombre: 'Ayuda', consulta });
+      assert.equal(respuesta.estado, 201);
+      assert.ok(Date.now() - inicio < 2000, 'la petición tardó más de 2 segundos');
+    } finally {
+      globalThis.fetch = fetchOriginal;
+      config.telegram.token = '';
+      config.telegram.chatId = '';
+    }
   });
 }

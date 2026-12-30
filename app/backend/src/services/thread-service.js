@@ -25,6 +25,12 @@ async function avisarNuevoMensaje({ usuarioId, nombre, consulta }) {
   }
 }
 
+function programarAviso(datos) {
+  setImmediate(() => {
+    avisarNuevoMensaje(datos).catch(() => console.error('Aviso de Telegram no enviado: error interno'));
+  });
+}
+
 function hiloNoEncontrado() {
   return new HttpError(404, 'Ese hilo no existe');
 }
@@ -43,7 +49,7 @@ export async function abrir(usuarioId, datos) {
     await hilos.insertarMensaje(conexion, hiloId, { autorTipo: 'JUGADOR', autorId: usuarioId, texto: consulta });
     return hiloId;
   });
-  await avisarNuevoMensaje({ usuarioId, nombre, consulta });
+  programarAviso({ usuarioId, nombre, consulta });
   return { id };
 }
 
@@ -83,7 +89,7 @@ export async function escribir(usuarioId, hiloId, datos) {
     await hilos.marcarAbiertoJugador(conexion, hiloId);
     return { mensajeId: id, nombre: hilo.nombre };
   });
-  await avisarNuevoMensaje({ usuarioId, nombre, consulta: texto });
+  programarAviso({ usuarioId, nombre, consulta: texto });
   return { id: mensajeId };
 }
 
