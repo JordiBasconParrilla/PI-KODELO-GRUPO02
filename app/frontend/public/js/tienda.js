@@ -6,10 +6,10 @@ import { formatoNumero } from './formato.js';
 const TODO = 'TODO';
 const INVENTARIO = 'INVENTARIO';
 const RAREZAS = {
-  COMUN: 'común',
-  RARO: 'raro',
-  EPICO: 'épico',
-  LEGENDARIO: 'legendario',
+  COMUN: 'Común',
+  RARO: 'Raro',
+  EPICO: 'Épico',
+  LEGENDARIO: 'Legendario',
 };
 const TIPOS = {
   AVATAR: 'Avatar',
@@ -137,7 +137,7 @@ function pintarDetalle(item) {
 
   const rareza = document.createElement('p');
   rareza.className = 'tienda-detalle__rareza';
-  rareza.textContent = `${TIPOS[item.tipo] ?? 'Cosmético'}, ${RAREZAS[item.rareza] ?? item.rareza}`;
+  rareza.textContent = `${TIPOS[item.tipo] ?? 'Cosmético'}, ${(RAREZAS[item.rareza] ?? item.rareza).toLowerCase()}`;
 
   const nombre = document.createElement('h2');
   nombre.className = 'tienda-detalle__nombre';
@@ -173,7 +173,10 @@ function pintarDetalle(item) {
   } else if (item.comprado) {
     pie.append(precio, crearBoton('Equipar', '', (boton) => equipar(item, boton)));
   } else if (item.activo) {
-    pie.append(precio, crearBoton('Comprar', 'd-boton--principal', (boton) => comprar(item, boton)));
+    const sePuede = estado.ilimitadas || item.precio === 0 || item.precio <= estado.monedas;
+    pie.append(precio, sePuede
+      ? crearBoton('Comprar', 'd-boton--principal', (boton) => comprar(item, boton))
+      : crearBoton('Comprar', '', null));
   } else {
     pie.append(precio, crearBoton('Retirado de la venta', '', null));
   }
