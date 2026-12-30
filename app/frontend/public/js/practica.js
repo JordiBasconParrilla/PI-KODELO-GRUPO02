@@ -1,5 +1,6 @@
 import { api, exigirSesion } from './api.js';
-import { iniciarBarraLateral, mostrarToast, pintarMonedero } from './barra-lateral.js';
+import { mostrarToast, pintarMonedero } from './barra-lateral.js';
+import { iniciarCabecera } from './cabecera.js';
 import { DIFICULTADES, sigla } from './lenguajes.js';
 
 const CLAVE_FILTRO = 'kodelo.practica.filtro';
@@ -124,7 +125,7 @@ async function cargar() {
 }
 
 if (exigirSesion()) {
-  iniciarBarraLateral();
+  iniciarCabecera();
   cargar()
     .catch((error) => mostrarToast(error.message, 'error'))
     .finally(() => document.querySelector('.contenido').removeAttribute('aria-busy'));

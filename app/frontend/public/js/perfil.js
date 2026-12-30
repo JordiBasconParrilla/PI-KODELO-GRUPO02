@@ -1,5 +1,6 @@
 import { api, exigirSesion, guardarSesion, leerSesion } from './api.js';
-import { iniciarBarraLateral, mostrarToast } from './barra-lateral.js';
+import { mostrarToast } from './barra-lateral.js';
+import { iniciarCabecera } from './cabecera.js';
 import { KODY } from './kody.js';
 import { sigla } from './lenguajes.js';
 
@@ -261,7 +262,7 @@ async function cargar() {
 }
 
 if (exigirSesion()) {
-  iniciarBarraLateral();
+  iniciarCabecera();
   iniciarEdicion();
   montarKody();
   cargar()

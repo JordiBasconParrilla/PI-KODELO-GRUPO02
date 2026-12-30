@@ -1,5 +1,6 @@
 import { api, exigirSesion } from './api.js';
-import { iniciarBarraLateral, mostrarToast, pintarMonedero } from './barra-lateral.js';
+import { mostrarToast, pintarMonedero } from './barra-lateral.js';
+import { iniciarCabecera } from './cabecera.js';
 
 const RAREZAS = {
   COMUN: ['COMÚN', ''],
@@ -178,7 +179,7 @@ async function cargar() {
 }
 
 if (exigirSesion()) {
-  iniciarBarraLateral();
+  iniciarCabecera();
   iniciarPestanas();
   cargar()
     .catch((error) => mostrarToast(error.message, 'error'))

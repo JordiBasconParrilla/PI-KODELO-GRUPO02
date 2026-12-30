@@ -20,9 +20,14 @@ export function iniciarCabecera() {
   window.addEventListener('resize', pintarIndicador);
   document.fonts?.ready.then(pintarIndicador);
 
-  const rol = leerSesion()?.usuario?.rol;
-  if (ROLES_ADMIN.includes(rol)) {
+  const usuario = leerSesion()?.usuario;
+  if (ROLES_ADMIN.includes(usuario?.rol)) {
     document.getElementById('boton-admin').hidden = false;
+  }
+  if (usuario?.nick) {
+    const avatar = document.getElementById('avatar');
+    avatar.textContent = usuario.nick.charAt(0).toUpperCase();
+    avatar.title = usuario.nick;
   }
 
   document.getElementById('boton-salir').addEventListener('click', cerrarSesion);

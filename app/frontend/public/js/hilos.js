@@ -1,5 +1,6 @@
 import { api, exigirSesion } from './api.js';
-import { iniciarBarraLateral, mostrarToast } from './barra-lateral.js';
+import { mostrarToast } from './barra-lateral.js';
+import { iniciarCabecera } from './cabecera.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_CONSULTA = 1000;
@@ -89,7 +90,7 @@ async function enviar(evento) {
 }
 
 if (exigirSesion()) {
-  iniciarBarraLateral();
+  iniciarCabecera();
   $('consulta').addEventListener('input', () => {
     actualizarContador();
     if ($('consulta').getAttribute('aria-invalid') === 'true') {
