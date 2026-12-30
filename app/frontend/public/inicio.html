@@ -1,108 +1,133 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inicio · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
-  <script src="/js/tema-inicial.js"></script>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/diseno.css">
   <link rel="stylesheet" href="/css/inicio.css">
   <script type="module" src="/js/inicio.js"></script>
 </head>
 <body>
-  <div class="app">
-    <nav class="lateral" aria-label="Menú principal">
-      <a class="marca" href="/inicio">
-        <span class="marca__logo" aria-hidden="true">&lt;/&gt;</span>
-        <span class="marca__texto">KODELO</span>
+  <div class="d-pagina">
+    <header class="d-cabecera">
+      <a class="d-marca" href="/inicio" aria-label="KODELO, ir a Inicio">
+        <svg viewBox="636 302 632 812" aria-hidden="true"><path fill="#8E88FF" d="M832 304H890C922 304 942 330 936 368L878 676C870 712 890 739 920 739C948 739 966 718 982 688L1018 616C1040 572 1076 548 1130 548H1236C1262 548 1274 572 1262 600L1214 696C1192 742 1162 766 1112 766H1060C1042 766 1036 780 1046 796L1140 944C1152 964 1168 974 1190 976C1210 980 1217 1000 1212 1030C1204 1086 1176 1112 1116 1112C1050 1112 1008 1084 990 1026C972 972 948 908 930 858C918 820 876 816 852 856C846 866 843 874 841 886L812 1046C804 1088 782 1109 748 1109H684C650 1109 634 1082 638 1046L766 362C774 324 798 304 832 304Z"></path></svg>
+        <span>KODELO</span>
       </a>
-      <ul class="navegacion">
-        <li><a class="nav__enlace" href="/inicio" aria-current="page"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nav__texto">Inicio</span></a></li>
-        <li><a class="nav__enlace" href="/perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nav__texto">Perfil</span></a></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El chat con KODY"><img src="/img/kody.svg" width="24" height="24" alt="" class="nav__kody"><span class="nav__texto">KODY</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
-        <li><a class="nav__enlace" href="/tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nav__texto">Tienda</span></a></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nav__texto">Ranking</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nav__texto">Historial</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
-        <li><a class="nav__enlace" href="/practica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nav__texto">Práctica</span></a></li>
-        <li><a class="nav__enlace" href="/hilos"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nav__texto">Hilos</span></a></li>
-      </ul>
-      <ul class="lateral__pie">
-        <li><button class="nav__enlace nav__enlace--tema" type="button" id="boton-tema"><span class="icono icono--luna" aria-hidden="true"></span><span class="nav__texto">Modo oscuro</span></button></li>
-        <li><button class="nav__enlace" type="button" id="boton-salir"><span class="icono icono--salir" aria-hidden="true"></span><span class="nav__texto">Cerrar sesión</span></button></li>
-      </ul>
-    </nav>
 
-    <main class="contenido" aria-busy="true">
-      <section class="bienvenida" id="bienvenida" aria-labelledby="saludo">
-        <div class="bienvenida__texto">
-          <p class="bienvenida__antetitulo">KODY · TU COMPAÑERO DE DUELOS</p>
-          <h1 class="bienvenida__titulo" id="saludo">Hola. ¿Listo para el siguiente duelo?</h1>
-          <p class="bienvenida__frase" id="frase-del-dia" hidden></p>
-          <div class="bienvenida__chips">
-            <span class="chip" id="chip-racha">Racha: —</span>
-            <span class="chip" id="chip-semana">— ELO esta semana</span>
-          </div>
-          <a class="boton boton--principal bienvenida__boton" id="boton-buscar-hero" href="/arena">Buscar partida</a>
+      <nav class="d-menu" aria-label="Menú principal">
+        <div class="d-menu__lista">
+          <span class="d-menu__activa" aria-hidden="true"></span>
+          <a class="d-menu__opcion" href="/inicio" aria-current="page" title="Inicio"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nombre">Inicio</span></a>
+          <a class="d-menu__opcion" href="/perfil" title="Perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nombre">Perfil</span></a>
+          <button class="d-menu__opcion d-menu__opcion--pronto" type="button" aria-disabled="true" data-seccion="El chat con KODY" title="KODY"><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="4"></rect><path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6"></path></svg><span class="nombre">KODY</span></button>
+          <a class="d-menu__opcion" href="/tienda" title="Tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nombre">Tienda</span></a>
+          <button class="d-menu__opcion d-menu__opcion--pronto" type="button" aria-disabled="true" data-seccion="El ranking" title="Ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nombre">Ranking</span></button>
+          <button class="d-menu__opcion d-menu__opcion--pronto" type="button" aria-disabled="true" data-seccion="El historial" title="Historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nombre">Historial</span></button>
+          <a class="d-menu__opcion" href="/practica" title="Práctica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nombre">Práctica</span></a>
+          <a class="d-menu__opcion" href="/hilos" title="Ayuda"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nombre">Ayuda</span></a>
         </div>
-      </section>
+      </nav>
 
-      <header class="cabecera-pagina">
-        <h2 class="cabecera-pagina__titulo">Inicio</h2>
-        <div class="cabecera-pagina__acciones">
-          <span class="monedero"><img src="/img/iconos/moneda.svg" width="14" height="14" alt=""><span id="monedas">— monedas</span></span>
-          <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
+      <div class="d-acciones">
+        <span class="d-monedero d-monedero--cabecera" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>
+        <a class="d-boton-circular" id="boton-admin" href="/admin-cuentas" aria-label="Administración" title="Administración" hidden><span class="icono icono--escudo" aria-hidden="true"></span></a>
+        <button class="d-boton-circular" id="boton-salir" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><span class="icono icono--salir" aria-hidden="true"></span></button>
+        <a class="d-avatar" id="avatar" href="/perfil" title="Tu perfil">?</a>
+      </div>
+    </header>
+
+    <main class="d-principal" aria-busy="true">
+      <div class="d-titulo-fila">
+        <h1 class="d-titulo">Inicio</h1>
+        <div class="d-saludo">
+          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <p class="d-bocadillo"><span id="saludo">Hola. ¿Listo para el siguiente duelo?</span></p>
         </div>
-      </header>
+        <span class="d-monedero d-monedero--titulo" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>
+      </div>
 
-      <section class="estadisticas" aria-label="Tus estadísticas">
-        <article class="tarjeta estadistica">
-          <h3 class="estadistica__titulo" id="titulo-elo">ELO</h3>
-          <p class="estadistica__valor" id="valor-elo">—</p>
-          <p class="estadistica__detalle" id="detalle-elo">&nbsp;</p>
-        </article>
-        <article class="tarjeta estadistica">
-          <h3 class="estadistica__titulo" id="titulo-posicion">Posición</h3>
-          <p class="estadistica__valor" id="valor-posicion">—</p>
-          <p class="estadistica__detalle" id="detalle-posicion">&nbsp;</p>
-        </article>
-        <article class="tarjeta estadistica">
-          <h3 class="estadistica__titulo">Victorias (todos los lenguajes)</h3>
-          <p class="estadistica__valor" id="valor-victorias">—</p>
-          <p class="estadistica__detalle" id="detalle-victorias">&nbsp;</p>
-        </article>
-      </section>
-
-      <section class="tarjeta selector" aria-labelledby="titulo-selector">
-        <h3 class="selector__titulo" id="titulo-selector">¿En qué lenguaje quieres competir?</h3>
-        <p class="selector__subtitulo">Cada lenguaje tiene su propio ELO y su propia cola</p>
-        <div class="selector__lista" id="lista-lenguajes" role="radiogroup" aria-labelledby="titulo-selector"></div>
-      </section>
-
-      <div class="acciones">
-        <section class="duelo" aria-labelledby="titulo-duelo">
-          <p class="duelo__antetitulo">DUELO CLASIFICATORIO</p>
-          <h3 class="duelo__titulo" id="titulo-duelo">Buscar rival</h3>
-          <p class="duelo__texto" id="texto-duelo">Te emparejamos con alguien que ha elegido el mismo lenguaje y tiene un ELO parecido (±100). 10 minutos, un problema.</p>
-          <div class="duelo__pie">
-            <a class="duelo__boton" id="boton-buscar" href="/arena">Buscar partida</a>
-            <span class="duelo__estado"><img src="/img/iconos/punto.svg" width="8" height="8" alt=""><span id="estado-duelo">Emparejamiento por ELO</span></span>
+      <div class="d-fila-principal">
+        <section class="d-tarjeta-oscura" aria-label="Tus estadísticas">
+          <div class="d-cifras">
+            <div>
+              <p class="d-tarjeta-oscura__titulo"><span class="d-largo" id="titulo-elo">ELO</span><span class="d-corto" id="titulo-elo-corto">ELO</span></p>
+              <p class="d-cifra__valor" id="valor-elo">—</p>
+              <p class="d-cifra__detalle" id="detalle-elo">&nbsp;</p>
+            </div>
+            <div>
+              <p class="d-tarjeta-oscura__titulo"><span class="d-largo" id="titulo-posicion">Posición</span><span class="d-corto">Posición</span></p>
+              <p class="d-cifra__valor" id="valor-posicion">—</p>
+              <p class="d-cifra__detalle" id="detalle-posicion">&nbsp;</p>
+            </div>
+            <div>
+              <p class="d-tarjeta-oscura__titulo"><span class="d-largo">Victorias, todos los lenguajes</span><span class="d-corto">Victorias</span></p>
+              <p class="d-cifra__valor" id="valor-victorias">—</p>
+              <p class="d-cifra__detalle" id="detalle-victorias">&nbsp;</p>
+            </div>
           </div>
+          <div class="d-semana" id="semana" role="img" aria-label="Duelos de esta semana"></div>
         </section>
 
-        <section class="tarjeta sala" aria-labelledby="titulo-sala">
-          <h3 class="sala__titulo" id="titulo-sala">Sala privada</h3>
-          <form class="sala__unirse" id="formulario-sala" novalidate>
-            <label class="campo__etiqueta" for="codigo-sala">Unirse con código</label>
-            <div class="sala__fila">
-              <input class="campo__entrada sala__codigo" id="codigo-sala" name="codigo" type="text" placeholder="ABC123" maxlength="6" autocomplete="off" spellcheck="false">
-              <button class="boton sala__boton-unirse" type="submit">Unirse</button>
-            </div>
-          </form>
-          <button class="boton sala__boton-crear" type="button" id="boton-crear-sala">Crear sala y compartir código</button>
+        <section class="d-tarjeta-oscura d-duelo-clasificatorio" aria-labelledby="titulo-duelo">
+          <div class="d-duelo-clasificatorio__cabeza">
+            <p class="d-tarjeta-oscura__titulo">Duelo clasificatorio</p>
+            <h2 class="d-duelo-clasificatorio__titulo" id="titulo-duelo">Buscar rival</h2>
+            <p class="d-duelo-clasificatorio__texto" id="texto-duelo">10 minutos, un problema, ELO parecido (±100)</p>
+            <span class="d-duelo-clasificatorio__estado" id="estado-duelo"></span>
+          </div>
+          <div class="d-barras" id="barras-lenguajes"></div>
+          <div class="d-duelo-clasificatorio__pie">
+            <a class="d-boton" id="boton-buscar" href="/arena">Buscar partida</a>
+          </div>
         </section>
       </div>
+
+      <div class="d-fila-controles">
+        <div class="d-lenguajes">
+          <span class="d-lenguajes__etiqueta" id="etiqueta-lenguaje">Lenguaje</span>
+          <div class="d-lenguajes__lista" id="lista-lenguajes" role="radiogroup" aria-labelledby="etiqueta-lenguaje"></div>
+        </div>
+        <form class="d-sala" id="formulario-sala" novalidate>
+          <input class="d-sala__campo" id="codigo-sala" name="codigo" type="text" placeholder="Código de sala" aria-label="Código de sala privada" maxlength="6" autocomplete="off" spellcheck="false">
+          <button class="d-sala__boton" type="submit">Unirse</button>
+          <button class="d-sala__boton d-sala__boton--crear" id="boton-crear-sala" type="button">Crear sala</button>
+        </form>
+      </div>
+
+      <section class="d-panel" aria-labelledby="titulo-duelos">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas" id="pestanas" role="group" aria-label="Filtrar duelos">
+                <span class="d-pestanas__activa" aria-hidden="true"></span>
+                <button class="d-pestana" type="button" data-filtro="todos" aria-pressed="true"><span class="d-pestana__texto">Todos<span class="d-pestana__numero" id="conteo-todos">0</span></span></button>
+                <button class="d-pestana" type="button" data-filtro="victoria" aria-pressed="false"><span class="d-pestana__texto">Victorias<span class="d-pestana__numero" id="conteo-victorias">0</span></span></button>
+                <button class="d-pestana" type="button" data-filtro="derrota" aria-pressed="false"><span class="d-pestana__texto">Derrotas<span class="d-pestana__numero" id="conteo-derrotas">0</span></span></button>
+              </div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+
+        <header class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="titulo-duelos">Últimos duelos</h2>
+          <button class="d-panel__enlace" type="button" data-seccion="El historial"><span class="solo-pc">Ver historial</span><span class="solo-movil">Ver todos</span></button>
+        </header>
+
+        <div class="d-panel__cuerpo">
+          <div class="d-lista" id="lista-duelos"></div>
+          <article class="d-detalle" id="detalle-duelo" aria-live="polite"></article>
+        </div>
+      </section>
     </main>
   </div>
 </body>

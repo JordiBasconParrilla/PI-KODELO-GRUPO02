@@ -20,6 +20,7 @@ rutas.post('/auth/login', auth.login);
 
 rutas.get('/usuarios/yo', requiereSesion, usuarios.yo);
 rutas.get('/usuarios/yo/perfil', requiereSesion, usuarios.perfil);
+rutas.get('/usuarios/yo/duelos', requiereSesion, usuarios.duelos);
 rutas.patch('/usuarios/yo', requiereSesion, usuarios.editarPerfil);
 
 rutas.get('/practica', requiereSesion, practica.listar);

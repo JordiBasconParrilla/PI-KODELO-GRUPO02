@@ -134,3 +134,41 @@ export async function editarPerfil(usuarioId, datos) {
   await usuarios.actualizarPerfil(usuarioId, { nick, bio: bio || null, lenguajeFavoritoId: lenguaje?.id ?? null });
   return { nick, bio: bio || null, lenguajeFavorito: lenguaje?.nombre ?? null };
 }
+
+export async function duelosPropios(usuarioId, { resultado = null, limite = 5 } = {}) {
+  const [lenguajes, todos] = await Promise.all([
+    usuarios.estadisticasPorLenguaje(usuarioId),
+    usuarios.duelosFinalizados(usuarioId),
+  ]);
+  const eloPorLenguaje = new Map(lenguajes.map((l) => [l.lenguaje, l.elo]));
+  for (const duelo of todos) {
+    const despues = eloPorLenguaje.get(duelo.lenguaje);
+    duelo.eloDespues = despues;
+    duelo.eloAntes = despues - duelo.cambio;
+    eloPorLenguaje.set(duelo.lenguaje, duelo.eloAntes);
+  }
+  const conteo = {
+    todos: todos.length,
+    victorias: todos.filter((d) => d.resultado === 'victoria').length,
+    derrotas: todos.filter((d) => d.resultado === 'derrota').length,
+  };
+  const filtrados = resultado ? todos.filter((d) => d.resultado === resultado) : todos;
+  return {
+    conteo,
+    duelos: filtrados.slice(0, limite).map(({ id, lenguaje, titulo, rival, cambio, resultado: r, fechaFin, duracionSegundos, envios, mejorPorcentaje, tiempoMs, eloAntes, eloDespues }) => ({
+      id,
+      lenguaje,
+      problema: titulo,
+      rival,
+      resultado: r,
+      fechaFin,
+      eloAntes,
+      eloDespues,
+      cambio,
+      duracionSegundos,
+      tiempoMs,
+      envios,
+      mejorPorcentaje,
+    })),
+  };
+}

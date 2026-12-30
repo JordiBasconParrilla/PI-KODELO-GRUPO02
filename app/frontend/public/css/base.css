@@ -1,3 +1,7 @@
+@font-face { font-family: 'Kodelo Grotesk'; font-weight: 400; font-display: swap; src: url('/fonts/kodelo-grotesk-400.woff2') format('woff2'); }
+@font-face { font-family: 'Kodelo Grotesk'; font-weight: 500; font-display: swap; src: url('/fonts/kodelo-grotesk-500.woff2') format('woff2'); }
+@font-face { font-family: 'Kodelo Grotesk'; font-weight: 600; font-display: swap; src: url('/fonts/kodelo-grotesk-600.woff2') format('woff2'); }
+@font-face { font-family: 'Kodelo Grotesk'; font-weight: 700; font-display: swap; src: url('/fonts/kodelo-grotesk-700.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('/fonts/inter-400.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url('/fonts/inter-500.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/fonts/inter-600.woff2') format('woff2'); }

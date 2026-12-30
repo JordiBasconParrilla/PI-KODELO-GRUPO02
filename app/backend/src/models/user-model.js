@@ -150,3 +150,45 @@ export async function ultimosGanadores(id, limite = 20) {
   );
   return filas;
 }
+
+export async function duelosFinalizados(id) {
+  const [filas] = await pool.query(
+    `SELECT d.id,
+            l.nombre AS lenguaje,
+            p.titulo,
+            rival.nick AS rivalNick,
+            rul.elo AS rivalElo,
+            IF(d.jugador1_id = ?, d.elo_cambio_jugador1, d.elo_cambio_jugador2) AS cambio,
+            IF(d.ganador_id IS NULL, 'empate', IF(d.ganador_id = ?, 'victoria', 'derrota')) AS resultado,
+            d.fecha_fin AS fechaFin,
+            TIMESTAMPDIFF(SECOND, d.fecha_inicio, d.fecha_fin) AS duracionSegundos,
+            (SELECT COUNT(*) FROM entrega e WHERE e.duelo_id = d.id AND e.usuario_id = ?) AS envios,
+            (SELECT e.porcentaje_tests FROM entrega e
+              WHERE e.duelo_id = d.id AND e.usuario_id = ?
+              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC LIMIT 1) AS mejorPorcentaje,
+            (SELECT e.tiempo_ms FROM entrega e
+              WHERE e.duelo_id = d.id AND e.usuario_id = ?
+              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC LIMIT 1) AS tiempoMs
+       FROM duelo d
+       JOIN problema p ON p.id = d.problema_id
+       JOIN lenguaje l ON l.id = p.lenguaje_id
+       JOIN usuario rival ON rival.id = IF(d.jugador1_id = ?, d.jugador2_id, d.jugador1_id)
+       JOIN usuario_lenguaje rul ON rul.usuario_id = rival.id AND rul.lenguaje_id = p.lenguaje_id
+      WHERE d.estado = 'FINALIZADO' AND ? IN (d.jugador1_id, d.jugador2_id)
+      ORDER BY d.fecha_fin DESC, d.id DESC`,
+    [id, id, id, id, id, id, id]
+  );
+  return filas.map((fila) => ({
+    id: fila.id,
+    lenguaje: fila.lenguaje,
+    titulo: fila.titulo,
+    rival: { nick: fila.rivalNick, elo: Number(fila.rivalElo) },
+    cambio: Number(fila.cambio ?? 0),
+    resultado: fila.resultado,
+    fechaFin: fila.fechaFin,
+    duracionSegundos: Number(fila.duracionSegundos ?? 0),
+    envios: Number(fila.envios),
+    mejorPorcentaje: fila.mejorPorcentaje === null ? null : Number(fila.mejorPorcentaje),
+    tiempoMs: fila.tiempoMs === null ? null : Number(fila.tiempoMs),
+  }));
+}

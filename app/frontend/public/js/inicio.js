@@ -1,45 +1,28 @@
 import { api, exigirSesion } from './api.js';
-import { iniciarBarraLateral, mostrarToast, pintarMonedero } from './barra-lateral.js';
-import { KODY } from './kody.js';
+import { mostrarToast } from './barra-lateral.js';
+import { iniciarCabecera } from './cabecera.js';
 import { sigla as siglaDe } from './lenguajes.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
+const DUELOS_CARGADOS = 50;
+const DUELOS_LISTA = 5;
+const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const DESPLAZAMIENTOS = [-2, -1, 0, 1];
 
 const $ = (id) => document.getElementById(id);
+const formatoNumero = (n) => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const COLORES_RIVAL = 4;
 
 const estado = {
   perfil: null,
   lenguajes: [],
   seleccionado: null,
-  kody: null,
+  duelos: [],
+  conteo: { todos: 0, victorias: 0, derrotas: 0 },
+  filtro: 'todos',
+  duelo: null,
 };
-
-const ESTRECHO = window.matchMedia('(max-width: 720px)');
-
-function encajarKody() {
-  if (!estado.kody) return;
-  const hero = $('bienvenida');
-  if (ESTRECHO.matches) {
-    const texto = hero.querySelector('.bienvenida__texto');
-    const ocupado = texto.offsetTop + texto.offsetHeight + 8;
-    estado.kody.configurar({ escala: 0.72, zonaIzq: 0, zonaArr: Math.min(0.85, ocupado / hero.clientHeight) });
-  } else {
-    estado.kody.configurar({ escala: 1, zonaIzq: 0.55, zonaArr: 0 });
-  }
-}
-
-function montarKody() {
-  const hero = $('bienvenida');
-  estado.kody = KODY.montar(hero, {
-    modo: 'libre',
-    zonaIzq: 0.55,
-    id: 'Inicio',
-    saludo: () => (estado.perfil ? `¡Hola, ${estado.perfil.nick}!` : '¡Hola!'),
-    evitar: () => [...hero.querySelectorAll('.bienvenida__texto > *')],
-  });
-  encajarKody();
-  ESTRECHO.addEventListener('change', encajarKody);
-}
 
 function conSigno(numero) {
   if (numero > 0) return `+${numero}`;
@@ -53,32 +36,88 @@ function claseTendencia(numero, base) {
   return '';
 }
 
+function duracion(segundos) {
+  const minutos = Math.floor(segundos / 60);
+  return `${minutos}:${String(segundos % 60).padStart(2, '0')}`;
+}
+
+function fechaDeDuelo(texto) {
+  const [dia, hora] = texto.split(' ');
+  const [anio, mes, diaMes] = dia.split('-').map(Number);
+  const [h, m, s] = (hora ?? '0:0:0').split(':').map(Number);
+  return new Date(anio, mes - 1, diaMes, h, m, s);
+}
+
+function mismoDia(a, b) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function pintarMonedas({ monedas, monedasIlimitadas }) {
+  const texto = monedasIlimitadas ? '∞' : formatoNumero(monedas);
+  document.querySelectorAll('.js-monedas').forEach((elemento) => {
+    elemento.textContent = texto;
+  });
+  document.querySelectorAll('.d-monedero').forEach((monedero) => {
+    monedero.title = monedasIlimitadas ? 'Monedas ilimitadas: eres administrador y puedes probar todos los cosméticos' : '';
+  });
+}
+
+function claseRival(nick) {
+  const suma = [...nick].reduce((total, letra) => total + letra.charCodeAt(0), 0);
+  return `d-inicial--color-${(suma % COLORES_RIVAL) + 1}`;
+}
+
+function fechaCorta(texto) {
+  const fecha = fechaDeDuelo(texto);
+  return `${fecha.getDate()} ${MESES[fecha.getMonth()]}`;
+}
+
+function pintarCabecera() {
+  const { nick, racha, duelos, victorias, fraseDelDia } = estado.perfil;
+
+  $('saludo').textContent = fraseDelDia ? `Hola, ${nick}. ${fraseDelDia}` : `Hola, ${nick}. ¿Listo para el siguiente duelo?`;
+
+  pintarMonedas(estado.perfil);
+  $('avatar').textContent = nick.charAt(0).toUpperCase();
+  $('avatar').title = nick;
+
+  $('valor-victorias').textContent = duelos > 0 ? `${Math.round((victorias / duelos) * 100)} %` : '—';
+  $('detalle-victorias').textContent = `${victorias} de ${duelos} duelos${racha > 0 ? `, racha de ${racha}` : ''}`;
+}
+
 function datosDe(nombre) {
   const stats = estado.perfil.lenguajes.find((l) => l.lenguaje === nombre);
   const info = estado.lenguajes.find((l) => l.nombre === nombre);
   return { ...stats, problemas: info?.problemas ?? 0 };
 }
 
-function pintarCabecera() {
-  const { nick, racha, eloSemana, duelos, victorias, fraseDelDia } = estado.perfil;
+function pintarBarrasLenguajes() {
+  const nombres = estado.perfil.lenguajes.map((l) => l.lenguaje);
+  const indice = nombres.indexOf(estado.seleccionado);
+  const visibles = [...new Set([-1, 0, 1].map((paso) => nombres[(indice + paso + nombres.length) % nombres.length]))];
+  const elos = visibles.map((nombre) => datosDe(nombre).elo);
+  const minimo = Math.min(...elos);
+  const maximo = Math.max(...elos);
 
-  $('saludo').textContent = `Hola, ${nick}. ¿Listo para el siguiente duelo?`;
-  if (fraseDelDia) {
-    $('frase-del-dia').textContent = `KODY dice: «${fraseDelDia}»`;
-    $('frase-del-dia').hidden = false;
-  }
-
-  $('chip-racha').textContent = racha > 0 ? `Racha: ${racha} V` : 'Sin racha';
-  const chipSemana = $('chip-semana');
-  chipSemana.textContent = `${conSigno(eloSemana)} ELO esta semana`;
-  chipSemana.className = `chip ${claseTendencia(eloSemana, 'chip')}`;
-
-  pintarMonedero($('monedas'), estado.perfil);
-  $('avatar').textContent = nick.charAt(0).toUpperCase();
-  $('avatar').title = nick;
-
-  $('valor-victorias').textContent = duelos > 0 ? `${Math.round((victorias / duelos) * 100)}%` : '—';
-  $('detalle-victorias').textContent = `${victorias} de ${duelos} duelos`;
+  $('barras-lenguajes').replaceChildren(...visibles.map((nombre) => {
+    const elo = datosDe(nombre).elo;
+    const proporcion = maximo === minimo ? 1 : (elo - minimo) / (maximo - minimo);
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = `d-barra${nombre === estado.seleccionado ? ' d-barra--activa' : ''}`;
+    boton.style.height = `${Math.round(56 + proporcion * 44)}px`;
+    boton.setAttribute('aria-pressed', String(nombre === estado.seleccionado));
+    boton.setAttribute('aria-label', `${nombre}, ELO ${formatoNumero(elo)}`);
+    const sigla = document.createElement('span');
+    sigla.className = 'd-barra__sigla';
+    sigla.textContent = siglaDe(nombre);
+    const valor = document.createElement('span');
+    valor.className = 'd-barra__elo';
+    valor.textContent = formatoNumero(elo);
+    boton.append(sigla, valor);
+    boton.addEventListener('click', () => seleccionar(nombre));
+    return boton;
+  }));
 }
 
 function pintarSeleccion() {
@@ -88,37 +127,35 @@ function pintarSeleccion() {
   const enlace = `/arena?lenguaje=${encodeURIComponent(nombre)}`;
 
   $('titulo-elo').textContent = `ELO en ${nombre}`;
-  $('valor-elo').textContent = datos.elo;
+  $('titulo-elo-corto').textContent = `ELO ${siglaDe(nombre)}`;
+  $('valor-elo').textContent = formatoNumero(datos.elo);
   const detalleElo = $('detalle-elo');
   detalleElo.textContent = `${conSigno(datos.eloSemana)} esta semana`;
-  detalleElo.className = `estadistica__detalle ${claseTendencia(datos.eloSemana, 'estadistica__detalle')}`;
+  detalleElo.className = `d-cifra__detalle ${claseTendencia(datos.eloSemana, 'd-cifra__detalle')}`.trim();
 
   $('titulo-posicion').textContent = `Posición en ${nombre}`;
   $('valor-posicion').textContent = `#${datos.posicion}`;
   $('detalle-posicion').textContent = `de ${datos.jugadores} jugadores`;
 
-  $('titulo-duelo').textContent = `Buscar rival de ${nombre}`;
-  $('texto-duelo').textContent = `Te emparejamos con alguien que también ha elegido ${nombre} y tiene un ELO parecido (±100). 10 minutos, un problema.`;
-
-  for (const boton of [$('boton-buscar'), $('boton-buscar-hero')]) {
-    if (hayProblemas) {
-      boton.href = enlace;
-      boton.removeAttribute('aria-disabled');
-    } else {
-      boton.removeAttribute('href');
-      boton.setAttribute('aria-disabled', 'true');
-    }
+  const boton = $('boton-buscar');
+  if (hayProblemas) {
+    boton.href = enlace;
+    boton.removeAttribute('aria-disabled');
+    boton.textContent = 'Buscar partida';
+  } else {
+    boton.removeAttribute('href');
+    boton.setAttribute('aria-disabled', 'true');
+    boton.textContent = 'Sin problemas todavía';
   }
-  $('boton-buscar').textContent = hayProblemas ? 'Buscar partida' : 'Sin problemas todavía';
-  $('boton-buscar-hero').textContent = `Buscar partida de ${nombre}`;
   $('estado-duelo').textContent = hayProblemas
     ? `${datos.problemas} ${datos.problemas === 1 ? 'problema disponible' : 'problemas disponibles'} en ${nombre}`
     : `Todavía no hay problemas de ${nombre}`;
 
-  document.querySelectorAll('.lenguaje').forEach((boton) => {
-    const activo = boton.dataset.lenguaje === nombre;
-    boton.setAttribute('aria-checked', String(activo));
-    boton.tabIndex = activo ? 0 : -1;
+  pintarBarrasLenguajes();
+  document.querySelectorAll('.lenguaje').forEach((pastilla) => {
+    const activo = pastilla.dataset.lenguaje === nombre;
+    pastilla.setAttribute('aria-checked', String(activo));
+    pastilla.tabIndex = activo ? 0 : -1;
   });
 }
 
@@ -133,41 +170,26 @@ function seleccionar(nombre, enfocar = false) {
   }
 }
 
-function crearBotonLenguaje({ lenguaje, elo }) {
-  const boton = document.createElement('button');
-  boton.type = 'button';
-  boton.className = 'lenguaje';
-  boton.setAttribute('role', 'radio');
-  boton.dataset.lenguaje = lenguaje;
-
-  const sigla = document.createElement('span');
-  sigla.className = 'lenguaje__sigla';
-  sigla.textContent = siglaDe(lenguaje);
-
-  const nombre = document.createElement('span');
-  nombre.className = 'lenguaje__nombre';
-  nombre.textContent = lenguaje;
-
-  const meta = document.createElement('span');
-  meta.className = 'lenguaje__meta';
-  const problemas = estado.lenguajes.find((l) => l.nombre === lenguaje)?.problemas ?? 0;
-  meta.textContent = problemas > 0 ? `ELO ${elo}` : `ELO ${elo} · sin problemas`;
-
-  boton.append(sigla, nombre, meta);
-  boton.addEventListener('click', () => seleccionar(lenguaje));
-  return boton;
-}
-
 function pintarLenguajes() {
   const lista = $('lista-lenguajes');
-  lista.replaceChildren(...estado.perfil.lenguajes.map(crearBotonLenguaje));
+  const pastillas = estado.perfil.lenguajes.map(({ lenguaje }) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'lenguaje';
+    boton.setAttribute('role', 'radio');
+    boton.dataset.lenguaje = lenguaje;
+    boton.textContent = lenguaje;
+    boton.addEventListener('click', () => seleccionar(lenguaje));
+    return boton;
+  });
+  lista.replaceChildren(...pastillas);
   lista.addEventListener('keydown', (evento) => {
     const orden = estado.perfil.lenguajes.map((l) => l.lenguaje);
     const actual = orden.indexOf(estado.seleccionado);
     const pasos = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
     if (evento.key in pasos) {
       evento.preventDefault();
-      seleccionar(orden.at((actual + pasos[evento.key]) % orden.length), true);
+      seleccionar(orden.at((actual + pasos[evento.key] + orden.length) % orden.length), true);
     }
   });
 }
@@ -181,7 +203,285 @@ function lenguajeInicial() {
   return nombres.includes(guardado) ? guardado : nombres[0];
 }
 
+function pintarSemana() {
+  const hoy = new Date();
+  const dias = DESPLAZAMIENTOS.map((desplazamiento) => {
+    const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + desplazamiento);
+    const esHoy = desplazamiento === 0;
+    const futuro = desplazamiento > 0;
+    const duelosDelDia = estado.duelos
+      .filter((d) => mismoDia(fechaDeDuelo(d.fechaFin), fecha))
+      .sort((a, b) => fechaDeDuelo(a.fechaFin) - fechaDeDuelo(b.fechaFin));
+    const victorias = duelosDelDia.filter((d) => d.resultado === 'victoria').length;
+    const derrotas = duelosDelDia.filter((d) => d.resultado === 'derrota').length;
+    const total = victorias + derrotas;
+    const proporcion = total ? victorias / total : 0;
+
+    const dia = document.createElement('div');
+    dia.className = `d-dia${futuro ? ' d-dia--futuro' : ''}`;
+
+    const cabecera = document.createElement('div');
+    cabecera.className = 'd-dia__cabecera';
+    const titulo = document.createElement('b');
+    titulo.textContent = esHoy ? 'Hoy' : DIAS[fecha.getDay()];
+    const marcador = document.createElement('span');
+    marcador.textContent = total ? `${victorias} a ${derrotas}` : '';
+    cabecera.append(titulo, marcador);
+
+    const barra = document.createElement('div');
+    barra.className = 'd-dia__barra';
+    if (total) {
+      const relleno = document.createElement('div');
+      relleno.className = 'd-dia__relleno';
+      relleno.style.width = `${proporcion * 100}%`;
+      barra.append(relleno);
+      if (proporcion > 0 && proporcion < 1) {
+        const punto = document.createElement('i');
+        punto.className = 'd-dia__punto';
+        punto.style.left = `${proporcion * 100}%`;
+        barra.append(punto);
+      }
+    }
+
+    const rivales = document.createElement('div');
+    rivales.className = 'd-dia__rivales';
+    if (duelosDelDia.length) {
+      rivales.append(...duelosDelDia.map((d, orden) => {
+        const inicial = document.createElement('span');
+        inicial.className = `d-inicial ${claseRival(d.rival.nick)}`;
+        inicial.textContent = d.rival.nick.charAt(0).toUpperCase();
+        inicial.title = `${d.rival.nick}: ${d.resultado}`;
+        return inicial;
+      }));
+    } else {
+      const texto = document.createElement('span');
+      texto.className = 'd-dia__vacio';
+      texto.textContent = futuro ? 'Por jugar' : 'Sin duelos';
+      rivales.append(texto);
+    }
+
+    dia.append(cabecera, barra, rivales);
+    return dia;
+  });
+
+  $('semana').replaceChildren(...dias);
+}
+
+function duelosFiltrados() {
+  if (estado.filtro === 'todos') return estado.duelos;
+  return estado.duelos.filter((d) => d.resultado === estado.filtro);
+}
+
+function pintarPestanas() {
+  const boton = document.querySelector(`.d-pestana[data-filtro="${estado.filtro}"]`);
+  document.querySelectorAll('.d-pestana').forEach((pestana) => {
+    pestana.setAttribute('aria-pressed', String(pestana === boton));
+  });
+  const activa = document.querySelector('.d-pestanas__activa');
+  activa.style.width = `${boton.offsetWidth}px`;
+  activa.style.transform = `translateX(${boton.offsetLeft}px)`;
+}
+
+function pintarConteos() {
+  $('conteo-todos').textContent = estado.conteo.todos;
+  $('conteo-victorias').textContent = estado.conteo.victorias;
+  $('conteo-derrotas').textContent = estado.conteo.derrotas;
+}
+
+function pintarMensajeVacio(texto) {
+  const lista = $('lista-duelos');
+  const vacio = document.createElement('div');
+  vacio.className = 'd-vacio d-animado';
+  const parrafo = document.createElement('p');
+  parrafo.textContent = texto;
+  vacio.append(parrafo);
+  if (estado.conteo.todos === 0) {
+    const enlace = document.createElement('a');
+    enlace.className = 'd-boton d-boton--principal';
+    enlace.href = '/arena';
+    enlace.textContent = 'Buscar partida';
+    vacio.append(enlace);
+  }
+  lista.replaceChildren(vacio);
+}
+
+function pintarLista() {
+  const lista = $('lista-duelos');
+  const cuerpo = document.querySelector('.d-panel__cuerpo');
+  const visibles = duelosFiltrados().slice(0, DUELOS_LISTA);
+  const sinDuelos = estado.conteo.todos === 0;
+  cuerpo.classList.toggle('d-panel__cuerpo--vacio', sinDuelos);
+  $('detalle-duelo').hidden = sinDuelos;
+
+  if (sinDuelos) {
+    pintarMensajeVacio('Todavía no has jugado ningún duelo. Busca tu primera partida y aparecerá aquí.');
+    return;
+  }
+  if (!visibles.length) {
+    pintarMensajeVacio(estado.filtro === 'victoria' ? 'Todavía no tienes victorias en el historial.' : 'No tienes derrotas. ¡Sigue así!');
+    estado.duelo = null;
+    $('detalle-duelo').replaceChildren();
+    return;
+  }
+
+  if (!visibles.some((d) => d.id === estado.duelo?.id)) {
+    estado.duelo = visibles[0];
+  }
+
+  lista.replaceChildren(...visibles.map((duelo, orden) => {
+    const fila = document.createElement('button');
+    fila.type = 'button';
+    fila.className = 'd-lista__fila d-animado';
+    fila.style.animationDelay = `${orden * 40}ms`;
+    fila.setAttribute('aria-pressed', String(duelo.id === estado.duelo.id));
+
+    const inicial = document.createElement('span');
+    inicial.className = `d-inicial ${claseRival(duelo.rival.nick)}`;
+    inicial.textContent = duelo.rival.nick.charAt(0).toUpperCase();
+    inicial.setAttribute('aria-hidden', 'true');
+
+    const texto = document.createElement('span');
+    texto.className = 'd-lista__texto';
+    const titulo = document.createElement('b');
+    titulo.textContent = duelo.problema;
+    const detalle = document.createElement('span');
+    const resultadoMovil = document.createElement('span');
+    resultadoMovil.className = 'd-lista__resultado-movil';
+    resultadoMovil.textContent = `${duelo.resultado === 'victoria' ? 'Victoria' : duelo.resultado === 'derrota' ? 'Derrota' : 'Empate'}, `;
+    detalle.append(resultadoMovil, `${fechaCorta(duelo.fechaFin)}, ${duelo.lenguaje}`);
+    texto.append(titulo, detalle);
+
+    const insignia = document.createElement('span');
+    insignia.className = `d-insignia${duelo.resultado === 'victoria' ? ' d-insignia--gana' : ''}`;
+    insignia.textContent = duelo.resultado === 'victoria' ? 'Victoria' : duelo.resultado === 'derrota' ? 'Derrota' : 'Empate';
+
+    const cambio = document.createElement('span');
+    cambio.className = 'd-lista__cambio';
+    cambio.textContent = conSigno(duelo.cambio);
+
+    fila.append(inicial, texto, insignia, cambio);
+    fila.addEventListener('click', () => {
+      estado.duelo = duelo;
+      pintarLista();
+    });
+    return fila;
+  }));
+
+  pintarDetalle(estado.duelo);
+}
+
+function celda(valor, etiqueta) {
+  const caja = document.createElement('div');
+  caja.className = 'd-celda';
+  const numero = document.createElement('span');
+  numero.className = 'd-celda__valor';
+  numero.textContent = valor;
+  const nombre = document.createElement('span');
+  nombre.className = 'd-celda__etiqueta';
+  nombre.textContent = etiqueta;
+  caja.append(numero, nombre);
+  return caja;
+}
+
+function pintarDetalle(duelo) {
+  const detalle = $('detalle-duelo');
+  const cabecera = document.createElement('div');
+  cabecera.className = 'd-detalle__cabecera';
+
+  const titulos = document.createElement('div');
+  const antetitulo = document.createElement('p');
+  antetitulo.className = 'd-detalle__antetitulo';
+  antetitulo.textContent = 'Detalle del duelo';
+  const titulo = document.createElement('h3');
+  titulo.className = 'd-detalle__titulo';
+  titulo.textContent = duelo.problema;
+  titulos.append(antetitulo, titulo);
+
+  const rival = document.createElement('div');
+  rival.className = 'd-rival';
+  const inicial = document.createElement('span');
+  inicial.className = `d-inicial ${claseRival(duelo.rival.nick)}`;
+  inicial.textContent = duelo.rival.nick.charAt(0).toUpperCase();
+  inicial.setAttribute('aria-hidden', 'true');
+  const nombre = document.createElement('div');
+  nombre.className = 'd-rival__nombre';
+  const nick = document.createElement('b');
+  nick.textContent = duelo.rival.nick;
+  const elo = document.createElement('span');
+  elo.textContent = `ELO actual: ${formatoNumero(duelo.rival.elo)}`;
+  nombre.append(nick, elo);
+  rival.append(inicial, nombre);
+  cabecera.append(titulos, rival);
+
+  const cifras = document.createElement('div');
+  cifras.className = 'd-detalle__cifras';
+  cifras.append(
+    celda(duelo.duracionSegundos ? duracion(duelo.duracionSegundos) : '—', 'Tu tiempo'),
+    celda(duelo.mejorPorcentaje === null ? '—' : `${duelo.mejorPorcentaje} %`, 'Tests'),
+    celda(String(duelo.envios), 'Envíos')
+  );
+  const proximamente = document.createElement('button');
+  proximamente.type = 'button';
+  proximamente.className = 'd-celda d-celda--proximamente';
+  proximamente.setAttribute('aria-disabled', 'true');
+  proximamente.dataset.seccion = 'Repasar con KODY';
+  const etiquetaPronto = document.createElement('span');
+  etiquetaPronto.className = 'd-celda__etiqueta';
+  etiquetaPronto.textContent = 'Repasar con KODY';
+  const pronto = document.createElement('small');
+  pronto.textContent = 'Próximamente';
+  proximamente.append(etiquetaPronto, pronto);
+  cifras.append(proximamente);
+
+  const pie = document.createElement('div');
+  pie.className = 'd-detalle__pie';
+  const datos = document.createElement('dl');
+  [
+    ['ELO antes', formatoNumero(duelo.eloAntes)],
+    ['ELO después', formatoNumero(duelo.eloDespues)],
+    ['Cambio', conSigno(duelo.cambio)],
+  ].forEach(([etiqueta, valor]) => {
+    const par = document.createElement('div');
+    const dt = document.createElement('dt');
+    dt.textContent = etiqueta;
+    const dd = document.createElement('dd');
+    dd.textContent = valor;
+    par.append(dt, dd);
+    datos.append(par);
+  });
+  const revancha = document.createElement('button');
+  revancha.type = 'button';
+  revancha.className = 'd-boton d-boton--principal';
+  revancha.setAttribute('aria-disabled', 'true');
+  revancha.dataset.seccion = 'La revancha';
+  revancha.textContent = 'Revancha';
+  pie.append(datos, revancha);
+
+  detalle.replaceChildren(cabecera, cifras, pie);
+  detalle.querySelectorAll('[data-seccion]').forEach((elemento) => {
+    elemento.addEventListener('click', (evento) => {
+      evento.preventDefault();
+      mostrarToast(`${elemento.dataset.seccion} llegará en una próxima versión de KODELO`);
+    });
+  });
+}
+
+function iniciarPestanas() {
+  document.querySelectorAll('.d-pestana').forEach((pestana) => {
+    pestana.addEventListener('click', () => {
+      estado.filtro = pestana.dataset.filtro;
+      pintarPestanas();
+      pintarLista();
+    });
+  });
+  window.addEventListener('resize', pintarPestanas);
+  document.fonts?.ready.then(pintarPestanas);
+}
+
 function iniciarSala() {
+  $('boton-crear-sala').addEventListener('click', () => {
+    mostrarToast('Las salas privadas llegarán en la próxima versión de KODELO');
+  });
   $('formulario-sala').addEventListener('submit', (evento) => {
     evento.preventDefault();
     const campo = $('codigo-sala');
@@ -194,27 +494,33 @@ function iniciarSala() {
     campo.removeAttribute('aria-invalid');
     mostrarToast('Las salas privadas llegarán en la próxima versión de KODELO');
   });
-  $('boton-crear-sala').addEventListener('click', () => {
-    mostrarToast('Las salas privadas llegarán en la próxima versión de KODELO');
-  });
 }
 
 async function cargar() {
-  const [perfil, lenguajes] = await Promise.all([api('/usuarios/yo'), api('/lenguajes')]);
+  const [perfil, lenguajes, historial] = await Promise.all([
+    api('/usuarios/yo'),
+    api('/lenguajes'),
+    api(`/usuarios/yo/duelos?limite=${DUELOS_CARGADOS}`),
+  ]);
   estado.perfil = perfil;
   estado.lenguajes = lenguajes;
+  estado.duelos = historial.duelos;
+  estado.conteo = historial.conteo;
+  estado.seleccionado = lenguajeInicial();
   pintarCabecera();
   pintarLenguajes();
-  seleccionar(lenguajeInicial());
-  encajarKody();
-  setTimeout(() => estado.kody?.hacer('saludar'), 500);
+  seleccionar(estado.seleccionado);
+  pintarSemana();
+  pintarConteos();
+  pintarPestanas();
+  pintarLista();
 }
 
 if (exigirSesion()) {
-  iniciarBarraLateral();
+  iniciarCabecera();
+  iniciarPestanas();
   iniciarSala();
-  montarKody();
   cargar()
     .catch((error) => mostrarToast(error.message, 'error'))
-    .finally(() => document.querySelector('.contenido').removeAttribute('aria-busy'));
+    .finally(() => document.querySelector('.d-principal').removeAttribute('aria-busy'));
 }

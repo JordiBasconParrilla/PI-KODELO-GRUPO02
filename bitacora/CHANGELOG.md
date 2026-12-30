@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 30/12/2026 | `v3.9` | Inicio rediseñado (PC, tablet y móvil) con la ruta de duelos finalizados del usuario. | [Sesión 11](prompts/2026-12-30-sesion-11.md) |
 | 10/12/2026 | `v3.8` | MER conceptual del repositorio sustituido por el de 9 entidades de la memoria de la Revisión 1. | [Sesión 10](prompts/2026-12-10-sesion-10.md) |
 | 07/12/2026 | `v3.7` | Memoria de la Revisión 1 terminada (v1.0.0) en Word y PDF: portada, índice, resumen, anexos, bibliografía APA y pie con etiqueta en imágenes, diagramas, tablas y código. | [Sesión 09](prompts/2026-12-07-sesion-09.md) |
 | 17/11/2026 | `v3.6` | Memoria de la Revisión 1 en Word solo con lo que se evalúa (2, 3, 4, 5.1, 6.1.4, 6.2, 6.3 y 7) y Gantt hasta la Revisión 1. | [Sesión 08](prompts/2026-11-17-sesion-08.md) |
