@@ -14,6 +14,18 @@ function pintarIndicador() {
   }
   indicador.style.width = `${activa.offsetWidth}px`;
   indicador.style.transform = `translateX(${activa.offsetLeft}px)`;
+  mostrarActiva(lista, activa);
+}
+
+function mostrarActiva(lista, activa) {
+  if (lista.scrollWidth <= lista.clientWidth) return;
+  const inicio = activa.offsetLeft;
+  const fin = inicio + activa.offsetWidth;
+  if (fin > lista.scrollLeft + lista.clientWidth) {
+    lista.scrollLeft = fin - lista.clientWidth;
+  } else if (inicio < lista.scrollLeft) {
+    lista.scrollLeft = inicio;
+  }
 }
 
 export function pintarMonedasCabecera({ monedas, monedasIlimitadas }) {

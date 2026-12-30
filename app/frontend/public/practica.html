@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Práctica · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
-  <script src="/js/tema-inicial.js"></script>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
@@ -42,40 +41,84 @@
       </div>
     </header>
 
-    <main class="contenido" aria-busy="true">
-      <header class="cabecera-pagina cabecera-pagina--practica">
-        <div>
-          <h1 class="cabecera-pagina__titulo">Práctica</h1>
-          <p class="cabecera-pagina__subtitulo">Problemas sin tiempo ni ELO para entrenar a tu ritmo</p>
+    <main class="d-principal" aria-busy="true">
+      <div class="d-titulo-fila">
+        <h1 class="d-titulo">Práctica</h1>
+        <div class="d-saludo">
+          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <p class="d-bocadillo"><span>Sin tiempo ni ELO, a tu ritmo.</span></p>
         </div>
-        <div class="cabecera-pagina__acciones">
-          <span class="monedero"><img src="/img/iconos/moneda.svg" width="14" height="14" alt=""><span id="monedas">— monedas</span></span>
-          <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
-        </div>
-      </header>
+        <span class="d-monedero d-monedero--titulo" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>
+      </div>
 
-      <section class="estadisticas" aria-label="Tu progreso en práctica">
-        <article class="tarjeta estadistica">
-          <h2 class="estadistica__titulo">Resueltos</h2>
-          <p class="estadistica__valor" id="valor-resueltos">—</p>
-          <p class="estadistica__detalle" id="detalle-resueltos">&nbsp;</p>
-        </article>
-        <article class="tarjeta estadistica">
-          <h2 class="estadistica__titulo">Por resolver</h2>
-          <p class="estadistica__valor" id="valor-pendientes">—</p>
-          <p class="estadistica__detalle" id="detalle-pendientes">&nbsp;</p>
-        </article>
-        <article class="tarjeta estadistica">
-          <h2 class="estadistica__titulo">Monedas por conseguir</h2>
-          <p class="estadistica__valor estadistica__valor--monedas" id="valor-monedas">—</p>
-          <p class="estadistica__detalle" id="detalle-monedas">&nbsp;</p>
-        </article>
+      <div class="practica-fila">
+        <section class="d-tarjeta-oscura practica-resumen" aria-label="Tu progreso en práctica">
+          <div class="d-cifras practica-cifras">
+            <div>
+              <p class="d-tarjeta-oscura__titulo">Resueltos</p>
+              <p class="d-cifra__valor" id="valor-resueltos">—</p>
+              <p class="d-cifra__detalle" id="detalle-resueltos">&nbsp;</p>
+            </div>
+            <div>
+              <p class="d-tarjeta-oscura__titulo">Por resolver</p>
+              <p class="d-cifra__valor" id="valor-pendientes">—</p>
+              <p class="d-cifra__detalle" id="detalle-pendientes">&nbsp;</p>
+            </div>
+            <div>
+              <p class="d-tarjeta-oscura__titulo">Monedas</p>
+              <p class="d-cifra__valor" id="valor-monedas">—</p>
+              <p class="d-cifra__detalle" id="detalle-monedas">&nbsp;</p>
+            </div>
+          </div>
+          <div class="practica-avance">
+            <div class="practica-avance__cabecera"><span>Tu avance</span><span id="texto-avance">&nbsp;</span></div>
+            <div class="practica-avance__tramos" id="avance" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="d-tarjeta-oscura practica-reto" aria-labelledby="reto-titulo">
+          <div class="practica-reto__texto">
+            <p class="d-tarjeta-oscura__titulo">Reto de hoy</p>
+            <h2 class="practica-reto__titulo" id="reto-titulo">&nbsp;</h2>
+            <p class="practica-reto__detalle" id="reto-detalle">&nbsp;</p>
+            <a class="d-boton d-boton--principal practica-reto__boton" id="reto-enlace" href="/practica" hidden>Empezar</a>
+          </div>
+          <img class="practica-reto__kody" src="/img/kody.svg" width="110" height="110" alt="">
+        </section>
+      </div>
+
+      <div class="practica-filtros" role="group" aria-label="Filtrar por lenguaje" id="filtros"></div>
+
+      <section class="d-panel practica-panel" aria-labelledby="problemas-titulo">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas practica-pestanas" role="group" aria-label="Estado de los problemas">
+                <span class="d-pestanas__activa" aria-hidden="true"></span>
+                <button class="d-pestana" type="button" data-estado="todos" aria-pressed="true"><span class="d-pestana__texto">Todos</span></button>
+                <button class="d-pestana" type="button" data-estado="pendiente" aria-pressed="false"><span class="d-pestana__texto">Por resolver</span></button>
+                <button class="d-pestana" type="button" data-estado="resuelto" aria-pressed="false"><span class="d-pestana__texto">Resueltos</span></button>
+              </div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+
+        <div class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="problemas-titulo">Problemas</h2>
+          <span class="practica-conteo" id="conteo">&nbsp;</span>
+        </div>
+
+        <div class="d-panel__cuerpo practica-cuerpo">
+          <div class="practica-lista" id="problemas" aria-live="polite" aria-label="Problemas de práctica"></div>
+          <article class="d-detalle practica-detalle" id="detalle" aria-live="polite" hidden></article>
+        </div>
+        <p class="problemas__vacio" id="vacio" hidden></p>
       </section>
-
-      <div class="filtros" role="group" aria-label="Filtrar por lenguaje" id="filtros"></div>
-
-      <section class="problemas" id="problemas" aria-live="polite" aria-label="Problemas de práctica"></section>
-      <p class="problemas__vacio" id="vacio" hidden></p>
     </main>
   </div>
 </body>
