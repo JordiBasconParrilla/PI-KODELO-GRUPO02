@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tienda · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
-  <script src="/js/tema-inicial.js"></script>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
@@ -35,34 +34,84 @@
       </nav>
 
       <div class="d-acciones">
+        <span class="d-monedero d-monedero--cabecera" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>
         <a class="d-boton-circular" id="boton-admin" href="/admin-cuentas" aria-label="Administración" title="Administración" hidden><span class="icono icono--escudo" aria-hidden="true"></span></a>
         <button class="d-boton-circular" id="boton-salir" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><span class="icono icono--salir" aria-hidden="true"></span></button>
         <a class="d-avatar" id="avatar" href="/perfil" title="Tu perfil">?</a>
       </div>
     </header>
 
-    <main class="contenido" aria-busy="true">
-      <header class="cabecera-pagina cabecera-pagina--tienda">
-        <div>
-          <h1 class="cabecera-pagina__titulo">Tienda</h1>
-          <p class="cabecera-pagina__subtitulo">Gasta tus monedas en cosméticos</p>
+    <main class="d-principal" aria-busy="true">
+      <div class="d-titulo-fila">
+        <h1 class="d-titulo">Tienda</h1>
+        <div class="d-saludo">
+          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <p class="d-bocadillo"><span>Gasta tus monedas en cosméticos.</span></p>
         </div>
-        <div class="cabecera-pagina__acciones">
-          <span class="monedero"><img src="/img/iconos/moneda.svg" width="14" height="14" alt=""><span id="monedas" aria-live="polite">— monedas</span></span>
-          <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
-        </div>
-      </header>
-
-      <div class="pestanas-tienda" role="tablist" aria-label="Categorías de la tienda">
-        <button class="pestanas-tienda__boton" type="button" role="tab" aria-selected="true" aria-controls="rejilla" data-filtro="AVATAR">Avatares</button>
-        <button class="pestanas-tienda__boton" type="button" role="tab" aria-selected="false" aria-controls="rejilla" data-filtro="MARCO" tabindex="-1">Marcos</button>
-        <button class="pestanas-tienda__boton" type="button" role="tab" aria-selected="false" aria-controls="rejilla" data-filtro="TEMA_EDITOR" tabindex="-1">Temas</button>
-        <button class="pestanas-tienda__boton" type="button" role="tab" aria-selected="false" aria-controls="rejilla" data-filtro="FONDO" tabindex="-1">Fondos</button>
-        <button class="pestanas-tienda__boton" type="button" role="tab" aria-selected="false" aria-controls="rejilla" data-filtro="INVENTARIO" tabindex="-1">Mi inventario</button>
+        <span class="d-monedero d-monedero--titulo" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>
       </div>
 
-      <section class="rejilla" id="rejilla" role="tabpanel" aria-label="Ítems"></section>
-      <p class="rejilla__vacia" id="vacia" hidden></p>
+      <div class="d-fila-principal">
+        <section class="d-tarjeta-oscura tienda-resumen" aria-label="Resumen de la tienda">
+          <div class="d-cifras">
+            <div>
+              <p class="d-tarjeta-oscura__titulo">Tus monedas</p>
+              <p class="d-cifra__valor" id="valor-monedas">—</p>
+            </div>
+            <div>
+              <p class="d-tarjeta-oscura__titulo">Inventario</p>
+              <p class="d-cifra__valor" id="valor-inventario">—</p>
+            </div>
+            <div>
+              <p class="d-tarjeta-oscura__titulo">A la venta</p>
+              <p class="d-cifra__valor" id="valor-venta">—</p>
+            </div>
+          </div>
+          <div class="tienda-objetivo">
+            <p class="tienda-objetivo__texto"><span id="texto-objetivo">Tu próximo objetivo</span><span id="progreso-texto"></span></p>
+            <div class="tienda-objetivo__barra" aria-hidden="true"><span id="progreso-barra"></span></div>
+          </div>
+        </section>
+
+        <section class="d-tarjeta-oscura tienda-equipado-tarjeta" aria-labelledby="titulo-equipado">
+          <p class="d-tarjeta-oscura__titulo" id="titulo-equipado">Equipado ahora</p>
+          <div class="tienda-equipado" id="equipado"></div>
+        </section>
+      </div>
+
+      <section class="d-panel tienda-panel" aria-labelledby="titulo-cosmeticos">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas tienda-pestanas" role="group" aria-label="Categorías de la tienda">
+                <span class="d-pestanas__activa" aria-hidden="true"></span>
+                <button class="d-pestana" type="button" data-filtro="TODO" aria-pressed="true"><span class="d-pestana__texto">Todo</span></button>
+                <button class="d-pestana" type="button" data-filtro="AVATAR" aria-pressed="false"><span class="d-pestana__texto">Avatares</span></button>
+                <button class="d-pestana" type="button" data-filtro="MARCO" aria-pressed="false"><span class="d-pestana__texto">Marcos</span></button>
+                <button class="d-pestana" type="button" data-filtro="TEMA_EDITOR" aria-pressed="false"><span class="d-pestana__texto">Temas</span></button>
+                <button class="d-pestana" type="button" data-filtro="FONDO" aria-pressed="false"><span class="d-pestana__texto">Fondos</span></button>
+                <button class="d-pestana" type="button" data-filtro="INVENTARIO" aria-pressed="false"><span class="d-pestana__texto">Inventario</span></button>
+              </div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+
+        <header class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="titulo-cosmeticos">Cosméticos</h2>
+          <span class="tienda-conteo" id="conteo"></span>
+        </header>
+
+        <div class="d-panel__cuerpo tienda-cuerpo">
+          <div class="tienda-rejilla" id="rejilla" aria-label="Cosméticos"></div>
+          <article class="d-detalle tienda-detalle" id="detalle" aria-live="polite"></article>
+        </div>
+        <p class="rejilla__vacia" id="vacia" hidden></p>
+      </section>
     </main>
   </div>
 </body>

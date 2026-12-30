@@ -1,5 +1,6 @@
 import { exigirSesion } from './api.js';
 import { iniciarBarraLateral } from './barra-lateral.js';
+import { formatoNumero } from './formato.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -43,7 +44,7 @@ export function prepararAdmin(rolesPermitidos) {
 }
 
 export function numero(valor) {
-  return Number(valor).toLocaleString('es-ES');
+  return formatoNumero(valor);
 }
 
 export function fechaCorta(fechaSql) {

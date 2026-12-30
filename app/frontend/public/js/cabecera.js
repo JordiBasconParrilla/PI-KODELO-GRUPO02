@@ -1,5 +1,6 @@
-import { cerrarSesion, leerSesion } from './api.js';
+import { api, cerrarSesion, leerSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
+import { formatoNumero } from './formato.js';
 
 const ROLES_ADMIN = ['ADMIN', 'MODERADOR'];
 
@@ -13,6 +14,12 @@ function pintarIndicador() {
   }
   indicador.style.width = `${activa.offsetWidth}px`;
   indicador.style.transform = `translateX(${activa.offsetLeft}px)`;
+}
+
+export function pintarMonedasCabecera({ monedas, monedasIlimitadas }) {
+  document.querySelectorAll('.js-monedas').forEach((elemento) => {
+    elemento.textContent = monedasIlimitadas ? '∞' : formatoNumero(monedas);
+  });
 }
 
 export function iniciarCabecera() {
@@ -31,6 +38,10 @@ export function iniciarCabecera() {
   }
 
   document.getElementById('boton-salir').addEventListener('click', cerrarSesion);
+
+  api('/usuarios/yo')
+    .then(pintarMonedasCabecera)
+    .catch(() => {});
 
   document.querySelectorAll('[data-seccion]').forEach((elemento) => {
     elemento.addEventListener('click', (evento) => {

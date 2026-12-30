@@ -1,14 +1,24 @@
 import { api, exigirSesion } from './api.js';
-import { mostrarToast, pintarMonedero } from './barra-lateral.js';
-import { iniciarCabecera } from './cabecera.js';
+import { mostrarToast } from './barra-lateral.js';
+import { iniciarCabecera, pintarMonedasCabecera } from './cabecera.js';
+import { formatoNumero } from './formato.js';
 
+const TODO = 'TODO';
+const INVENTARIO = 'INVENTARIO';
 const RAREZAS = {
-  COMUN: ['COMÚN', ''],
-  RARO: ['RARO', 'item__rareza--raro'],
-  EPICO: ['ÉPICO', 'item__rareza--epico'],
-  LEGENDARIO: ['LEGENDARIO', 'item__rareza--legendario'],
+  COMUN: 'común',
+  RARO: 'raro',
+  EPICO: 'épico',
+  LEGENDARIO: 'legendario',
+};
+const TIPOS = {
+  AVATAR: 'Avatar',
+  MARCO: 'Marco',
+  TEMA_EDITOR: 'Tema',
+  FONDO: 'Fondo',
 };
 const VACIOS = {
+  TODO: 'No hay cosméticos a la venta ahora mismo.',
   AVATAR: 'No hay avatares a la venta ahora mismo.',
   MARCO: 'No hay marcos a la venta ahora mismo.',
   TEMA_EDITOR: 'No hay temas del editor a la venta ahora mismo.',
@@ -22,17 +32,94 @@ const estado = {
   items: [],
   monedas: 0,
   ilimitadas: false,
-  filtro: 'AVATAR',
+  filtro: TODO,
+  seleccionado: null,
 };
 
-function pintarMonedas() {
-  pintarMonedero($('monedas'), { monedas: estado.monedas, monedasIlimitadas: estado.ilimitadas });
+function enVenta() {
+  return estado.items.filter((item) => item.activo || item.comprado);
+}
+
+function filtrados() {
+  if (estado.filtro === INVENTARIO) {
+    return estado.items.filter((item) => item.comprado);
+  }
+  if (estado.filtro === TODO) {
+    return enVenta();
+  }
+  return enVenta().filter((item) => item.tipo === estado.filtro);
+}
+
+function textoEstado(item) {
+  if (item.equipado) return 'Equipado';
+  if (item.comprado) return 'Comprado';
+  if (!item.activo) return 'Retirado';
+  return item.precio === 0 ? 'Gratis' : `${formatoNumero(item.precio)} monedas`;
+}
+
+function textoTarjeta(item) {
+  if (item.equipado || item.comprado || !item.activo) return textoEstado(item);
+  return item.precio === 0 ? 'Gratis' : formatoNumero(item.precio);
+}
+
+function crearVista(item, tamano) {
+  const vista = document.createElement('div');
+  vista.className = 'tienda-vista';
+  const imagen = document.createElement('img');
+  imagen.src = `/${item.imagen ?? 'img/kody.svg'}`;
+  imagen.width = tamano;
+  imagen.height = tamano;
+  imagen.alt = '';
+  vista.append(imagen);
+  return vista;
+}
+
+function crearItem(item, seleccionado) {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = `tienda-item${seleccionado ? ' tienda-item--activo' : ''}`;
+  boton.setAttribute('aria-pressed', String(seleccionado));
+  boton.addEventListener('click', () => {
+    estado.seleccionado = item.id;
+    pintarRejilla();
+    if (window.matchMedia('(max-width: 1099px)').matches) {
+      const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('detalle').scrollIntoView({ behavior: reducir ? 'auto' : 'smooth', block: 'start' });
+    }
+  });
+
+  const nombre = document.createElement('span');
+  nombre.className = 'tienda-item__nombre';
+  nombre.textContent = item.nombre;
+
+  const pie = document.createElement('span');
+  pie.className = 'tienda-item__pie';
+  const rareza = document.createElement('span');
+  rareza.textContent = RAREZAS[item.rareza] ?? item.rareza;
+  const estadoItem = document.createElement('strong');
+  estadoItem.textContent = textoTarjeta(item);
+  pie.append(rareza, estadoItem);
+
+  boton.append(crearVista(item, 72), nombre, pie);
+  return boton;
+}
+
+function pintarRejilla() {
+  const visibles = filtrados();
+  if (!visibles.some((item) => item.id === estado.seleccionado)) {
+    estado.seleccionado = visibles[0]?.id ?? null;
+  }
+  $('rejilla').replaceChildren(...visibles.map((item) => crearItem(item, item.id === estado.seleccionado)));
+  $('conteo').textContent = `${visibles.length} ${visibles.length === 1 ? 'artículo' : 'artículos'}`;
+  $('vacia').textContent = VACIOS[estado.filtro];
+  $('vacia').hidden = visibles.length > 0;
+  pintarDetalle(visibles.find((item) => item.id === estado.seleccionado));
 }
 
 function crearBoton(texto, clase, alPulsar) {
   const boton = document.createElement('button');
   boton.type = 'button';
-  boton.className = `boton item__accion ${clase}`;
+  boton.className = `d-boton ${clase}`;
   boton.textContent = texto;
   if (alPulsar) {
     boton.addEventListener('click', () => alPulsar(boton));
@@ -43,75 +130,118 @@ function crearBoton(texto, clase, alPulsar) {
   return boton;
 }
 
-function crearPrecio(precio) {
-  const etiqueta = document.createElement('span');
-  etiqueta.className = precio === 0 ? 'precio precio--gratis' : 'precio';
-  if (precio > 0) {
-    const moneda = document.createElement('img');
-    moneda.src = '/img/iconos/moneda.svg';
-    moneda.width = 14;
-    moneda.height = 14;
-    moneda.alt = '';
-    etiqueta.append(moneda);
-  }
-  etiqueta.append(precio === 0 ? 'Gratis' : precio.toLocaleString('es-ES'));
-  etiqueta.setAttribute('aria-label', precio === 0 ? 'Gratis' : `${precio} monedas`);
-  return etiqueta;
-}
+function pintarDetalle(item) {
+  const detalle = $('detalle');
+  detalle.replaceChildren();
+  if (!item) return;
 
-function crearTarjeta(item) {
-  const tarjeta = document.createElement('article');
-  tarjeta.className = `item${item.equipado ? ' item--equipado' : ''}`;
-
-  const vista = document.createElement('div');
-  vista.className = 'item__vista';
-  const imagen = document.createElement('img');
-  imagen.src = `/${item.imagen ?? 'img/kody.svg'}`;
-  imagen.width = 72;
-  imagen.height = 72;
-  imagen.alt = '';
-  vista.append(imagen);
+  const rareza = document.createElement('p');
+  rareza.className = 'tienda-detalle__rareza';
+  rareza.textContent = `${TIPOS[item.tipo] ?? 'Cosmético'}, ${RAREZAS[item.rareza] ?? item.rareza}`;
 
   const nombre = document.createElement('h2');
-  nombre.className = 'item__nombre';
+  nombre.className = 'tienda-detalle__nombre';
   nombre.textContent = item.nombre;
 
-  const [textoRareza, claseRareza] = RAREZAS[item.rareza] ?? [item.rareza, ''];
-  const rareza = document.createElement('p');
-  rareza.className = `item__rareza ${claseRareza}`;
-  rareza.textContent = textoRareza;
-
   const descripcion = document.createElement('p');
-  descripcion.className = 'item__descripcion';
+  descripcion.className = 'tienda-detalle__texto';
   descripcion.textContent = item.descripcion ?? '';
 
   const pie = document.createElement('div');
-  pie.className = 'item__pie';
-  if (item.equipado) {
-    pie.append(crearBoton('Equipado', 'item__accion--equipado'));
-  } else if (item.comprado) {
-    pie.append(crearBoton('Equipar', 'item__accion--equipar', (boton) => equipar(item, boton)));
+  pie.className = 'tienda-detalle__pie';
+  const precio = document.createElement('div');
+  precio.className = 'tienda-detalle__precio';
+  const cifra = document.createElement('strong');
+  if (item.comprado) {
+    cifra.textContent = 'En tu inventario';
+    precio.append(cifra);
   } else if (item.activo) {
-    pie.append(crearPrecio(item.precio), crearBoton('Comprar', 'boton--principal', (boton) => comprar(item, boton)));
+    cifra.textContent = item.precio === 0 ? 'Gratis' : `${formatoNumero(item.precio)} monedas`;
+    precio.append(cifra);
+    if (item.precio > 0 && !estado.ilimitadas && item.precio > estado.monedas) {
+      const falta = document.createElement('span');
+      falta.textContent = `Te faltan ${formatoNumero(item.precio - estado.monedas)}`;
+      precio.append(falta);
+    }
   } else {
-    pie.append(crearBoton('Retirado de la venta', 'item__accion--retirado'));
+    cifra.textContent = 'Retirado';
+    precio.append(cifra);
   }
 
-  tarjeta.append(vista, nombre, rareza, descripcion, pie);
-  return tarjeta;
+  if (item.equipado) {
+    pie.append(precio);
+  } else if (item.comprado) {
+    pie.append(precio, crearBoton('Equipar', '', (boton) => equipar(item, boton)));
+  } else if (item.activo) {
+    pie.append(precio, crearBoton('Comprar', 'd-boton--principal', (boton) => comprar(item, boton)));
+  } else {
+    pie.append(precio, crearBoton('Retirado de la venta', '', null));
+  }
+
+  detalle.append(crearVista(item, 150), rareza, nombre, descripcion, pie);
 }
 
-function pintarRejilla() {
-  const visibles = estado.filtro === 'INVENTARIO'
-    ? estado.items.filter((item) => item.comprado)
-    : estado.items.filter((item) => item.tipo === estado.filtro && (item.activo || item.comprado));
-  $('rejilla').replaceChildren(...visibles.map(crearTarjeta));
-  $('vacia').textContent = VACIOS[estado.filtro];
-  $('vacia').hidden = visibles.length > 0;
+function pintarResumen() {
+  const visibles = enVenta();
+  $('valor-monedas').textContent = estado.ilimitadas ? '∞' : formatoNumero(estado.monedas);
+  $('valor-inventario').textContent = `${estado.items.filter((item) => item.comprado).length} de ${visibles.length}`;
+  $('valor-venta').textContent = estado.items.filter((item) => item.activo).length;
+  pintarObjetivo();
+  pintarEquipado();
+}
+
+function pintarObjetivo() {
+  const pendientes = estado.items.filter((item) => item.activo && !item.comprado);
+  const texto = $('texto-objetivo');
+  const progresoTexto = $('progreso-texto');
+  const barra = $('progreso-barra');
+
+  if (pendientes.length === 0) {
+    texto.textContent = 'Tienes todos los cosméticos a la venta';
+    progresoTexto.textContent = '';
+    barra.style.width = '100%';
+    return null;
+  }
+
+  const porPrecio = [...pendientes].sort((a, b) => a.precio - b.precio);
+  const sinPagar = estado.ilimitadas ? undefined : porPrecio.find((item) => item.precio > estado.monedas);
+
+  if (sinPagar) {
+    texto.textContent = `Tu próximo objetivo: ${sinPagar.nombre}`;
+    progresoTexto.textContent = `${formatoNumero(estado.monedas)} / ${formatoNumero(sinPagar.precio)}`;
+    barra.style.width = `${Math.min(100, (estado.monedas / sinPagar.precio) * 100)}%`;
+    return sinPagar;
+  }
+  const masCaro = porPrecio.at(-1);
+  texto.textContent = `Ya puedes comprarlo: ${masCaro.nombre}`;
+  progresoTexto.textContent = masCaro.precio === 0 ? 'Gratis' : `${formatoNumero(masCaro.precio)} monedas`;
+  barra.style.width = '100%';
+  return masCaro;
+}
+
+function pintarEquipado() {
+  const equipados = estado.items.filter((item) => item.equipado).slice(0, 3);
+  const contenedor = $('equipado');
+  if (equipados.length === 0) {
+    const vacio = document.createElement('p');
+    vacio.className = 'tienda-equipado__vacio';
+    vacio.textContent = 'Nada equipado todavía.';
+    contenedor.replaceChildren(vacio);
+    return;
+  }
+  contenedor.replaceChildren(...equipados.map((item) => {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'tienda-equipado__item';
+    const nombre = document.createElement('span');
+    nombre.textContent = item.nombre;
+    tarjeta.append(crearVista(item, 56), nombre);
+    return tarjeta;
+  }));
 }
 
 async function recargarItems() {
   estado.items = await api('/tienda');
+  pintarResumen();
   pintarRejilla();
 }
 
@@ -121,7 +251,8 @@ async function comprar(item, boton) {
   try {
     const resultado = await api(`/tienda/${item.id}/comprar`, { metodo: 'POST' });
     estado.monedas = resultado.monedas;
-    pintarMonedas();
+    estado.ilimitadas = resultado.monedasIlimitadas;
+    pintarMonedasCabecera(resultado);
     await recargarItems();
     const saldo = resultado.monedasIlimitadas ? 'Como administrador no gastas monedas.' : `Te quedan ${resultado.monedas} monedas.`;
     mostrarToast(`¡Comprado! ${resultado.item} ya está en tu inventario. ${saldo}`, 'ok');
@@ -146,25 +277,27 @@ async function equipar(item, boton) {
   }
 }
 
-function iniciarPestanas() {
-  const pestanas = [...document.querySelectorAll('.pestanas-tienda__boton')];
-  const activar = (pestana, enfocar) => {
-    pestanas.forEach((p) => {
-      const activa = p === pestana;
-      p.setAttribute('aria-selected', String(activa));
-      p.tabIndex = activa ? 0 : -1;
-    });
-    estado.filtro = pestana.dataset.filtro;
-    if (enfocar) pestana.focus();
-    pintarRejilla();
-  };
-  pestanas.forEach((pestana) => pestana.addEventListener('click', () => activar(pestana)));
-  document.querySelector('.pestanas-tienda').addEventListener('keydown', (evento) => {
-    const paso = { ArrowRight: 1, ArrowLeft: -1 }[evento.key];
-    if (!paso) return;
-    const actual = pestanas.findIndex((p) => p.getAttribute('aria-selected') === 'true');
-    activar(pestanas.at((actual + paso) % pestanas.length), true);
+function pintarPestanas() {
+  const boton = document.querySelector(`.d-pestana[data-filtro="${estado.filtro}"]`);
+  document.querySelectorAll('.d-pestana').forEach((pestana) => {
+    pestana.setAttribute('aria-pressed', String(pestana === boton));
   });
+  const activa = document.querySelector('.d-pestanas__activa');
+  activa.style.width = `${boton.offsetWidth}px`;
+  activa.style.transform = `translateX(${boton.offsetLeft}px)`;
+}
+
+function iniciarPestanas() {
+  document.querySelectorAll('.d-pestana').forEach((pestana) => {
+    pestana.addEventListener('click', () => {
+      estado.filtro = pestana.dataset.filtro;
+      estado.seleccionado = null;
+      pintarPestanas();
+      pintarRejilla();
+    });
+  });
+  window.addEventListener('resize', pintarPestanas);
+  document.fonts?.ready.then(pintarPestanas);
 }
 
 async function cargar() {
@@ -172,10 +305,12 @@ async function cargar() {
   estado.monedas = perfil.monedas;
   estado.ilimitadas = perfil.monedasIlimitadas;
   estado.items = items;
+  estado.seleccionado = pintarObjetivo()?.id ?? null;
   $('avatar').textContent = perfil.nick.charAt(0).toUpperCase();
   $('avatar').title = perfil.nick;
-  pintarMonedas();
+  pintarResumen();
   pintarRejilla();
+  pintarPestanas();
 }
 
 if (exigirSesion()) {
@@ -183,5 +318,5 @@ if (exigirSesion()) {
   iniciarPestanas();
   cargar()
     .catch((error) => mostrarToast(error.message, 'error'))
-    .finally(() => document.querySelector('.contenido').removeAttribute('aria-busy'));
+    .finally(() => document.querySelector('.d-principal').removeAttribute('aria-busy'));
 }

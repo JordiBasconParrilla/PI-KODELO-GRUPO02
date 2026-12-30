@@ -2,6 +2,7 @@ import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
 import { sigla as siglaDe } from './lenguajes.js';
+import { formatoNumero } from './formato.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
 const DUELOS_CARGADOS = 50;
@@ -10,7 +11,6 @@ const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', '
 const DESPLAZAMIENTOS = [-2, -1, 0, 1];
 
 const $ = (id) => document.getElementById(id);
-const formatoNumero = (n) => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const COLORES_RIVAL = 4;
 

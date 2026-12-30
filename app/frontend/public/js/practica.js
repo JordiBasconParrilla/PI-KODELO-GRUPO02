@@ -2,6 +2,7 @@ import { api, exigirSesion } from './api.js';
 import { mostrarToast, pintarMonedero } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
 import { DIFICULTADES, sigla } from './lenguajes.js';
+import { formatoNumero } from './formato.js';
 
 const CLAVE_FILTRO = 'kodelo.practica.filtro';
 const TODOS = '';
@@ -26,7 +27,7 @@ function pintarResumen() {
   $('detalle-resueltos').textContent = total ? `${Math.round((resueltos / total) * 100)}% completado` : 'Aún no hay problemas';
   $('valor-pendientes').textContent = pendientes;
   $('detalle-pendientes').textContent = pendientes ? 'Sin reloj ni rival: a tu ritmo' : '¡Lo has resuelto todo!';
-  $('valor-monedas').textContent = monedasPorConseguir.toLocaleString('es-ES');
+  $('valor-monedas').textContent = formatoNumero(monedasPorConseguir);
   $('detalle-monedas').textContent = `${monedasPorProblema} por problema, la primera vez`;
 }
 

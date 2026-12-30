@@ -1,5 +1,6 @@
 import { cerrarSesion, leerSesion } from './api.js';
 import { aplicarTema, temaActual } from './tema.js';
+import { formatoNumero } from './formato.js';
 
 let temporizadorToast;
 
@@ -20,7 +21,7 @@ export function mostrarToast(mensaje, tipo = '') {
 
 export function pintarMonedero(elemento, { monedas, monedasIlimitadas }) {
   const monedero = elemento.closest('.monedero');
-  elemento.textContent = monedasIlimitadas ? '∞ monedas' : `${monedas.toLocaleString('es-ES')} monedas`;
+  elemento.textContent = monedasIlimitadas ? '∞ monedas' : `${formatoNumero(monedas)} monedas`;
   monedero?.classList.toggle('monedero--ilimitado', Boolean(monedasIlimitadas));
   if (monedasIlimitadas) {
     monedero?.setAttribute('title', 'Monedas ilimitadas: eres administrador y puedes probar todos los cosméticos');
