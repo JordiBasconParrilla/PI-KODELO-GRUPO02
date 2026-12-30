@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Perfil · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
-  <script src="/js/tema-inicial.js"></script>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
@@ -42,55 +41,98 @@
       </div>
     </header>
 
-    <main class="contenido" aria-busy="true">
-      <section class="perfil" aria-labelledby="perfil-nick">
-        <div class="perfil__banner" id="perfil-banner" aria-label="KODY revoloteando por tu perfil"></div>
-        <div class="perfil__cabecera">
-          <div class="perfil__avatar" id="perfil-avatar" aria-hidden="true">?</div>
-          <div class="perfil__datos">
-            <div class="perfil__titulo">
-              <h1 class="perfil__nick" id="perfil-nick">Cargando perfil…</h1>
-              <span class="rango" id="perfil-rango" hidden></span>
-            </div>
-            <p class="perfil__bio" id="perfil-bio"></p>
-            <p class="perfil__meta" id="perfil-meta"></p>
-          </div>
-          <button class="boton boton--secundario boton--pequeno perfil__editar" type="button" id="boton-editar" disabled>Editar perfil</button>
+    <main class="d-principal" aria-busy="true">
+      <div class="d-titulo-fila">
+        <h1 class="d-titulo">Perfil</h1>
+        <div class="d-saludo">
+          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <p class="d-bocadillo"><span id="perfil-frase">&nbsp;</span></p>
         </div>
-      </section>
+        <span class="d-monedero d-monedero--titulo" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>
+      </div>
 
-      <section class="estadisticas" aria-label="Tus estadísticas">
-        <article class="tarjeta estadistica">
-          <h2 class="estadistica__titulo" id="titulo-elo">ELO</h2>
-          <p class="estadistica__valor" id="valor-elo">—</p>
-          <p class="estadistica__detalle" id="detalle-elo">&nbsp;</p>
-        </article>
-        <article class="tarjeta estadistica">
-          <h2 class="estadistica__titulo">Duelos</h2>
-          <p class="estadistica__valor" id="valor-duelos">—</p>
-          <p class="estadistica__detalle" id="detalle-duelos">&nbsp;</p>
-        </article>
-        <article class="tarjeta estadistica">
-          <h2 class="estadistica__titulo">Tiempo medio</h2>
-          <p class="estadistica__valor" id="valor-tiempo">—</p>
-          <p class="estadistica__detalle" id="detalle-tiempo">en victorias</p>
-        </article>
-      </section>
-
-      <div class="perfil__paneles">
-        <section class="tarjeta grafica" aria-labelledby="grafica-titulo">
-          <h2 class="panel-titulo" id="grafica-titulo">Evolución del ELO</h2>
-          <p class="panel-subtitulo" id="grafica-subtitulo">&nbsp;</p>
-          <div class="grafica__barras" id="grafica" role="img" aria-label="Cargando la evolución del ELO"></div>
-          <p class="grafica__vacia" id="grafica-vacia" hidden></p>
+      <div class="perfil-fila">
+        <section class="d-tarjeta-oscura perfil-jugador" aria-labelledby="perfil-nick">
+          <div class="perfil-jugador__fondo" id="perfil-fondo" aria-hidden="true" hidden></div>
+          <div class="perfil-jugador__cuerpo">
+            <div class="perfil-jugador__avatar">
+              <img class="perfil-jugador__marco" id="perfil-marco" alt="" hidden>
+              <div class="perfil__avatar" id="perfil-avatar" aria-hidden="true"></div>
+            </div>
+            <div class="perfil-jugador__datos">
+              <div class="perfil__titulo">
+                <h2 class="perfil__nick" id="perfil-nick">Cargando perfil…</h2>
+                <span class="rango" id="perfil-rango" hidden></span>
+              </div>
+              <p class="perfil__bio" id="perfil-bio"></p>
+              <p class="perfil__meta" id="perfil-meta"></p>
+            </div>
+            <button class="d-boton perfil-jugador__editar" type="button" id="boton-editar" disabled>Editar perfil</button>
+          </div>
         </section>
 
-        <section class="tarjeta por-lenguaje" aria-labelledby="por-lenguaje-titulo">
-          <h2 class="panel-titulo" id="por-lenguaje-titulo">ELO por lenguaje</h2>
-          <p class="panel-subtitulo">Elige uno para ver su evolución</p>
-          <ul class="por-lenguaje__lista" id="lista-lenguajes"></ul>
+        <section class="d-tarjeta-oscura perfil-cifras" aria-label="Tus estadísticas">
+          <div>
+            <p class="d-tarjeta-oscura__titulo" id="titulo-elo">ELO</p>
+            <p class="d-cifra__valor" id="valor-elo">—</p>
+            <p class="d-cifra__detalle" id="detalle-elo">&nbsp;</p>
+          </div>
+          <div>
+            <p class="d-tarjeta-oscura__titulo">Duelos</p>
+            <p class="d-cifra__valor" id="valor-duelos">—</p>
+            <p class="d-cifra__detalle" id="detalle-duelos">&nbsp;</p>
+          </div>
+          <div>
+            <p class="d-tarjeta-oscura__titulo"><span class="texto-largo">Tiempo medio</span><span class="texto-corto">T. medio</span></p>
+            <p class="d-cifra__valor" id="valor-tiempo">—</p>
+            <p class="d-cifra__detalle" id="detalle-tiempo">en victorias</p>
+          </div>
         </section>
       </div>
+
+      <section class="d-panel perfil-panel" aria-labelledby="por-lenguaje-titulo">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas perfil-pestanas" role="group" aria-label="Duelos a mostrar">
+                <span class="d-pestanas__activa" aria-hidden="true"></span>
+                <button class="d-pestana" type="button" data-cantidad="5" aria-pressed="true"><span class="d-pestana__texto">Últimos 5</span></button>
+                <button class="d-pestana" type="button" data-cantidad="10" aria-pressed="false"><span class="d-pestana__texto">Últimos 10</span></button>
+                <button class="d-pestana" type="button" data-cantidad="20" aria-pressed="false"><span class="d-pestana__texto">Últimos 20</span></button>
+              </div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+
+        <div class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="por-lenguaje-titulo">ELO por lenguaje</h2>
+        </div>
+
+        <div class="d-panel__cuerpo perfil-cuerpo">
+          <div class="perfil-lenguajes">
+            <ul class="por-lenguaje__lista" id="lista-lenguajes"></ul>
+          </div>
+
+          <section class="perfil-grafica" aria-labelledby="grafica-titulo">
+            <div class="perfil-grafica__cabecera">
+              <div>
+                <p class="perfil-grafica__etiqueta" id="grafica-titulo">Evolución del ELO</p>
+                <p class="perfil-grafica__lenguaje" id="grafica-lenguaje">&nbsp;</p>
+              </div>
+              <span class="perfil-grafica__diferencia" id="grafica-diferencia" hidden></span>
+            </div>
+            <div class="grafica__barras" id="grafica" role="img" aria-label="Cargando la evolución del ELO"></div>
+            <p class="grafica__base" id="grafica-base"></p>
+            <p class="grafica__base" id="grafica-solo" hidden></p>
+            <p class="grafica__vacia" id="grafica-vacia" hidden></p>
+          </section>
+        </div>
+      </section>
     </main>
   </div>
   <dialog class="dialogo" id="dialogo-perfil" aria-labelledby="dialogo-perfil-titulo">

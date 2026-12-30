@@ -1,18 +1,21 @@
 import { api, exigirSesion, guardarSesion, leerSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
-import { KODY } from './kody.js';
+import { formatoNumero } from './formato.js';
 import { sigla } from './lenguajes.js';
 
 const MAX_BIO = 280;
+const MARGEN_BASE = 50;
+const FRASE = 'Así vas esta temporada.';
 
 const $ = (id) => document.getElementById(id);
 
 const estado = {
   perfil: null,
   lenguajes: [],
+  cosmeticos: [],
   seleccionado: null,
-  kody: null,
+  cantidad: 5,
 };
 
 function fechaRegistro(texto) {
@@ -27,9 +30,13 @@ function duracion(segundos) {
 }
 
 function conSigno(numero) {
-  if (numero > 0) return `+${numero}`;
-  if (numero < 0) return `−${Math.abs(numero)}`;
+  if (numero > 0) return `+${formatoNumero(numero)}`;
+  if (numero < 0) return `−${formatoNumero(Math.abs(numero))}`;
   return '±0';
+}
+
+function alturaBarras() {
+  return window.matchMedia('(min-width: 1100px)').matches ? 270 : 200;
 }
 
 function datosDe(nombre) {
@@ -39,23 +46,50 @@ function datosDe(nombre) {
 function pintarAvatar() {
   const { avatar, nick } = estado.perfil;
   const caja = $('perfil-avatar');
-  caja.classList.toggle('perfil__avatar--imagen', Boolean(avatar));
   if (avatar) {
     const imagen = document.createElement('img');
     imagen.src = `/${avatar}`;
     imagen.alt = '';
-    imagen.width = 112;
-    imagen.height = 112;
+    imagen.width = 104;
+    imagen.height = 104;
     caja.replaceChildren(imagen);
+    caja.classList.add('perfil__avatar--imagen');
   } else {
-    caja.textContent = nick.charAt(0).toUpperCase();
+    const kody = document.createElement('img');
+    kody.src = '/img/kody.svg';
+    kody.alt = '';
+    kody.width = 70;
+    kody.height = 70;
+    caja.replaceChildren(kody);
+    caja.classList.remove('perfil__avatar--imagen');
   }
+  caja.setAttribute('aria-label', `Avatar de ${nick}`);
+}
+
+function equipado(tipo) {
+  return estado.cosmeticos.find((item) => item.equipado && item.tipo === tipo);
+}
+
+function pintarCosmeticos() {
+  const marco = equipado('MARCO');
+  const marcoImagen = $('perfil-marco');
+  marcoImagen.hidden = !marco;
+  if (marco) marcoImagen.src = `/${marco.imagen}`;
+
+  const fondo = equipado('FONDO');
+  const fondoCaja = $('perfil-fondo');
+  fondoCaja.hidden = !fondo;
+  const cuadricula = Boolean(fondo) && /cuadr/i.test(fondo.nombre);
+  fondoCaja.classList.toggle('perfil-jugador__fondo--cuadricula', cuadricula);
+  fondoCaja.style.backgroundImage = fondo && !cuadricula ? `url("/${fondo.imagen}")` : '';
 }
 
 function pintarCabecera() {
   const { nick, bio, rango, lenguajeFavorito, fechaRegistro: alta, duelos, victorias, derrotas, tiempoMedioVictorias } = estado.perfil;
   document.title = `${nick} · Perfil · KODELO`;
+  $('perfil-frase').textContent = FRASE;
   pintarAvatar();
+  pintarCosmeticos();
   $('perfil-nick').textContent = nick;
   $('perfil-rango').textContent = rango;
   $('perfil-rango').hidden = false;
@@ -66,72 +100,108 @@ function pintarCabecera() {
   partes.push(`Miembro desde ${fechaRegistro(alta)}`);
   $('perfil-meta').textContent = partes.join(' · ');
 
-  $('valor-duelos').textContent = duelos;
+  $('valor-duelos').textContent = formatoNumero(duelos);
   $('detalle-duelos').textContent = duelos ? `${victorias} V · ${derrotas} D` : 'Aún no has jugado ninguno';
   $('valor-tiempo').textContent = duracion(tiempoMedioVictorias);
-  $('detalle-tiempo').textContent = tiempoMedioVictorias === null ? 'cuando ganes tu primer duelo' : 'en victorias';
+  $('detalle-tiempo').textContent = tiempoMedioVictorias === null ? 'Sin victorias todavía' : 'en victorias';
 }
 
-function crearBarra(valor, indice, serie) {
+function etiquetaDeBarra(hace) {
+  if (hace === 0) return 'Ahora';
+  if (hace === 1) return 'Hace 1 duelo';
+  return `Hace ${hace}`;
+}
+
+function crearColumna(valor, hace, base, maximo) {
+  const columna = document.createElement('div');
+  columna.className = 'grafica__columna';
+
+  const cifra = document.createElement('span');
+  cifra.className = 'grafica__valor';
+  cifra.textContent = formatoNumero(valor);
+
   const barra = document.createElement('span');
-  const anterior = serie[indice - 1];
-  const ultima = indice === serie.length - 1;
-  barra.className = 'grafica__barra';
-  if (ultima) barra.classList.add('grafica__barra--actual');
-  const cambio = anterior === undefined ? null : valor - anterior;
-  barra.title = indice === 0 ? `Antes del primer duelo: ${valor}` : `Duelo ${indice}: ${valor} (${conSigno(cambio)})`;
-  barra.style.animationDelay = `${indice * 25}ms`;
-  return barra;
+  const ultima = hace === 0;
+  barra.className = `grafica__barra${ultima ? ' grafica__barra--actual' : ''}`;
+  const proporcion = (valor - base) / (maximo - base || 1);
+  barra.style.height = `${Math.max(12, proporcion * alturaBarras())}px`;
+
+  const etiqueta = document.createElement('span');
+  etiqueta.className = 'grafica__etiqueta';
+  etiqueta.textContent = etiquetaDeBarra(hace);
+
+  columna.append(cifra, barra, etiqueta);
+  return columna;
+}
+
+function pintarPestanas() {
+  document.querySelectorAll('.perfil-pestanas .d-pestana').forEach((boton) => {
+    boton.setAttribute('aria-pressed', String(Number(boton.dataset.cantidad) === estado.cantidad));
+  });
+  const activa = document.querySelector('.perfil-pestanas .d-pestanas__activa');
+  const boton = document.querySelector(`.perfil-pestanas .d-pestana[aria-pressed="true"]`);
+  if (!activa || !boton) return;
+  activa.style.width = `${boton.offsetWidth}px`;
+  activa.style.transform = `translateX(${boton.offsetLeft}px)`;
 }
 
 function pintarGrafica() {
   const datos = datosDe(estado.seleccionado);
   const serie = datos.evolucion;
   const duelos = serie.length - 1;
-  $('grafica-titulo').textContent = `Evolución del ELO · ${datos.lenguaje}`;
-  $('grafica-subtitulo').textContent = duelos > 0
-    ? `${duelos === 1 ? 'Último duelo' : `Últimos ${duelos} duelos`} · máximo ${Math.max(...serie)}`
-    : 'Sin duelos todavía';
+  const mostrados = Math.min(estado.cantidad, duelos);
+  const puntos = serie.slice(serie.length - (mostrados + 1));
 
-  $('titulo-elo').textContent = `ELO en ${datos.lenguaje}`;
-  $('valor-elo').textContent = datos.elo;
-  $('detalle-elo').textContent = `Máximo: ${datos.maximo} · #${datos.posicion} de ${datos.jugadores}`;
+  $('grafica-lenguaje').textContent = datos.lenguaje;
+  $('titulo-elo').textContent = `ELO ${sigla(datos.lenguaje)}`;
+  $('valor-elo').textContent = formatoNumero(datos.elo);
+  const maximoTexto = formatoNumero(datos.maximo);
+  $('detalle-elo').innerHTML = `<span class="texto-largo">Máximo ${maximoTexto}</span><span class="texto-corto">Máx. ${maximoTexto}</span> · #${datos.posicion}`;
+  pintarPestanas();
 
   const grafica = $('grafica');
   const vacia = $('grafica-vacia');
+  const diferencia = $('grafica-diferencia');
+  const solo = $('grafica-solo');
+  const base$ = $('grafica-base');
+
   if (duelos === 0) {
     grafica.replaceChildren();
     grafica.hidden = true;
+    diferencia.hidden = true;
+    solo.hidden = true;
+    base$.textContent = '';
     vacia.hidden = false;
     vacia.textContent = `Todavía no has jugado duelos de ${datos.lenguaje}. Cuando juegues, aquí verás cómo sube (o baja) tu ELO duelo a duelo.`;
     return;
   }
+
   grafica.hidden = false;
   vacia.hidden = true;
-  const minimo = Math.min(...serie);
-  const maximo = Math.max(...serie);
-  const suelo = minimo - Math.max(20, (maximo - minimo) * 0.6);
-  const techo = maximo;
-  const barras = serie.map((valor, indice) => {
-    const barra = crearBarra(valor, indice, serie);
-    barra.style.height = `${12 + ((valor - suelo) / (techo - suelo || 1)) * 88}%`;
-    return barra;
-  });
-  grafica.replaceChildren(...barras);
-  grafica.setAttribute('aria-label', `ELO en ${datos.lenguaje}: empezó en ${serie[0]} y está en ${datos.elo} tras ${duelos} ${duelos === 1 ? 'duelo' : 'duelos'}`);
+
+  const minimo = Math.min(...puntos);
+  const maximo = Math.max(...puntos);
+  const base = minimo - MARGEN_BASE;
+  base$.textContent = `La altura de las barras empieza en ${formatoNumero(base)}, el ELO más bajo que se muestra menos ${MARGEN_BASE}.`;
+
+  const cambio = puntos.at(-1) - puntos[0];
+  diferencia.hidden = false;
+  diferencia.textContent = `${conSigno(cambio)} ELO`;
+
+  solo.hidden = duelos >= estado.cantidad;
+  solo.textContent = `Solo has jugado ${duelos} ${duelos === 1 ? 'duelo' : 'duelos'} en ${datos.lenguaje}.`;
+
+  grafica.replaceChildren(...puntos.map((valor, indice) => crearColumna(valor, puntos.length - 1 - indice, base, maximo)));
+  grafica.setAttribute('aria-label', `ELO en ${datos.lenguaje}: empezó en ${formatoNumero(puntos[0])} y está en ${formatoNumero(datos.elo)} tras ${mostrados} ${mostrados === 1 ? 'duelo' : 'duelos'}`);
 }
 
 function pintarLenguajes() {
-  const elos = estado.perfil.lenguajes.map((l) => l.elo);
-  const suelo = Math.min(1000, Math.min(...elos) - 50);
-  const techo = Math.max(1400, Math.max(...elos) + 50);
-  const filas = estado.perfil.lenguajes.map(({ lenguaje, elo, duelos }) => {
+  const filas = estado.perfil.lenguajes.map(({ lenguaje, elo, posicion }) => {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'fila-lenguaje';
     boton.dataset.lenguaje = lenguaje;
     boton.setAttribute('aria-pressed', String(lenguaje === estado.seleccionado));
-    boton.title = `${duelos} ${duelos === 1 ? 'duelo' : 'duelos'} de ${lenguaje}`;
 
     const marca = document.createElement('span');
     marca.className = 'fila-lenguaje__sigla';
@@ -139,18 +209,14 @@ function pintarLenguajes() {
     const nombre = document.createElement('span');
     nombre.className = 'fila-lenguaje__nombre';
     nombre.textContent = lenguaje;
-    const pista = document.createElement('span');
-    pista.className = 'fila-lenguaje__pista';
-    pista.setAttribute('aria-hidden', 'true');
-    const relleno = document.createElement('span');
-    relleno.className = 'fila-lenguaje__relleno';
-    relleno.style.width = `${Math.max(4, ((elo - suelo) / (techo - suelo)) * 100)}%`;
-    pista.append(relleno);
+    const puesto = document.createElement('span');
+    puesto.className = 'fila-lenguaje__puesto';
+    puesto.textContent = `#${posicion}`;
     const valor = document.createElement('span');
     valor.className = 'fila-lenguaje__elo';
-    valor.textContent = elo;
+    valor.textContent = formatoNumero(elo);
 
-    boton.append(marca, nombre, pista, valor);
+    boton.append(marca, nombre, puesto, valor);
     boton.addEventListener('click', () => seleccionar(lenguaje));
     const elemento = document.createElement('li');
     elemento.append(boton);
@@ -179,16 +245,15 @@ function pintarTodo() {
   seleccionar(estado.seleccionado ?? lenguajeInicial());
 }
 
-function montarKody() {
-  const banner = $('perfil-banner');
-  estado.kody = KODY.montar(banner, {
-    modo: 'libre',
-    escala: 0.7,
-    zonaIzq: 0.35,
-    id: 'Perfil',
-    saludo: () => `¡Hola, ${estado.perfil?.nick ?? 'campeón'}!`,
+function iniciarRangos() {
+  document.querySelectorAll('.perfil-pestanas .d-pestana').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      estado.cantidad = Number(boton.dataset.cantidad);
+      pintarGrafica();
+    });
   });
-  setTimeout(() => estado.kody.hacer('saludar'), 600);
+  window.addEventListener('resize', pintarPestanas);
+  document.fonts?.ready.then(pintarPestanas);
 }
 
 function contarBio() {
@@ -242,7 +307,6 @@ function iniciarEdicion() {
       pintarTodo();
       dialogo.close();
       mostrarToast('Perfil actualizado', 'ok');
-      estado.kody?.hacer('celebrar', '¡Perfil al día!');
     } catch (fallo) {
       error.textContent = fallo.message;
       error.hidden = false;
@@ -254,9 +318,10 @@ function iniciarEdicion() {
 }
 
 async function cargar() {
-  const [perfil, lenguajes] = await Promise.all([api('/usuarios/yo/perfil'), api('/lenguajes')]);
+  const [perfil, lenguajes, cosmeticos] = await Promise.all([api('/usuarios/yo/perfil'), api('/lenguajes'), api('/tienda')]);
   estado.perfil = perfil;
   estado.lenguajes = lenguajes;
+  estado.cosmeticos = cosmeticos;
   pintarTodo();
   $('boton-editar').disabled = false;
 }
@@ -264,8 +329,8 @@ async function cargar() {
 if (exigirSesion()) {
   iniciarCabecera();
   iniciarEdicion();
-  montarKody();
+  iniciarRangos();
   cargar()
     .catch((error) => mostrarToast(error.message, 'error'))
-    .finally(() => document.querySelector('.contenido').removeAttribute('aria-busy'));
+    .finally(() => document.querySelector('.d-principal').removeAttribute('aria-busy'));
 }
