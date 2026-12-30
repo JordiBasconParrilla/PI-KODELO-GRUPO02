@@ -199,4 +199,32 @@ if (!ACTIVA) {
       config.telegram.chatId = '';
     }
   });
+
+  test('conversación completa: pregunta, respuesta, nueva respuesta del jugador y cierre', async () => {
+    await crearUsuario('conv', 'JUGADOR');
+    const alta = await peticion('POST', '/hilos', 'conv', { nombre: 'Consulta', consulta: 'Pregunta inicial del jugador' });
+    const id = alta.datos.id;
+
+    const enEspera = await peticion('GET', '/admin/hilos?estado=ABIERTO', 'equipo');
+    assert.ok(enEspera.datos.contadores.ABIERTO >= 1);
+    assert.ok(enEspera.datos.masEsperando && typeof enEspera.datos.masEsperando.minutosEspera === 'number');
+
+    await peticion('POST', `/admin/hilos/${id}/mensajes`, 'equipo', { texto: 'Te respondo' });
+    assert.equal((await peticion('GET', `/usuarios/yo`, 'conv')).datos.hilosSinLeer, 1);
+    const detalleEquipo = await peticion('GET', `/admin/hilos/${id}`, 'equipo');
+    assert.equal(detalleEquipo.datos.estado, 'RESPONDIDO');
+    assert.ok(detalleEquipo.datos.email.includes('@'));
+    assert.equal(detalleEquipo.datos.mensajes.at(-1).autor, `ayu_equipo_${sufijo}`.slice(0, 30));
+
+    assert.equal((await peticion('POST', `/hilos/${id}/mensajes`, 'conv', { texto: '<b>hola</b>' })).estado, 201);
+    const tras = await peticion('GET', `/hilos/${id}`, 'conv');
+    assert.equal(tras.datos.estado, 'ABIERTO');
+    assert.equal(tras.datos.mensajes.at(-1).texto, '<b>hola</b>');
+    assert.equal(tras.datos.mensajes.at(-1).autor, 'Tú');
+
+    assert.equal((await peticion('PATCH', `/admin/hilos/${id}`, 'equipo', { accion: 'cerrar' })).estado, 200);
+    assert.equal((await peticion('POST', `/hilos/${id}/mensajes`, 'conv', { texto: 'Sigo' })).estado, 409);
+    const reabierto = await peticion('PATCH', `/admin/hilos/${id}`, 'equipo', { accion: 'reabrir' });
+    assert.equal(reabierto.datos.estado, 'ABIERTO');
+  });
 }

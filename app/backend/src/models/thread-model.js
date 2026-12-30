@@ -165,7 +165,9 @@ export async function listarEquipo({ estado, texto, limite }) {
   const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
   const [filas] = await pool.query(
     `SELECT h.id, h.nombre, h.estado, h.esperando_desde AS esperandoDesde, h.sin_leer AS sinLeer,
-            u.nick AS jugador, ${EXPR_ULTIMO} AS ultimoMensajeEn
+            u.nick AS jugador, ${EXPR_ULTIMO} AS ultimoMensajeEn,
+            TIMESTAMPDIFF(MINUTE, h.esperando_desde, NOW()) AS minutosEspera,
+            (SELECT m.texto FROM hilo_mensaje m WHERE m.hilo_id = h.id ORDER BY m.fecha DESC, m.id DESC LIMIT 1) AS ultimoTexto
        FROM hilo h
        JOIN usuario u ON u.id = h.usuario_id
        ${where}
@@ -182,11 +184,25 @@ export async function listarEquipo({ estado, texto, limite }) {
 export async function detalleEquipo(hiloId) {
   const [filas] = await pool.query(
     `SELECT h.id, h.nombre, h.estado, h.esperando_desde AS esperandoDesde, h.sin_leer AS sinLeer,
-            h.fecha, u.nick AS jugador
+            h.fecha, u.nick AS jugador, u.email
        FROM hilo h
        JOIN usuario u ON u.id = h.usuario_id
       WHERE h.id = ?`,
     [hiloId]
+  );
+  return filas[0] ?? null;
+}
+
+export async function masEsperando() {
+  const [filas] = await pool.query(
+    `SELECT h.id, h.nombre, u.nick AS jugador,
+            TIMESTAMPDIFF(MINUTE, h.esperando_desde, NOW()) AS minutosEspera,
+            (SELECT m.texto FROM hilo_mensaje m WHERE m.hilo_id = h.id ORDER BY m.fecha ASC, m.id ASC LIMIT 1) AS primerTexto
+       FROM hilo h
+       JOIN usuario u ON u.id = h.usuario_id
+      WHERE h.estado = 'ABIERTO'
+      ORDER BY h.esperando_desde ASC, h.id ASC
+      LIMIT 1`
   );
   return filas[0] ?? null;
 }

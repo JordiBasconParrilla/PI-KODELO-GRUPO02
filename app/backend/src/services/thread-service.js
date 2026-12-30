@@ -108,12 +108,14 @@ export async function listarEquipo({ estado, texto }) {
   if (busqueda.length > 60) {
     throw new HttpError(400, 'La búsqueda no puede tener más de 60 caracteres');
   }
-  const [contadores, lista] = await Promise.all([
+  const [contadores, lista, mayorEspera] = await Promise.all([
     hilos.contadoresPorEstado(),
     hilos.listarEquipo({ estado: estado || null, texto: busqueda, limite: LIMITE_LISTA_EQUIPO }),
+    hilos.masEsperando(),
   ]);
   return {
     contadores,
+    masEsperando: mayorEspera,
     hilos: lista.map((h) => ({ ...h, sinLeer: Boolean(h.sinLeer) })),
   };
 }
