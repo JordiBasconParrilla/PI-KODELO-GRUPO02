@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as admin from '../controllers/admin-controller.js';
 import { requiereRol } from '../middlewares/rol-middleware.js';
+import * as hilos from '../controllers/thread-controller.js';
 
 export const rutasAdmin = Router();
 
@@ -14,6 +15,11 @@ rutasAdmin.patch('/cuentas/:id/rol', soloAdmin, admin.cambiarRol);
 rutasAdmin.put('/cuentas/:id/monedas', soloAdmin, admin.fijarMonedas);
 rutasAdmin.delete('/cuentas/:id', soloAdmin, admin.eliminarCuenta);
 rutasAdmin.get('/auditoria', equipo, admin.auditoria);
+
+rutasAdmin.get('/hilos', equipo, hilos.listarEquipo);
+rutasAdmin.get('/hilos/:id', equipo, hilos.detalleEquipo);
+rutasAdmin.post('/hilos/:id/mensajes', equipo, hilos.responderEquipo);
+rutasAdmin.patch('/hilos/:id', equipo, hilos.cambiarEstadoEquipo);
 
 rutasAdmin.get('/tienda', soloAdmin, admin.listarTienda);
 rutasAdmin.post('/tienda', soloAdmin, admin.crearItem);

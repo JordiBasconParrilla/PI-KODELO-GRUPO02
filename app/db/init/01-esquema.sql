@@ -159,14 +159,32 @@ CREATE TABLE frase (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE hilo (
-  id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
-  usuario_id INT UNSIGNED  NOT NULL,
-  nombre     VARCHAR(60)   NOT NULL,
-  consulta   VARCHAR(1000) NOT NULL,
-  fecha      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id              INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  usuario_id      INT UNSIGNED  NOT NULL,
+  nombre          VARCHAR(60)   NOT NULL,
+  consulta        VARCHAR(1000) NOT NULL,
+  fecha           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  estado          ENUM('ABIERTO','RESPONDIDO','CERRADO') NOT NULL DEFAULT 'ABIERTO',
+  esperando_desde DATETIME      NULL,
+  sin_leer        TINYINT(1)    NOT NULL DEFAULT 0,
   CONSTRAINT pk_hilo PRIMARY KEY (id),
   CONSTRAINT fk_hilo_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT ck_hilo_nombre CHECK (CHAR_LENGTH(nombre) BETWEEN 2 AND 60),
   CONSTRAINT ck_hilo_consulta CHECK (CHAR_LENGTH(consulta) BETWEEN 10 AND 1000),
-  INDEX idx_hilo_usuario_fecha (usuario_id, fecha)
+  INDEX idx_hilo_usuario_fecha (usuario_id, fecha),
+  INDEX idx_hilo_estado_espera (estado, esperando_desde)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE hilo_mensaje (
+  id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  hilo_id     INT UNSIGNED  NOT NULL,
+  autor_tipo  ENUM('JUGADOR','EQUIPO') NOT NULL,
+  autor_id    INT UNSIGNED  NULL,
+  texto       VARCHAR(1000) NOT NULL,
+  fecha       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT pk_hilo_mensaje PRIMARY KEY (id),
+  CONSTRAINT fk_hilo_mensaje_hilo FOREIGN KEY (hilo_id) REFERENCES hilo(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_hilo_mensaje_autor FOREIGN KEY (autor_id) REFERENCES usuario(id) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT ck_hilo_mensaje_texto CHECK (CHAR_LENGTH(texto) BETWEEN 1 AND 1000),
+  INDEX idx_hilo_mensaje_hilo_fecha (hilo_id, fecha)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

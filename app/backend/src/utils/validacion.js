@@ -47,3 +47,11 @@ export function validarHilo({ nombre, consulta }) {
   }
   return { nombre: nombreLimpio, consulta: consultaLimpia };
 }
+
+export function validarMensaje(datos) {
+  const texto = typeof datos?.texto === 'string' ? datos.texto.trim() : '';
+  if (texto.length < 1 || texto.length > 1000) {
+    throw new HttpError(400, 'El mensaje debe tener entre 1 y 1000 caracteres');
+  }
+  return texto;
+}

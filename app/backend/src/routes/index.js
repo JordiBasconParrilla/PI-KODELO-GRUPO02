@@ -34,5 +34,8 @@ rutas.post('/tienda/:id/equipar', requiereSesion, tienda.equipar);
 
 rutas.get('/hilos', requiereSesion, hilos.mios);
 rutas.post('/hilos', requiereSesion, hilos.abrir);
+rutas.get('/hilos/:id', requiereSesion, hilos.detalle);
+rutas.post('/hilos/:id/mensajes', requiereSesion, hilos.escribir);
+rutas.patch('/hilos/:id/leido', requiereSesion, hilos.leido);
 
 rutas.use('/admin', requiereSesion, rutasAdmin);

@@ -1,13 +1,12 @@
 import { config } from '../config/env.js';
-import { HttpError } from './http-error.js';
 
 export function telegramConfigurado() {
   return Boolean(config.telegram.token && config.telegram.chatId);
 }
 
-export async function enviarATelegram(texto) {
+export async function enviarAviso(texto) {
   if (!telegramConfigurado()) {
-    throw new HttpError(503, 'Los avisos todavía no están configurados. Inténtalo más tarde.');
+    return { enviado: false, motivo: 'no configurado' };
   }
   let respuesta;
   try {
@@ -18,11 +17,11 @@ export async function enviarATelegram(texto) {
       signal: AbortSignal.timeout(8000),
     });
   } catch {
-    throw new HttpError(503, 'No se ha podido enviar el hilo. Inténtalo dentro de un rato.');
+    return { enviado: false, motivo: 'sin respuesta' };
   }
   const datos = await respuesta.json().catch(() => ({}));
   if (!datos.ok) {
-    console.error(`Telegram ha rechazado el mensaje: ${datos.description ?? respuesta.status}`);
-    throw new HttpError(503, 'No se ha podido enviar el hilo. Inténtalo dentro de un rato.');
+    return { enviado: false, motivo: `rechazado (${respuesta.status})` };
   }
+  return { enviado: true };
 }

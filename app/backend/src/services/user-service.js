@@ -1,5 +1,6 @@
 import * as catalogo from '../models/catalog-model.js';
 import * as usuarios from '../models/user-model.js';
+import * as hilos from '../models/thread-model.js';
 import { HttpError } from '../utils/http-error.js';
 import { PATRON_NICK } from '../utils/validacion.js';
 
@@ -51,8 +52,15 @@ export async function perfilPropio(usuarioId) {
     usuarios.ultimosGanadores(usuarioId),
     catalogo.fraseDelDia(),
   ]);
+  const esEquipo = perfil.rol === 'ADMIN' || perfil.rol === 'MODERADOR';
+  const [hilosSinLeer, hilosSinResponder] = await Promise.all([
+    hilos.sinLeerDelUsuario(usuarioId),
+    esEquipo ? hilos.sinResponder() : null,
+  ]);
   return {
     ...perfil,
+    hilosSinLeer,
+    hilosSinResponder,
     monedasIlimitadas: perfil.rol === 'ADMIN',
     racha: contarRacha(ultimos, usuarioId),
     eloSemana: lenguajes.reduce((total, l) => total + l.eloSemana, 0),
