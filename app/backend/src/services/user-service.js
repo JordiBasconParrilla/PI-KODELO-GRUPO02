@@ -97,7 +97,7 @@ export async function perfilCompleto(usuarioId) {
     monedas: perfil.monedas,
     monedasIlimitadas: perfil.rol === 'ADMIN',
     rango: porLenguaje.length > 0 ? rangoDeElo(mejorElo) : null,
-    lenguajeFavorito: perfil.lenguajeFavorito ?? (masJugado.duelos > 0 ? masJugado.lenguaje : null),
+    lenguajeFavorito: perfil.lenguajeFavorito ?? (masJugado?.duelos > 0 ? masJugado.lenguaje : null),
     lenguajeFavoritoElegido: perfil.lenguajeFavorito,
     duelos: duelos.length,
     victorias: victorias.length,
