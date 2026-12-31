@@ -38,8 +38,10 @@ export function prepararAdmin(rolesPermitidos) {
   }
   prepararMenuAdmin(sesion.usuario.rol);
   pintarAvisosAdmin();
-  $('avatar').textContent = sesion.usuario.nick.charAt(0).toUpperCase();
-  $('rol-actual').textContent = sesion.usuario.rol === 'ADMIN' ? 'Administrador' : 'Moderador';
+  const avatar = document.getElementById('avatar');
+  if (avatar) avatar.textContent = sesion.usuario.nick.charAt(0).toUpperCase();
+  const rol = document.getElementById('rol-actual');
+  if (rol) rol.textContent = sesion.usuario.rol === 'ADMIN' ? 'Administrador' : 'Moderador';
   return sesion;
 }
 
@@ -181,4 +183,35 @@ export function prepararContadores() {
 
 export function normalizar(texto) {
   return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+export function pintarPildora(contenedor) {
+  const activa = contenedor?.querySelector('[aria-pressed="true"]');
+  const pildora = contenedor?.querySelector('.d-pestanas__activa');
+  if (!activa || !pildora) return;
+  pildora.style.width = `${activa.offsetWidth}px`;
+  pildora.style.transform = `translateX(${activa.offsetLeft}px)`;
+}
+
+export function prepararPestanas(contenedor, alElegir) {
+  const botones = [...contenedor.querySelectorAll('button')];
+  botones.forEach((boton) => {
+    boton.addEventListener('click', () => {
+      botones.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === boton)));
+      pintarPildora(contenedor);
+      alElegir(boton.dataset.valor ?? '');
+    });
+  });
+  const repintar = () => pintarPildora(contenedor);
+  window.addEventListener('resize', repintar);
+  document.fonts?.ready.then(repintar);
+  repintar();
+}
+
+export function fechaLarga(fechaSql) {
+  if (!fechaSql) return '—';
+  const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const [dia] = String(fechaSql).split(' ');
+  const [anio, mes, numeroDia] = dia.split('-');
+  return `${Number(numeroDia)} ${meses[Number(mes) - 1]} ${anio}`;
 }

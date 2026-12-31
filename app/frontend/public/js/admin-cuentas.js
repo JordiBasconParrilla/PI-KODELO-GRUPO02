@@ -1,153 +1,263 @@
 import { api } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
-import {
-  $, h, icono, prepararAdmin, numero, fechaCorta, fechaHora, pintarEstadisticas, pintarError,
-  abrirDialogo, prepararCierreDialogos, prepararContadores,
-} from './admin-comun.js';
+import { $, h, prepararAdmin, numero, fechaHora, fechaLarga, prepararPestanas } from './admin-comun.js';
 
 const sesion = prepararAdmin(['ADMIN', 'MODERADOR']);
 const soyAdmin = sesion?.usuario.rol === 'ADMIN';
 
-const ROLES = {
-  JUGADOR: ['Jugador', ''],
-  MODERADOR: ['Moderador', 'insignia--aviso'],
-  ADMIN: ['Admin', 'insignia--acento'],
-};
-const ESTADOS = {
-  ACTIVO: ['Activa', 'insignia--ok'],
-  BLOQUEADO: ['Bloqueada', 'insignia--ko'],
-  SIN_VERIFICAR: ['Sin verificar', 'insignia--aviso'],
-};
+const ROLES = { JUGADOR: 'Jugador', MODERADOR: 'Moderador', ADMIN: 'Administrador' };
+const ESTADOS = { ACTIVO: ['Activa', 'ok'], BLOQUEADO: ['Bloqueada', 'ko'], SIN_VERIFICAR: ['Sin verificar', 'aviso'] };
+const DURACIONES = [['24h', '24 horas'], ['7d', '7 días'], ['30d', '30 días'], ['permanente', 'Permanente']];
 
-let temporizadorBusqueda;
+const estado = { rol: '', estadoFiltro: '', buscar: '', cuentas: [], seleccionada: null, pestana: 'BLOQUEAR' };
+let temporizador;
 
-function filtros() {
-  const parametros = new URLSearchParams();
-  const buscar = $('buscar').value.trim();
-  if (buscar) parametros.set('buscar', buscar);
-  if ($('filtro-rol').value) parametros.set('rol', $('filtro-rol').value);
-  if ($('filtro-estado').value) parametros.set('estado', $('filtro-estado').value);
-  const texto = parametros.toString();
+function chip(clave) {
+  const [texto, tono] = ESTADOS[clave];
+  return h('span', { clase: `ap-chip ap-chip--${tono}` }, texto);
+}
+
+function parametros() {
+  const p = new URLSearchParams();
+  if (estado.buscar.trim()) p.set('buscar', estado.buscar.trim());
+  if (estado.rol) p.set('rol', estado.rol);
+  if (estado.estadoFiltro) p.set('estado', estado.estadoFiltro);
+  const texto = p.toString();
   return texto ? `?${texto}` : '';
 }
 
-function celdaEstado(cuenta) {
-  const [texto, clase] = ESTADOS[cuenta.estado];
-  const celda = h('td', {}, h('span', { clase: `insignia insignia--punto ${clase}` }, texto));
-  if (cuenta.estado === 'BLOQUEADO') {
-    const hasta = cuenta.bloqueado_hasta ? `Hasta ${fechaHora(cuenta.bloqueado_hasta)}` : 'Permanente';
-    celda.append(
-      h('span', { clase: 'detalle-bloqueo' }, hasta),
-      h('span', { clase: 'detalle-bloqueo', title: cuenta.motivo_bloqueo ?? '' }, cuenta.motivo_bloqueo ?? '')
-    );
-  }
-  return celda;
-}
-
-function accion(texto, alPulsar, { peligro = false, icon = null, etiqueta = null } = {}) {
-  return h('button', {
-    clase: `accion-fila${peligro ? ' accion-fila--peligro' : ''}${icon ? ' accion-fila--icono' : ''}`,
-    type: 'button',
-    'aria-label': etiqueta,
-    title: etiqueta,
-    alClick: alPulsar,
-  }, icon ? icono(icon) : texto);
-}
-
-function accionesDe(cuenta) {
-  const celda = h('td', { clase: 'acciones-fila' });
-  if (cuenta.id === sesion.usuario.id) {
-    celda.append(h('span', { clase: 'persona__dato' }, 'Tu cuenta'));
-    return celda;
-  }
-  if (!soyAdmin && cuenta.rol !== 'JUGADOR') {
-    celda.append(h('span', { clase: 'persona__dato' }, 'Solo un admin'));
-    return celda;
-  }
-  celda.append(cuenta.estado === 'BLOQUEADO'
-    ? accion('Desbloquear', () => desbloquear(cuenta))
-    : accion('Bloquear', () => bloquear(cuenta)));
-  if (soyAdmin) {
-    celda.append(
-      accion('', () => cambiarRol(cuenta), { icon: 'escudo', etiqueta: `Cambiar el rol de ${cuenta.nick}` }),
-      accion('', () => ajustarMonedas(cuenta), { icon: 'monedas', etiqueta: `Ajustar las monedas de ${cuenta.nick}` }),
-      accion('', () => eliminar(cuenta), { peligro: true, icon: 'papelera', etiqueta: `Eliminar la cuenta de ${cuenta.nick}` })
-    );
-  }
-  return celda;
-}
-
-function fila(cuenta) {
-  const [textoRol, claseRol] = ROLES[cuenta.rol];
-  const esYo = cuenta.id === sesion.usuario.id;
-  return h('tr', {},
-    h('td', {},
-      h('div', { clase: 'persona' },
-        h('span', { clase: 'avatar-inicial', 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
-        h('div', {},
-          h('div', { clase: 'persona__nombre' }, cuenta.nick, esYo ? h('span', { clase: 'etiqueta-tu' }, 'Tú') : null),
-          h('div', { clase: 'persona__dato', title: `Alta: ${fechaCorta(cuenta.fecha_registro)}` }, cuenta.email)
-        )
-      )
-    ),
-    h('td', {}, h('span', { clase: `insignia ${claseRol}` }, textoRol)),
-    celdaEstado(cuenta),
-    h('td', { clase: 'numero' }, numero(cuenta.elo)),
-    h('td', { clase: 'numero' }, numero(cuenta.monedas)),
-    h('td', { clase: 'numero' }, numero(cuenta.duelos)),
-    accionesDe(cuenta)
-  );
-}
-
-function pintarTabla(cuentas) {
-  if (!cuentas.length) {
-    $('tabla').replaceChildren(h('div', { clase: 'estado-admin' }, 'No hay ninguna cuenta con esos filtros.'));
+function pintarLista() {
+  const contenedor = $('tabla');
+  if (!estado.cuentas.length) {
+    contenedor.replaceChildren(h('p', { clase: 'ap-vacio' }, 'No hay ninguna cuenta con esos filtros.'));
     return;
   }
-  const cabecera = ['Usuario', 'Rol', 'Estado', 'ELO', 'Monedas', 'Duelos', ''];
-  const numericas = new Set([3, 4, 5]);
-  $('tabla').replaceChildren(
-    h('table', { clase: 'tabla-admin tabla-admin--cuentas' },
-      h('caption', { clase: 'oculto-accesible' }, 'Cuentas de KODELO'),
-      h('thead', {}, h('tr', {}, cabecera.map((texto, i) =>
-        h('th', { scope: 'col', clase: numericas.has(i) ? 'numero' : null }, texto || h('span', { clase: 'oculto-accesible' }, 'Acciones'))
-      ))),
-      h('tbody', {}, cuentas.map(fila))
+  contenedor.replaceChildren(...estado.cuentas.map((cuenta) =>
+    h('button', {
+      clase: 'ap-fila',
+      type: 'button',
+      'aria-pressed': String(estado.seleccionada?.id === cuenta.id),
+      alClick: () => seleccionar(cuenta.id),
+    },
+      h('span', { clase: 'ap-fila__inicial', 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
+      h('span', { clase: 'ap-fila__texto' },
+        h('span', { clase: 'ap-fila__nombre' }, cuenta.nick, cuenta.id === sesion.usuario.id ? ' · Tú' : ''),
+        h('span', { clase: 'ap-fila__dato' }, `${ROLES[cuenta.rol]}, ${cuenta.email}`)),
+      chip(cuenta.estado)
     )
-  );
+  ));
+}
+
+function estadistica(etiqueta, valor) {
+  return h('div', {}, h('dt', {}, etiqueta), h('dd', {}, valor));
+}
+
+function formularioAccion({ hijos, texto, peligro = false, alEnviar }) {
+  const error = h('p', { clase: 'ap-error', role: 'alert' });
+  const boton = h('button', { clase: `ap-boton${peligro ? ' ap-boton--peligro' : ''}`, type: 'submit' }, texto);
+  const formulario = h('form', {
+    clase: 'ap-panel-accion',
+    novalidate: true,
+    alSubmit: async (evento) => {
+      evento.preventDefault();
+      error.textContent = '';
+      boton.disabled = true;
+      try {
+        await alEnviar(formulario);
+      } catch (fallo) {
+        error.textContent = fallo.message;
+        boton.disabled = false;
+      }
+    },
+  }, ...hijos, error, boton);
+  return formulario;
+}
+
+function grupoRadios(nombre, titulo, opciones, marcado) {
+  return h('fieldset', { clase: 'ap-opciones' },
+    h('legend', {}, titulo),
+    opciones.map(([valor, texto]) =>
+      h('label', { clase: 'ap-opcion' },
+        h('input', { type: 'radio', name: nombre, value: valor, checked: valor === marcado }),
+        h('span', {}, texto))));
+}
+
+function campoMotivo(maximo) {
+  const contador = h('span', { clase: 'ap-contador' }, `0 / ${maximo}`);
+  const area = h('textarea', {
+    name: 'motivo',
+    maxlength: String(maximo),
+    rows: '3',
+    placeholder: 'Por qué se bloquea',
+    alInput: () => { contador.textContent = `${area.value.length} / ${maximo}`; },
+  });
+  return h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Motivo'), area, contador);
+}
+
+function panelBloqueo(cuenta) {
+  if (cuenta.estado === 'BLOQUEADO') {
+    const hasta = cuenta.bloqueado_hasta ? `hasta el ${fechaHora(cuenta.bloqueado_hasta)}` : 'de forma permanente';
+    return formularioAccion({
+      hijos: [h('p', { clase: 'ap-aviso' }, `Bloqueada ${hasta}. Motivo: ${cuenta.motivo_bloqueo ?? 'sin motivo'}.`)],
+      texto: 'Desbloquear',
+      alEnviar: async () => {
+        await api(`/admin/cuentas/${cuenta.id}/bloqueo`, { metodo: 'DELETE' });
+        await recargar(`${cuenta.nick} ya puede volver a jugar`);
+      },
+    });
+  }
+  return formularioAccion({
+    hijos: [
+      grupoRadios('duracion', 'Duración', DURACIONES, '7d'),
+      campoMotivo(200),
+      h('p', { clase: 'ap-aviso' }, 'El jugador lo verá al intentar iniciar sesión.'),
+    ],
+    texto: 'Bloquear cuenta',
+    peligro: true,
+    alEnviar: async (formulario) => {
+      const resultado = await api(`/admin/cuentas/${cuenta.id}/bloqueo`, {
+        metodo: 'POST',
+        datos: { duracion: formulario.duracion.value, motivo: formulario.motivo.value },
+      });
+      await recargar(resultado.bloqueadoHasta
+        ? `${cuenta.nick} bloqueado hasta el ${fechaHora(resultado.bloqueadoHasta)}`
+        : `${cuenta.nick} bloqueado de forma permanente`);
+    },
+  });
+}
+
+function panelRol(cuenta) {
+  return formularioAccion({
+    hijos: [
+      grupoRadios('rol', 'Nuevo rol', Object.entries(ROLES), cuenta.rol),
+      h('p', { clase: 'ap-aviso' }, 'Un moderador puede bloquear y desbloquear jugadores. Un administrador puede gestionarlo todo.'),
+    ],
+    texto: 'Guardar rol',
+    alEnviar: async (formulario) => {
+      const resultado = await api(`/admin/cuentas/${cuenta.id}/rol`, { metodo: 'PATCH', datos: { rol: formulario.rol.value } });
+      await recargar(`${resultado.nick} ahora es ${ROLES[resultado.rol].toLowerCase()}`);
+    },
+  });
+}
+
+function panelMonedas(cuenta) {
+  return formularioAccion({
+    hijos: [
+      h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, `Nuevo saldo (ahora ${numero(cuenta.monedas)})`),
+        h('input', { name: 'monedas', type: 'number', min: '0', max: '1000000', step: '1', inputmode: 'numeric', value: String(cuenta.monedas) })),
+      h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Motivo'),
+        h('input', { name: 'motivo', maxlength: '150', autocomplete: 'off', placeholder: 'Queda guardado en el registro de acciones' })),
+    ],
+    texto: 'Guardar saldo',
+    alEnviar: async (formulario) => {
+      const resultado = await api(`/admin/cuentas/${cuenta.id}/monedas`, {
+        metodo: 'PUT',
+        datos: { monedas: Number(formulario.monedas.value), motivo: formulario.motivo.value },
+      });
+      await recargar(`${resultado.nick} tiene ahora ${numero(resultado.monedas)} monedas`);
+    },
+  });
+}
+
+function panelEliminar(cuenta) {
+  const formulario = formularioAccion({
+    hijos: [
+      h('p', { clase: 'ap-aviso' }, `Esta acción no se puede deshacer. Escribe «${cuenta.nick}» para confirmar.`),
+      h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Nombre de usuario'),
+        h('input', { name: 'confirmacion', autocomplete: 'off', spellcheck: 'false' })),
+    ],
+    texto: 'Eliminar cuenta',
+    peligro: true,
+    alEnviar: async (f) => {
+      await api(`/admin/cuentas/${cuenta.id}`, { metodo: 'DELETE', datos: { confirmacion: f.confirmacion.value.trim() } });
+      await recargar(`Cuenta de ${cuenta.nick} eliminada`);
+    },
+  });
+  const entrada = formulario.querySelector('[name="confirmacion"]');
+  const boton = formulario.querySelector('button[type="submit"]');
+  boton.disabled = true;
+  entrada.addEventListener('input', () => { boton.disabled = entrada.value.trim() !== cuenta.nick; });
+  return formulario;
+}
+
+function pintarDetalle() {
+  const detalle = $('detalle');
+  const cuenta = estado.seleccionada;
+  detalle.hidden = !cuenta;
+  if (!cuenta) {
+    detalle.replaceChildren();
+    return;
+  }
+  const cabecera = h('header', { clase: 'ap-detalle__cabecera' },
+    h('span', { clase: 'ap-detalle__inicial', 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
+    h('div', {},
+      h('p', { clase: 'ap-detalle__dato' }, `${ROLES[cuenta.rol]}, desde el ${fechaLarga(cuenta.fecha_registro)}`),
+      h('h3', { clase: 'ap-detalle__nombre' }, cuenta.nick)),
+    chip(cuenta.estado));
+  const cuerpo = [cabecera, h('dl', { clase: 'ap-stats' },
+    estadistica('ELO', numero(cuenta.elo)),
+    estadistica('Monedas', numero(cuenta.monedas)),
+    estadistica('Duelos', numero(cuenta.duelos)))];
+
+  if (cuenta.id === sesion.usuario.id) {
+    cuerpo.push(h('p', { clase: 'ap-aviso' }, 'Es tu cuenta: no puedes bloquearla, cambiar su rol ni eliminarla.'));
+  } else if (!soyAdmin && cuenta.rol !== 'JUGADOR') {
+    cuerpo.push(h('p', { clase: 'ap-aviso' }, 'Solo un administrador puede gestionar esta cuenta.'));
+  } else {
+    const pestanas = [{ clave: 'BLOQUEAR', texto: 'Bloquear' }];
+    if (soyAdmin) {
+      pestanas.push({ clave: 'ROL', texto: 'Rol' }, { clave: 'MONEDAS', texto: 'Monedas' }, { clave: 'ELIMINAR', texto: 'Eliminar', peligro: true });
+    }
+    if (!pestanas.some((p) => p.clave === estado.pestana)) estado.pestana = 'BLOQUEAR';
+    cuerpo.push(h('div', { clase: 'ap-acciones', role: 'group', 'aria-label': 'Acciones de la cuenta' },
+      pestanas.map((p) => h('button', {
+        clase: `ap-accion${p.peligro ? ' ap-accion--peligro' : ''}`,
+        type: 'button',
+        'aria-pressed': String(estado.pestana === p.clave),
+        alClick: () => { estado.pestana = p.clave; pintarDetalle(); },
+      }, p.texto))));
+    const paneles = { BLOQUEAR: panelBloqueo, ROL: panelRol, MONEDAS: panelMonedas, ELIMINAR: panelEliminar };
+    cuerpo.push(paneles[estado.pestana](cuenta));
+  }
+  detalle.replaceChildren(...cuerpo);
+}
+
+function seleccionar(id) {
+  estado.seleccionada = estado.cuentas.find((c) => c.id === id) ?? null;
+  estado.pestana = 'BLOQUEAR';
+  pintarLista();
+  pintarDetalle();
 }
 
 async function cargarCuentas() {
   try {
-    const { resumen, cuentas } = await api(`/admin/cuentas${filtros()}`);
-    pintarEstadisticas($('estadisticas'), [
-      ['Cuentas', resumen.cuentas],
-      ['Activas', resumen.activas, 'ok'],
-      ['Bloqueadas', resumen.bloqueadas, 'ko'],
-      ['Moderadores y admins', resumen.equipo, 'acento'],
-    ]);
-    pintarTabla(cuentas);
+    const { resumen, cuentas } = await api(`/admin/cuentas${parametros()}`);
+    $('cifra-cuentas').textContent = numero(resumen.cuentas);
+    $('cifra-activas').textContent = numero(resumen.activas);
+    $('cifra-bloqueadas').textContent = numero(resumen.bloqueadas);
+    $('cifra-equipo').textContent = numero(resumen.equipo);
+    estado.cuentas = cuentas;
+    $('conteo').textContent = `${cuentas.length} ${cuentas.length === 1 ? 'cuenta' : 'cuentas'}`;
+    estado.seleccionada = cuentas.find((c) => c.id === estado.seleccionada?.id) ?? cuentas[0] ?? null;
+    pintarLista();
+    pintarDetalle();
   } catch (error) {
-    pintarError($('tabla'), error.message, cargarCuentas);
+    $('tabla').replaceChildren(h('p', { clase: 'ap-error', role: 'alert' }, error.message));
+  } finally {
+    document.querySelector('main').setAttribute('aria-busy', 'false');
   }
 }
 
 async function cargarRegistro() {
   try {
     const entradas = await api('/admin/auditoria');
-    if (!entradas.length) {
-      $('registro').replaceChildren(h('li', { clase: 'estado-admin' }, 'Todavía no hay acciones registradas.'));
-      return;
-    }
-    $('registro').replaceChildren(...entradas.map((entrada) =>
-      h('li', { clase: 'registro__entrada' },
-        h('time', { clase: 'registro__fecha', datetime: entrada.fecha.replace(' ', 'T') }, fechaHora(entrada.fecha)),
-        h('span', { clase: 'registro__autor' }, entrada.admin),
-        h('span', { clase: 'registro__accion' }, entrada.accion)
-      )
-    ));
+    $('registro').replaceChildren(...(entradas.length
+      ? entradas.map((entrada) => h('li', {},
+          h('span', { clase: 'ap-registro__texto' }, entrada.accion),
+          h('span', { clase: 'ap-registro__meta' }, `${entrada.admin}, ${fechaHora(entrada.fecha)}`)))
+      : [h('li', {}, h('span', { clase: 'ap-registro__texto' }, 'Todavía no hay acciones registradas.'))]));
   } catch (error) {
-    $('registro').replaceChildren(h('li', { clase: 'estado-admin estado-admin--error' }, error.message));
+    $('registro').replaceChildren(h('li', {}, h('span', { clase: 'ap-registro__texto' }, error.message)));
   }
 }
 
@@ -156,86 +266,14 @@ async function recargar(mensaje) {
   await Promise.all([cargarCuentas(), cargarRegistro()]);
 }
 
-function bloquear(cuenta) {
-  $('dialogo-bloqueo-titulo').textContent = `Bloquear a ${cuenta.nick}`;
-  $('dialogo-bloqueo-texto').textContent = 'No podrá iniciar sesión hasta que acabe el bloqueo o lo levantes tú.';
-  abrirDialogo($('dialogo-bloqueo'), {
-    alAbrir: (formulario) => {
-      formulario.reset();
-      formulario.duracion.value = '7d';
-    },
-    alEnviar: async (formulario) => {
-      const resultado = await api(`/admin/cuentas/${cuenta.id}/bloqueo`, {
-        metodo: 'POST',
-        datos: { duracion: formulario.duracion.value, motivo: $('motivo-bloqueo').value },
-      });
-      await recargar(resultado.bloqueadoHasta ? `${cuenta.nick} bloqueado hasta el ${fechaHora(resultado.bloqueadoHasta)}` : `${cuenta.nick} bloqueado de forma permanente`);
-    },
-  });
-}
-
-async function desbloquear(cuenta) {
-  try {
-    await api(`/admin/cuentas/${cuenta.id}/bloqueo`, { metodo: 'DELETE' });
-    await recargar(`${cuenta.nick} ya puede volver a jugar`);
-  } catch (error) {
-    mostrarToast(error.message, 'error');
-  }
-}
-
-function cambiarRol(cuenta) {
-  $('dialogo-rol-titulo').textContent = `Cambiar el rol de ${cuenta.nick}`;
-  $('dialogo-rol-texto').textContent = `Ahora es ${ROLES[cuenta.rol][0].toLowerCase()}.`;
-  abrirDialogo($('dialogo-rol'), {
-    alAbrir: (formulario) => {
-      formulario.rol.value = cuenta.rol;
-    },
-    alEnviar: async (formulario) => {
-      const resultado = await api(`/admin/cuentas/${cuenta.id}/rol`, { metodo: 'PATCH', datos: { rol: formulario.rol.value } });
-      await recargar(`${resultado.nick} ahora es ${ROLES[resultado.rol][0].toLowerCase()}`);
-    },
-  });
-}
-
-function ajustarMonedas(cuenta) {
-  $('dialogo-monedas-titulo').textContent = `Monedas de ${cuenta.nick}`;
-  $('dialogo-monedas-texto').textContent = `Saldo actual: ${numero(cuenta.monedas)} monedas.`;
-  abrirDialogo($('dialogo-monedas'), {
-    alAbrir: (formulario) => {
-      formulario.reset();
-      $('monedas-nuevas').value = cuenta.monedas;
-    },
-    alEnviar: async () => {
-      const resultado = await api(`/admin/cuentas/${cuenta.id}/monedas`, {
-        metodo: 'PUT',
-        datos: { monedas: Number($('monedas-nuevas').value), motivo: $('motivo-monedas').value },
-      });
-      await recargar(`${resultado.nick} tiene ahora ${numero(resultado.monedas)} monedas`);
-    },
-  });
-}
-
-function eliminar(cuenta) {
-  $('dialogo-eliminar-titulo').textContent = `Eliminar la cuenta de ${cuenta.nick}`;
-  $('dialogo-eliminar-texto').textContent = `Esta acción no se puede deshacer. Escribe «${cuenta.nick}» para confirmar.`;
-  abrirDialogo($('dialogo-eliminar'), {
-    alAbrir: (formulario) => formulario.reset(),
-    alEnviar: async () => {
-      await api(`/admin/cuentas/${cuenta.id}`, { metodo: 'DELETE', datos: { confirmacion: $('confirmacion').value.trim() } });
-      await recargar(`Cuenta de ${cuenta.nick} eliminada`);
-    },
-  });
-}
-
 if (sesion) {
-  prepararCierreDialogos();
-  prepararContadores();
-  $('buscar').addEventListener('input', () => {
-    clearTimeout(temporizadorBusqueda);
-    temporizadorBusqueda = setTimeout(cargarCuentas, 250);
+  prepararPestanas($('filtro-estado'), (valor) => { estado.estadoFiltro = valor; cargarCuentas(); });
+  prepararPestanas($('filtro-rol'), (valor) => { estado.rol = valor; cargarCuentas(); });
+  $('buscar').addEventListener('input', (evento) => {
+    clearTimeout(temporizador);
+    estado.buscar = evento.target.value;
+    temporizador = setTimeout(cargarCuentas, 250);
   });
-  $('filtro-rol').addEventListener('change', cargarCuentas);
-  $('filtro-estado').addEventListener('change', cargarCuentas);
   cargarCuentas();
   cargarRegistro();
 }
