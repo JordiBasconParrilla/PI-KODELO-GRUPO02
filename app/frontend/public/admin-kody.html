@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestión de KODY · KODELO</title>
+  <title>KODY · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
-  <link rel="stylesheet" href="/css/admin.css">
-  <link rel="stylesheet" href="/css/admin-consultas.css">
+  <link rel="stylesheet" href="/css/admin-pagina.css">
+  <link rel="stylesheet" href="/css/admin-tienda.css">
+  <link rel="stylesheet" href="/css/admin-problemas.css">
+  <link rel="stylesheet" href="/css/admin-kody.css">
   <script type="module" src="/js/admin-kody.js"></script>
 </head>
 <body>
@@ -35,90 +37,66 @@
       </nav>
 
       <div class="d-acciones">
-        <span class="rol-actual" id="rol-actual">—</span>
-        <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
         <a class="d-boton ac-volver" href="/inicio"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Volver al juego</a>
       </div>
     </header>
 
-    <main class="d-principal">
+    <main class="d-principal" aria-busy="true">
       <div class="d-titulo-fila">
         <h1 class="d-titulo">KODY</h1>
         <div class="d-saludo">
           <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
-          <p class="d-bocadillo"><span role="status">Las frases del día que KODY muestra en el inicio</span></p>
+          <p class="d-bocadillo"><span role="status">Dime qué digo cada día.</span></p>
         </div>
       </div>
 
-      <section class="estadisticas-admin" id="estadisticas" aria-label="Resumen"></section>
+      <div class="ap-resumen at-kody-resumen">
+        <section class="d-tarjeta-oscura" aria-label="Resumen de frases">
+          <div class="d-cifras" id="estadisticas"></div>
+        </section>
+        <section class="d-tarjeta-oscura at-hoy" aria-labelledby="frase-hoy-etiqueta">
+          <div class="at-hoy__kody"><img src="/img/kody.svg" width="128" height="128" alt=""></div>
+          <div class="at-hoy__texto">
+            <p class="d-tarjeta-oscura__titulo" id="frase-hoy-etiqueta">Frase de hoy</p>
+            <p class="at-hoy__frase" id="frase-hoy-texto">Cargando…</p>
+          </div>
+        </section>
+      </div>
 
-      <section class="frase-hoy" aria-labelledby="frase-hoy-etiqueta">
-        <div class="frase-hoy__kody" id="kody-frase" aria-hidden="true"></div>
-        <div>
-          <p class="frase-hoy__etiqueta" id="frase-hoy-etiqueta">Frase de hoy</p>
-          <p class="frase-hoy__texto" id="frase-hoy-texto">Cargando…</p>
+      <section class="d-panel ap-panel" aria-labelledby="titulo-calendario">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas ap-pestanas" role="group" aria-label="Elegir mes" id="filtro-mes"></div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+        <header class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="titulo-calendario">Calendario</h2>
+          <span class="ap-conteo" id="anios"></span>
+        </header>
+        <div class="d-panel__cuerpo ap-cuerpo at-kody-cuerpo">
+          <div class="at-calendario">
+            <label class="ap-buscar">
+              <span class="oculto-accesible">Buscar frase</span>
+              <input class="ap-buscar__campo" type="search" id="buscar" placeholder="Buscar frase" autocomplete="off">
+            </label>
+            <div class="at-calendario__dias" id="calendario" role="grid" aria-label="Días del mes"></div>
+            <ul class="at-leyenda" aria-label="Leyenda">
+              <li><span class="at-leyenda__caja at-leyenda__caja--con"></span>Con frase</li>
+              <li><span class="at-leyenda__caja at-leyenda__caja--sin"></span>Sin frase</li>
+              <li><span class="at-leyenda__punto"></span>Hoy</li>
+            </ul>
+          </div>
+          <article class="ap-detalle" id="detalle" aria-live="polite"></article>
         </div>
       </section>
-
-      <div class="herramientas">
-        <label class="herramientas__buscar">
-          <span class="oculto-accesible">Buscar frase</span>
-          <span class="icono icono--buscar" aria-hidden="true"></span>
-          <input class="campo__entrada" type="search" id="buscar" placeholder="Buscar frase" autocomplete="off">
-        </label>
-        <label>
-          <span class="oculto-accesible">Filtrar por mes</span>
-          <select class="campo__entrada" id="filtro-mes"><option value="">Todos los meses</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
-        </label>
-        <button class="boton boton--principal boton--pequeno herramientas__nuevo" type="button" id="boton-nuevo"><span class="icono icono--mas" aria-hidden="true"></span>Nueva frase</button>
-      </div>
-
-      <div class="tabla-contenedor" id="tabla" aria-live="polite">
-        <div class="estado-admin estado-admin--carga">Cargando frases…</div>
-      </div>
     </main>
   </div>
-  <dialog class="dialogo" id="dialogo-frase" aria-labelledby="dialogo-frase-titulo">
-    <form novalidate>
-      <div class="dialogo__cabecera">
-        <h2 class="dialogo__titulo" id="dialogo-frase-titulo">Nueva frase</h2>
-      </div>
-      <div class="dialogo__cuerpo">
-        <div class="fila-campos">
-          <div class="campo">
-            <label class="campo__etiqueta" for="frase-dia">Día</label>
-            <input class="campo__entrada" id="frase-dia" type="number" min="1" max="31" step="1" inputmode="numeric">
-          </div>
-          <div class="campo">
-            <label class="campo__etiqueta" for="frase-mes">Mes</label>
-            <select class="campo__entrada" id="frase-mes"><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
-          </div>
-        </div>
-        <p class="campo__ayuda" id="frase-dia-ayuda">Se muestra ese día todos los años.</p>
-        <div class="campo">
-          <label class="campo__etiqueta" for="frase-texto">Frase</label>
-          <textarea class="campo__entrada" id="frase-texto" name="frase-texto" maxlength="280" rows="3" autofocus></textarea>
-          <span class="campo__contador" data-contador="frase-texto">0 / 280</span>
-        </div>
-        <p class="aviso aviso--error dialogo__error" role="alert" hidden></p>
-      </div>
-      <div class="dialogo__pie">
-        <button class="boton boton--secundario boton--pequeno" type="button" data-cerrar>Cancelar</button>
-        <button class="boton boton--principal boton--pequeno" type="submit">Guardar frase</button>
-      </div>
-    </form>
-  </dialog>
-  <dialog class="dialogo" id="dialogo-confirmar" aria-labelledby="confirmar-titulo">
-    <form method="dialog">
-      <div class="dialogo__cabecera">
-        <h2 class="dialogo__titulo" id="confirmar-titulo"></h2>
-        <p class="dialogo__texto"></p>
-      </div>
-      <div class="dialogo__pie">
-        <button class="boton boton--secundario boton--pequeno" value="no">Cancelar</button>
-        <button class="boton boton--pequeno boton--peligro" type="submit" value="si">Eliminar</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>
