@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestión de tienda · KODELO</title>
+  <title>Tienda · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
-  <link rel="stylesheet" href="/css/admin.css">
-  <link rel="stylesheet" href="/css/admin-consultas.css">
+  <link rel="stylesheet" href="/css/admin-pagina.css">
+  <link rel="stylesheet" href="/css/admin-tienda.css">
   <script type="module" src="/js/admin-tienda.js"></script>
 </head>
 <body>
@@ -35,100 +35,77 @@
       </nav>
 
       <div class="d-acciones">
-        <span class="rol-actual" id="rol-actual">—</span>
-        <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
         <a class="d-boton ac-volver" href="/inicio"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Volver al juego</a>
       </div>
     </header>
 
-    <main class="d-principal">
+    <main class="d-principal" aria-busy="true">
       <div class="d-titulo-fila">
         <h1 class="d-titulo">Tienda</h1>
         <div class="d-saludo">
           <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
-          <p class="d-bocadillo"><span role="status">Crea productos, cambia precios y decide qué está a la venta</span></p>
+          <p class="d-bocadillo"><span role="status">Tú decides qué está a la venta.</span></p>
         </div>
       </div>
 
-      <section class="estadisticas-admin" id="estadisticas" aria-label="Resumen"></section>
+      <div class="ap-resumen">
+        <section class="d-tarjeta-oscura" aria-label="Resumen de la tienda">
+          <div class="d-cifras" id="estadisticas"></div>
+        </section>
+        <section class="d-tarjeta-oscura at-nuevo" aria-labelledby="titulo-nuevo">
+          <div class="at-nuevo__texto">
+            <p class="d-tarjeta-oscura__titulo" id="titulo-nuevo">Nuevo producto</p>
+            <p class="at-nuevo__ayuda">Se verá en la tienda en cuanto lo pongas a la venta.</p>
+            <button class="ap-boton at-nuevo__boton" type="button" id="boton-nuevo">Crear</button>
+          </div>
+          <span class="at-nuevo__mas" aria-hidden="true">+</span>
+        </section>
+      </div>
 
-      <div class="herramientas">
-        <label class="herramientas__buscar">
+      <div class="ap-filtros">
+        <div class="ap-pildoras" role="group" aria-label="Filtrar por categoría" id="filtro-tipo">
+          <button class="ap-pildora" type="button" data-valor="" aria-pressed="true">Todo</button>
+          <button class="ap-pildora" type="button" data-valor="AVATAR" aria-pressed="false">Avatares</button>
+          <button class="ap-pildora" type="button" data-valor="MARCO" aria-pressed="false">Marcos</button>
+          <button class="ap-pildora" type="button" data-valor="TEMA_EDITOR" aria-pressed="false">Temas</button>
+          <button class="ap-pildora" type="button" data-valor="FONDO" aria-pressed="false">Fondos</button>
+        </div>
+        <label class="ap-buscar">
           <span class="oculto-accesible">Buscar producto</span>
-          <span class="icono icono--buscar" aria-hidden="true"></span>
-          <input class="campo__entrada" type="search" id="buscar" placeholder="Buscar producto" autocomplete="off">
+          <input class="ap-buscar__campo" type="search" id="buscar" placeholder="Buscar producto" autocomplete="off">
         </label>
-        <label>
-          <span class="oculto-accesible">Filtrar por categoría</span>
-          <select class="campo__entrada" id="filtro-tipo"><option value="">Todas las categorías</option><option value="AVATAR">Avatares</option><option value="MARCO">Marcos</option><option value="TEMA_EDITOR">Temas del editor</option><option value="FONDO">Fondos</option></select>
-        </label>
-        <label>
-          <span class="oculto-accesible">Filtrar por estado</span>
-          <select class="campo__entrada" id="filtro-estado"><option value="">Todos</option><option value="1">A la venta</option><option value="0">Retirados</option></select>
-        </label>
-        <button class="boton boton--principal boton--pequeno herramientas__nuevo" type="button" id="boton-nuevo"><span class="icono icono--mas" aria-hidden="true"></span>Nuevo producto</button>
       </div>
 
-      <div class="tabla-contenedor" id="tabla" aria-live="polite">
-        <div class="estado-admin estado-admin--carga">Cargando productos…</div>
-      </div>
+      <section class="d-panel ap-panel" aria-labelledby="titulo-productos">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas ap-pestanas" role="group" aria-label="Filtrar por estado" id="filtro-estado">
+                <span class="d-pestanas__activa" aria-hidden="true"></span>
+                <button class="d-pestana" type="button" data-valor="" aria-pressed="true"><span class="d-pestana__texto">Todos</span></button>
+                <button class="d-pestana" type="button" data-valor="1" aria-pressed="false"><span class="d-pestana__texto">A la venta</span></button>
+                <button class="d-pestana" type="button" data-valor="0" aria-pressed="false"><span class="d-pestana__texto">Retirados</span></button>
+              </div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+        <header class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="titulo-productos">Productos</h2>
+          <span class="ap-conteo" id="conteo"></span>
+        </header>
+        <div class="d-panel__cuerpo ap-cuerpo">
+          <div class="ap-lista" id="tabla" aria-live="polite">
+            <p class="ap-vacio">Cargando productos…</p>
+          </div>
+          <article class="ap-detalle" id="detalle" aria-live="polite"></article>
+        </div>
+      </section>
     </main>
   </div>
-  <dialog class="dialogo" id="dialogo-item" aria-labelledby="dialogo-item-titulo">
-    <form novalidate>
-      <div class="dialogo__cabecera">
-        <h2 class="dialogo__titulo" id="dialogo-item-titulo">Nuevo producto</h2>
-      </div>
-      <div class="dialogo__cuerpo">
-        <div class="campo">
-          <label class="campo__etiqueta" for="item-nombre">Nombre</label>
-          <input class="campo__entrada" id="item-nombre" name="item-nombre" maxlength="60" autocomplete="off" autofocus>
-          <span class="campo__contador" data-contador="item-nombre">0 / 60</span>
-        </div>
-        <div class="fila-campos">
-          <div class="campo">
-            <label class="campo__etiqueta" for="item-tipo">Categoría</label>
-            <select class="campo__entrada" id="item-tipo"><option value="AVATAR">Avatar</option><option value="MARCO">Marco</option><option value="TEMA_EDITOR">Tema del editor</option><option value="FONDO">Fondo</option></select>
-          </div>
-          <div class="campo">
-            <label class="campo__etiqueta" for="item-rareza">Rareza</label>
-            <select class="campo__entrada" id="item-rareza"><option value="COMUN">Común</option><option value="RARO">Raro</option><option value="EPICO">Épico</option><option value="LEGENDARIO">Legendario</option></select>
-          </div>
-          <div class="campo">
-            <label class="campo__etiqueta" for="item-precio">Precio (monedas)</label>
-            <input class="campo__entrada" id="item-precio" type="number" min="0" max="100000" step="10" inputmode="numeric">
-          </div>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="item-descripcion">Descripción</label>
-          <textarea class="campo__entrada" id="item-descripcion" name="item-descripcion" maxlength="140" rows="3" ></textarea>
-          <span class="campo__contador" data-contador="item-descripcion">0 / 140</span>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="item-imagen">Imagen</label>
-          <select class="campo__entrada" id="item-imagen"></select>
-        </div>
-        <label class="interruptor"><input type="checkbox" id="item-activo"><span class="interruptor__pista" aria-hidden="true"></span>A la venta</label>
-        <div class="vista-previa" id="vista-previa" aria-label="Vista previa"></div>
-        <p class="aviso aviso--error dialogo__error" role="alert" hidden></p>
-      </div>
-      <div class="dialogo__pie">
-        <button class="boton boton--secundario boton--pequeno" type="button" data-cerrar>Cancelar</button>
-        <button class="boton boton--principal boton--pequeno" type="submit">Guardar producto</button>
-      </div>
-    </form>
-  </dialog>
-  <dialog class="dialogo" id="dialogo-confirmar" aria-labelledby="confirmar-titulo">
-    <form method="dialog">
-      <div class="dialogo__cabecera">
-        <h2 class="dialogo__titulo" id="confirmar-titulo"></h2>
-        <p class="dialogo__texto"></p>
-      </div>
-      <div class="dialogo__pie">
-        <button class="boton boton--secundario boton--pequeno" value="no">Cancelar</button>
-        <button class="boton boton--pequeno boton--peligro" type="submit" value="si">Eliminar</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>
