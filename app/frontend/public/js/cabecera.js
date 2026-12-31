@@ -34,6 +34,15 @@ export function pintarMonedasCabecera({ monedas, monedasIlimitadas }) {
   });
 }
 
+export function pintarAvisos({ hilosSinLeer = 0 }) {
+  const aviso = document.getElementById('aviso-ayuda');
+  if (aviso) aviso.hidden = !(hilosSinLeer > 0);
+}
+
+export function actualizarAvisos() {
+  return api('/usuarios/yo').then(pintarAvisos).catch(() => {});
+}
+
 export function iniciarCabecera() {
   pintarIndicador();
   window.addEventListener('resize', pintarIndicador);
@@ -41,7 +50,9 @@ export function iniciarCabecera() {
 
   const usuario = leerSesion()?.usuario;
   if (ROLES_ADMIN.includes(usuario?.rol)) {
-    document.getElementById('boton-admin').hidden = false;
+    const escudo = document.getElementById('boton-admin');
+    escudo.hidden = false;
+    escudo.href = '/admin-consultas';
   }
   if (usuario?.nick) {
     const avatar = document.getElementById('avatar');
@@ -52,7 +63,10 @@ export function iniciarCabecera() {
   document.getElementById('boton-salir').addEventListener('click', cerrarSesion);
 
   api('/usuarios/yo')
-    .then(pintarMonedasCabecera)
+    .then((datos) => {
+      pintarMonedasCabecera(datos);
+      pintarAvisos(datos);
+    })
     .catch(() => {});
 
   document.querySelectorAll('[data-seccion]').forEach((elemento) => {

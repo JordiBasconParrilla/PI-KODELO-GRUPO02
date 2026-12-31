@@ -670,3 +670,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+.nav__aviso {
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-radius: 5px;
+  background: #d92d20;
+  flex: 0 0 auto;
+}
+
+.nav__aviso[hidden] {
+  display: none;
+}

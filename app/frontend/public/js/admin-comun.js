@@ -1,4 +1,4 @@
-import { exigirSesion } from './api.js';
+import { api, exigirSesion } from './api.js';
 import { iniciarBarraLateral } from './barra-lateral.js';
 import { formatoNumero } from './formato.js';
 
@@ -38,9 +38,21 @@ export function prepararAdmin(rolesPermitidos) {
     return null;
   }
   iniciarBarraLateral();
+  pintarAvisosAdmin();
   $('avatar').textContent = sesion.usuario.nick.charAt(0).toUpperCase();
   $('rol-actual').textContent = sesion.usuario.rol === 'ADMIN' ? 'Administrador' : 'Moderador';
   return sesion;
+}
+
+export function pintarAvisosAdmin() {
+  api('/usuarios/yo')
+    .then((datos) => {
+      const ayuda = document.getElementById('aviso-ayuda');
+      const consultas = document.getElementById('aviso-consultas');
+      if (ayuda) ayuda.hidden = !(datos.hilosSinLeer > 0);
+      if (consultas) consultas.hidden = !(datos.hilosSinResponder > 0);
+    })
+    .catch(() => {});
 }
 
 export function numero(valor) {

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultas · KODELO</title>
+  <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/diseno.css">
+  <link rel="stylesheet" href="/css/admin-consultas.css">
+  <script type="module" src="/js/admin-consultas.js"></script>
+</head>
+<body>
+  <div class="app d-pagina">
+    <header class="d-cabecera">
+      <div class="ac-marca">
+        <a class="d-marca" href="/inicio" aria-label="KODELO, ir a Inicio">
+          <svg viewBox="636 302 632 812" aria-hidden="true"><path fill="#8E88FF" d="M832 304H890C922 304 942 330 936 368L878 676C870 712 890 739 920 739C948 739 966 718 982 688L1018 616C1040 572 1076 548 1130 548H1236C1262 548 1274 572 1262 600L1214 696C1192 742 1162 766 1112 766H1060C1042 766 1036 780 1046 796L1140 944C1152 964 1168 974 1190 976C1210 980 1217 1000 1212 1030C1204 1086 1176 1112 1116 1112C1050 1112 1008 1084 990 1026C972 972 948 908 930 858C918 820 876 816 852 856C846 866 843 874 841 886L812 1046C804 1088 782 1109 748 1109H684C650 1109 634 1082 638 1046L766 362C774 324 798 304 832 304Z"></path></svg>
+          <span>KODELO</span>
+        </a>
+        <span class="ac-etiqueta">Admin</span>
+      </div>
+
+      <nav class="d-menu" aria-label="Menú de administración">
+        <div class="d-menu__lista" id="menu-admin">
+          <span class="d-menu__activa" aria-hidden="true"></span>
+          <a class="d-menu__opcion" href="/admin-cuentas" title="Cuentas"><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 19c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.7.7 2.8 2.3 3 4.6"></path></svg><span class="nombre">Cuentas</span></a>
+          <a class="d-menu__opcion" href="/admin-tienda" title="Tienda" data-solo-admin><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5 12 4h7.5v7.5L11 20a1.6 1.6 0 0 1-2.2 0L3.5 14.7a1.6 1.6 0 0 1 0-2.2z"></path><circle cx="15.5" cy="8.5" r="1.2"></circle></svg><span class="nombre">Tienda</span></a>
+          <a class="d-menu__opcion" href="/admin-problemas" title="Problemas" data-solo-admin><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7 3.5 12 8 17M16 7l4.5 5-4.5 5M13.5 5 10.5 19"></path></svg><span class="nombre">Problemas</span></a>
+          <a class="d-menu__opcion" href="/admin-kody" title="KODY" data-solo-admin><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="4"></rect><path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6"></path></svg><span class="nombre">KODY</span></a>
+          <a class="d-menu__opcion" href="/admin-consultas" aria-current="page" title="Consultas"><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 9.6a7.1 7.1 0 0 1-10.2 6.3L2.5 17.5l1.6-4.7a7.1 7.1 0 1 1 13.4-3.2z"></path></svg><span class="nombre">Consultas</span><i class="d-menu__aviso" id="aviso-consultas" aria-label="Consultas sin responder" hidden></i></a>
+        </div>
+      </nav>
+
+      <div class="d-acciones">
+        <a class="d-boton ac-volver" href="/inicio"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Volver al juego</a>
+      </div>
+    </header>
+
+    <main class="d-principal">
+      <div class="d-titulo-fila">
+        <h1 class="d-titulo">Consultas</h1>
+        <div class="d-saludo">
+          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <p class="d-bocadillo"><span id="frase-consultas" role="status">Hay gente esperando respuesta.</span></p>
+        </div>
+      </div>
+
+      <section class="ac-resumen" aria-label="Resumen de consultas">
+        <div class="d-tarjeta-oscura ac-cifras">
+          <div class="d-cifras">
+            <div><p class="d-tarjeta-oscura__titulo">Sin responder</p><p class="d-cifra__valor" id="cifra-sin-responder">—</p></div>
+            <div><p class="d-tarjeta-oscura__titulo">Respondidas</p><p class="d-cifra__valor" id="cifra-respondidas">—</p></div>
+            <div><p class="d-tarjeta-oscura__titulo">Cerradas</p><p class="d-cifra__valor" id="cifra-cerradas">—</p></div>
+            <div><p class="d-tarjeta-oscura__titulo">Mayor espera</p><p class="d-cifra__valor" id="cifra-espera">—</p></div>
+          </div>
+        </div>
+        <section class="d-tarjeta-oscura ac-mas-espera" id="tarjeta-mas-espera" aria-labelledby="mas-etiqueta" hidden>
+          <span class="ac-mas-espera__inicial" id="mas-inicial" aria-hidden="true">?</span>
+          <div class="ac-mas-espera__texto">
+            <p class="d-tarjeta-oscura__titulo" id="mas-etiqueta"></p>
+            <p class="ac-mas-espera__consulta" id="mas-consulta"></p>
+          </div>
+          <button class="d-boton d-boton--principal ac-mas-espera__boton" type="button" id="abrir-mas-espera">Abrir</button>
+        </section>
+      </section>
+
+      <section class="d-panel ac-panel" aria-labelledby="titulo-consultas">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas ac-pestanas" role="group" aria-label="Filtrar consultas">
+                <span class="d-pestanas__activa" aria-hidden="true"></span>
+                <button class="d-pestana" type="button" data-estado="ABIERTO" aria-pressed="true"><span class="d-pestana__texto">Sin responder</span></button>
+                <button class="d-pestana" type="button" data-estado="RESPONDIDO" aria-pressed="false"><span class="d-pestana__texto">Respondidas</span></button>
+                <button class="d-pestana" type="button" data-estado="CERRADO" aria-pressed="false"><span class="d-pestana__texto">Cerradas</span></button>
+              </div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+
+        <div class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="titulo-consultas">Consultas</h2>
+          <span class="ac-conteo" id="conteo-equipo"></span>
+        </div>
+
+        <div class="d-panel__cuerpo ac-cuerpo">
+          <div class="ac-columna-lista">
+            <label class="ac-buscar">
+              <span class="oculto-accesible">Buscar consulta</span>
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="m14 14 4 4"></path></svg>
+              <input type="search" id="buscar" placeholder="Buscar por usuario o texto" autocomplete="off" maxlength="60">
+            </label>
+            <ul class="ac-lista" id="lista-consultas" aria-busy="true"></ul>
+            <p class="ac-vacio" id="lista-vacia" hidden>No hay consultas en este filtro.</p>
+          </div>
+
+          <article class="ac-chat" id="chat-equipo" hidden>
+            <header class="ac-chat__cabecera">
+              <div class="ac-chat__jugador">
+                <span class="ac-chat__inicial" id="chat-inicial" aria-hidden="true"></span>
+                <div>
+                  <h3 class="ac-chat__nick" id="chat-jugador"></h3>
+                  <p class="ac-chat__correo" id="chat-correo"></p>
+                </div>
+              </div>
+              <span class="ac-estado" id="chat-estado"></span>
+            </header>
+            <div class="ac-mensajes" id="mensajes-equipo" aria-live="polite"></div>
+            <form class="ac-responder" id="formulario-equipo">
+              <label class="oculto-accesible" for="respuesta-equipo">Escribe la respuesta</label>
+              <input id="respuesta-equipo" maxlength="1000" placeholder="Escribe la respuesta" autocomplete="off">
+              <button class="ac-responder__enviar" type="submit" id="boton-responder-equipo" aria-label="Enviar">
+                <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"></path></svg>
+              </button>
+            </form>
+            <div class="ac-pie">
+              <p class="ac-pie__nota" id="nota-firma">El jugador la verá firmada como Equipo de KODELO.</p>
+              <button class="d-boton ac-pie__boton" type="button" id="boton-cerrar">Cerrar consulta</button>
+              <button class="d-boton ac-pie__boton" type="button" id="boton-reabrir" hidden>Reabrir</button>
+            </div>
+          </article>
+          <div class="ac-sin-seleccion" id="sin-seleccion">Elige una consulta para verla.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
