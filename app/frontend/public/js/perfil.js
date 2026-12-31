@@ -91,8 +91,8 @@ function pintarCabecera() {
   pintarAvatar();
   pintarCosmeticos();
   $('perfil-nick').textContent = nick;
-  $('perfil-rango').textContent = rango;
-  $('perfil-rango').hidden = false;
+  $('perfil-rango').textContent = rango ?? '';
+  $('perfil-rango').hidden = !rango;
   $('perfil-bio').textContent = bio || 'Todavía no has escrito tu biografía.';
   $('perfil-bio').classList.toggle('perfil__bio--vacia', !bio);
   const partes = [];

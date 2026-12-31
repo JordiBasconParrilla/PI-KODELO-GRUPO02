@@ -1,5 +1,4 @@
 import { cerrarSesion, leerSesion } from './api.js';
-import { aplicarTema, temaActual } from './tema.js';
 import { formatoNumero } from './formato.js';
 
 let temporizadorToast;
@@ -86,18 +85,6 @@ function pintarAdministracion() {
 
 export function iniciarBarraLateral() {
   pintarAdministracion();
-
-  const botonTema = document.getElementById('boton-tema');
-  const pintarTema = () => {
-    const oscuro = temaActual() === 'oscuro';
-    botonTema.querySelector('.icono').className = `icono icono--${oscuro ? 'sol' : 'luna'}`;
-    botonTema.querySelector('.nav__texto').textContent = oscuro ? 'Modo claro' : 'Modo oscuro';
-  };
-  botonTema.addEventListener('click', () => {
-    aplicarTema(temaActual() === 'oscuro' ? 'claro' : 'oscuro');
-    pintarTema();
-  });
-  pintarTema();
 
   document.getElementById('boton-salir').addEventListener('click', cerrarSesion);
 

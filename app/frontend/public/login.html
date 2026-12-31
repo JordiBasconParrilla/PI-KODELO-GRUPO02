@@ -5,102 +5,96 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Entrar · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
-  <script src="/js/tema-inicial.js"></script>
   <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/diseno.css">
   <link rel="stylesheet" href="/css/login.css">
   <script type="module" src="/js/login.js"></script>
 </head>
-<body class="login">
+<body class="d-pagina login">
   <section class="login__hero" aria-label="Presentación de KODELO">
-    <a class="marca" href="/login">
-      <span class="marca__logo" aria-hidden="true">&lt;/&gt;</span>
-      KODELO
-    </a>
-
-    <div class="login__lema">
-      <h1 class="login__titulo">
-        Mismo problema.<br>
-        Dos programadores.<br>
-        <span class="login__titulo-acento">Gana el mejor.</span>
-      </h1>
-      <p class="login__descripcion">Duelos de programación 1v1 en tiempo real. Sube tu ELO, consigue monedas y personaliza tu perfil.</p>
+    <div class="login__saludo">
+      <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="KODY, la mascota de KODELO">
+      <p class="d-bocadillo login__bocadillo"><span>Entra y te busco un rival de tu nivel.</span></p>
     </div>
 
-    <div class="login__pie">
-      <dl class="login__datos">
-        <div>
-          <dt>1v1</dt>
-          <dd>En tiempo real</dd>
-        </div>
-        <div>
-          <dt>ELO</dt>
-          <dd>Emparejamiento justo</dd>
-        </div>
-        <div>
-          <dt>7</dt>
-          <dd>Lenguajes para competir</dd>
-        </div>
-      </dl>
-      <div class="login__kody">
-        <img src="/img/kody.svg" width="88" height="88" alt="KODY, la mascota de KODELO">
-        <p class="login__bocadillo">Soy KODY. Entra y te busco un rival de tu nivel.</p>
-      </div>
+    <h1 class="login__titulo">
+      Mismo problema.<br>
+      Dos programadores.<br>
+      <span class="login__titulo-acento">Gana el mejor.</span>
+    </h1>
+
+    <div class="login__lenguajes" aria-label="Siete lenguajes para competir">
+      <span class="login__barra login__barra--1">CSS</span>
+      <span class="login__barra login__barra--2">SQL</span>
+      <span class="login__barra login__barra--3">JS</span>
+      <span class="login__barra login__barra--4 login__barra--activa">PY</span>
+      <span class="login__barra login__barra--5">JAVA</span>
+      <span class="login__barra login__barra--6">PHP</span>
+      <span class="login__barra login__barra--7">HTML</span>
     </div>
   </section>
 
-  <main class="login__principal">
-    <button class="boton-icono login__tema" type="button" id="boton-tema">
-      <img src="/img/icono-luna.svg" width="20" height="20" alt="">
-    </button>
+  <section class="d-panel login__acceso" aria-label="Acceso">
+    <div class="d-panel__capa">
+      <div class="d-panel__fila-capa">
+        <span class="d-panel__blanco d-panel__blanco--izq"></span>
+        <div class="d-panel__hueco">
+          <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+          <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+          <div class="d-pestanas login__pestanas" role="tablist" aria-label="Acceso">
+            <span class="d-pestanas__activa" aria-hidden="true"></span>
+            <button class="d-pestana" type="button" role="tab" id="pestana-entrar" aria-controls="panel-entrar" aria-selected="true" tabindex="0"><span class="d-pestana__texto">Entrar</span></button>
+            <button class="d-pestana" type="button" role="tab" id="pestana-registro" aria-controls="panel-registro" aria-selected="false" tabindex="-1"><span class="d-pestana__texto">Crear cuenta</span></button>
+          </div>
+        </div>
+        <span class="d-panel__blanco d-panel__blanco--der"></span>
+      </div>
+      <div class="d-panel__base"></div>
+    </div>
 
-    <div class="tarjeta-acceso">
-      <div class="pestanas" role="tablist" aria-label="Acceso">
-        <button class="pestanas__boton" type="button" role="tab" id="pestana-entrar" aria-controls="panel-entrar" aria-selected="true">Entrar</button>
-        <button class="pestanas__boton" type="button" role="tab" id="pestana-registro" aria-controls="panel-registro" aria-selected="false" tabindex="-1">Crear cuenta</button>
+    <div class="login__contenido">
+      <div class="login__panel" id="panel-entrar" role="tabpanel" aria-labelledby="pestana-entrar">
+        <form class="login__formulario" id="formulario-entrar" novalidate>
+          <div class="login__cabecera">
+            <h2 class="login__titulo-formulario">Bienvenido de nuevo</h2>
+            <p class="login__subtitulo">Entra con tu usuario o tu correo.</p>
+          </div>
+          <div class="login__campo">
+            <label class="login__etiqueta" for="entrar-identificador">Usuario o correo</label>
+            <input class="login__entrada" id="entrar-identificador" name="identificador" type="text" placeholder="tu_usuario" autocomplete="username" required>
+          </div>
+          <div class="login__campo">
+            <label class="login__etiqueta" for="entrar-password">Contraseña</label>
+            <input class="login__entrada" id="entrar-password" name="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="current-password" required>
+          </div>
+          <p class="login__aviso" role="alert" hidden></p>
+          <button class="d-boton d-boton--principal login__enviar formulario__enviar" type="submit">Entrar</button>
+        </form>
       </div>
 
-      <div class="panel-acceso" id="panel-entrar" role="tabpanel" aria-labelledby="pestana-entrar">
-      <form class="formulario" id="formulario-entrar" novalidate>
-        <div class="formulario__cabecera">
-          <h2 class="formulario__titulo">Bienvenido de nuevo</h2>
-          <p class="formulario__subtitulo">Entra con tu usuario o correo.</p>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="entrar-identificador">Usuario o correo</label>
-          <input class="campo__entrada" id="entrar-identificador" name="identificador" type="text" placeholder="tu_usuario" autocomplete="username" required>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="entrar-password">Contraseña</label>
-          <input class="campo__entrada" id="entrar-password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
-        </div>
-        <p class="aviso aviso--error" role="alert" hidden></p>
-        <button class="boton boton--principal formulario__enviar" type="submit">Entrar</button>
-      </form>
-      </div>
-
-      <div class="panel-acceso" id="panel-registro" role="tabpanel" aria-labelledby="pestana-registro" hidden>
-      <form class="formulario" id="formulario-registro" novalidate>
-        <div class="formulario__cabecera">
-          <h2 class="formulario__titulo">Crea tu cuenta</h2>
-          <p class="formulario__subtitulo">Empiezas con 1000 de ELO en cada lenguaje.</p>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="registro-nick">Nombre de usuario</label>
-          <input class="campo__entrada" id="registro-nick" name="nick" type="text" placeholder="tu_usuario" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" required>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="registro-email">Correo electrónico</label>
-          <input class="campo__entrada" id="registro-email" name="email" type="email" placeholder="tu@correo.com" autocomplete="email" required>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="registro-password">Contraseña</label>
-          <input class="campo__entrada" id="registro-password" name="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" minlength="8" maxlength="72" required>
-        </div>
-        <p class="aviso aviso--error" role="alert" hidden></p>
-        <button class="boton boton--principal formulario__enviar" type="submit">Crear cuenta</button>
-      </form>
+      <div class="login__panel" id="panel-registro" role="tabpanel" aria-labelledby="pestana-registro" hidden>
+        <form class="login__formulario" id="formulario-registro" novalidate>
+          <div class="login__cabecera">
+            <h2 class="login__titulo-formulario">Crea tu cuenta</h2>
+            <p class="login__subtitulo">Empiezas con 1000 de ELO en cada lenguaje.</p>
+          </div>
+          <div class="login__campo">
+            <label class="login__etiqueta" for="registro-nick">Nombre de usuario</label>
+            <input class="login__entrada" id="registro-nick" name="nick" type="text" placeholder="tu_usuario" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" required>
+          </div>
+          <div class="login__campo">
+            <label class="login__etiqueta" for="registro-email">Correo electrónico</label>
+            <input class="login__entrada" id="registro-email" name="email" type="email" placeholder="tu@correo.com" autocomplete="email" required>
+          </div>
+          <div class="login__campo">
+            <label class="login__etiqueta" for="registro-password">Contraseña</label>
+            <input class="login__entrada" id="registro-password" name="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" minlength="8" maxlength="72" required>
+          </div>
+          <p class="login__aviso" role="alert" hidden></p>
+          <button class="d-boton d-boton--principal login__enviar formulario__enviar" type="submit">Crear cuenta</button>
+        </form>
       </div>
     </div>
-  </main>
+  </section>
 </body>
 </html>

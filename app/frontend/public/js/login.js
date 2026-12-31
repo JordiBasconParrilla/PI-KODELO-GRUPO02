@@ -1,5 +1,4 @@
 import { api, guardarSesion, leerSesion } from './api.js';
-import { iniciarBotonTema } from './tema.js';
 
 if (leerSesion()?.token) {
   window.location.replace('/inicio');
@@ -23,7 +22,15 @@ function mostrar(nombre) {
   }
   document.title = nombre === 'entrar' ? 'Entrar · KODELO' : 'Crear cuenta · KODELO';
   history.replaceState(null, '', nombre === 'registro' ? '#registro' : location.pathname);
+  moverPildora(nombre);
   formularios[nombre].querySelector('input').focus();
+}
+
+function moverPildora(nombre) {
+  const pildora = document.querySelector('.login__pestanas .d-pestanas__activa');
+  const boton = pestanas[nombre];
+  pildora.style.width = `${boton.offsetWidth}px`;
+  pildora.style.transform = `translateX(${boton.offsetLeft}px)`;
 }
 
 pestanas.entrar.addEventListener('click', () => mostrar('entrar'));
@@ -37,10 +44,10 @@ document.querySelector('[role="tablist"]').addEventListener('keydown', (evento) 
 });
 
 function mostrarError(formulario, mensaje, campo) {
-  const aviso = formulario.querySelector('.aviso');
+  const aviso = formulario.querySelector('.login__aviso');
   aviso.textContent = mensaje;
   aviso.hidden = false;
-  formulario.querySelectorAll('.campo__entrada').forEach((entrada) => {
+  formulario.querySelectorAll('.login__entrada').forEach((entrada) => {
     entrada.removeAttribute('aria-invalid');
   });
   if (campo) {
@@ -50,8 +57,8 @@ function mostrarError(formulario, mensaje, campo) {
 }
 
 function limpiarError(formulario) {
-  formulario.querySelector('.aviso').hidden = true;
-  formulario.querySelectorAll('.campo__entrada').forEach((entrada) => {
+  formulario.querySelector('.login__aviso').hidden = true;
+  formulario.querySelectorAll('.login__entrada').forEach((entrada) => {
     entrada.removeAttribute('aria-invalid');
   });
 }
@@ -112,8 +119,9 @@ formularios.registro.addEventListener('submit', (evento) => {
   enviar(formulario, '/auth/registro', { nick: nick.value, email: email.value.trim(), password: password.value }, 'Creando cuenta…');
 });
 
-iniciarBotonTema(document.getElementById('boton-tema'));
-
 if (location.hash === '#registro') {
   mostrar('registro');
+} else {
+  moverPildora('entrar');
 }
+window.addEventListener('resize', () => moverPildora(pestanas.entrar.getAttribute('aria-selected') === 'true' ? 'entrar' : 'registro'));

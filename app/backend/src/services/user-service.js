@@ -1,3 +1,4 @@
+import { rangoDeElo } from '../utils/rangos.js';
 import * as catalogo from '../models/catalog-model.js';
 import * as usuarios from '../models/user-model.js';
 import * as hilos from '../models/thread-model.js';
@@ -6,16 +7,7 @@ import { PATRON_NICK } from '../utils/validacion.js';
 
 const MAX_BIO = 280;
 const DUELOS_GRAFICA = 20;
-const RANGOS = [
-  [1700, 'Diamante'],
-  [1500, 'Platino'],
-  [1400, 'Oro II'],
-  [1300, 'Oro I'],
-  [1200, 'Plata II'],
-  [1100, 'Plata I'],
-  [1000, 'Bronce II'],
-  [0, 'Bronce I'],
-];
+
 
 export function contarRacha(ultimosGanadores, usuarioId) {
   let racha = 0;
@@ -28,9 +20,6 @@ export function contarRacha(ultimosGanadores, usuarioId) {
   return racha;
 }
 
-export function rangoDeElo(elo) {
-  return RANGOS.find(([minimo]) => elo >= minimo)[1];
-}
 
 export function evolucionElo(eloActual, cambiosRecientes) {
   const serie = [eloActual];
@@ -107,7 +96,7 @@ export async function perfilCompleto(usuarioId) {
     fechaRegistro: perfil.fecha_registro,
     monedas: perfil.monedas,
     monedasIlimitadas: perfil.rol === 'ADMIN',
-    rango: rangoDeElo(mejorElo),
+    rango: porLenguaje.length > 0 ? rangoDeElo(mejorElo) : null,
     lenguajeFavorito: perfil.lenguajeFavorito ?? (masJugado.duelos > 0 ? masJugado.lenguaje : null),
     lenguajeFavoritoElegido: perfil.lenguajeFavorito,
     duelos: duelos.length,
