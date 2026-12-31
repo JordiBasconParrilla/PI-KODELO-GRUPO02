@@ -975,3 +975,25 @@
     transition: none;
   }
 }
+
+@media (max-width: 599px) {
+  .reloj {
+    white-space: nowrap;
+    min-width: 0;
+    padding: 0 12px;
+  }
+
+  .reloj--libre {
+    font-size: 13px;
+  }
+
+  .jugador--rival,
+  .jugador {
+    min-width: 0;
+  }
+
+  .jugador__elo {
+    white-space: normal;
+    line-height: 1.2;
+  }
+}

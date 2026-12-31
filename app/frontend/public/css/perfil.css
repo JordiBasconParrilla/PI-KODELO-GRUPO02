@@ -137,7 +137,8 @@
 
 .perfil-cifras .d-cifra__detalle {
   margin-top: 0;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .texto-corto {
@@ -460,5 +461,11 @@
     overflow: visible;
     text-overflow: clip;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 599px) {
+  .perfil-cifras .d-cifra__detalle {
+    line-height: 1.25;
   }
 }
