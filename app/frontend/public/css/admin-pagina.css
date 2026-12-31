@@ -547,3 +547,20 @@
     align-items: stretch;
   }
 }
+
+@media (max-width: 599px) {
+  .ap-fila__nombre,
+  .ap-fila__dato {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ap-resumen > .ap-registro {
+  align-self: start;
+}
+
+.ap-resumen > .ap-registro .ap-registro__lista {
+  max-height: 150px;
+  overflow-y: auto;
+}
