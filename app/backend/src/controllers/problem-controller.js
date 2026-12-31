@@ -1,4 +1,5 @@
 import * as juez from '../services/judge-service.js';
+import { duelos } from '../services/duel-service.js';
 import * as problemas from '../services/problem-service.js';
 import { HttpError } from '../utils/http-error.js';
 import { validarId } from '../utils/validacion.js';
@@ -20,5 +21,5 @@ export async function ejecutar(req, res) {
 }
 
 export async function enviar(req, res) {
-  res.json(await juez.corregir(req.usuario.id, validarId(req.params.id), req.body?.codigo, { soloEjemplos: false }));
+  res.json(await duelos.enviar(req.usuario.id, validarId(req.params.id), req.body?.codigo));
 }

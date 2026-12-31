@@ -1,5 +1,7 @@
 import { enTransaccion } from '../db/pool.js';
 import * as practica from '../models/practice-model.js';
+import { HttpError } from '../utils/http-error.js';
+import { duelos } from './duel-service.js';
 import * as juez from './judge-service.js';
 
 export const MONEDAS_POR_PROBLEMA = 10;
@@ -31,6 +33,9 @@ export function premiar(usuarioId, problemaId) {
 }
 
 export async function enviar(usuarioId, problemaId, codigo) {
+  if (duelos.estaJugando(usuarioId, problemaId)) {
+    throw new HttpError(409, 'Estás jugando un duelo con este problema. Podrás practicarlo cuando termine.');
+  }
   const veredicto = await juez.corregir(usuarioId, problemaId, codigo, { soloEjemplos: false });
   if (veredicto.estado !== 'CORRECTO') {
     return { ...veredicto, monedasGanadas: 0 };

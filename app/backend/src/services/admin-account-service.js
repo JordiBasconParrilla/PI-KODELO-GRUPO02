@@ -1,6 +1,7 @@
 import { enTransaccion } from '../db/pool.js';
 import * as cuentas from '../models/admin-account-model.js';
 import * as auditoria from '../models/audit-model.js';
+import { duelos } from './duel-service.js';
 import { HttpError } from '../utils/http-error.js';
 
 const ROLES = ['JUGADOR', 'MODERADOR', 'ADMIN'];
@@ -81,19 +82,21 @@ export function fijarMonedas(actor, id, { monedas, motivo }) {
   });
 }
 
-export function bloquear(actor, id, { duracion, motivo }) {
+export async function bloquear(actor, id, { duracion, motivo }) {
   if (!(duracion in DURACIONES)) {
     throw new HttpError(400, 'Elige una duración: 24h, 7d, 30d o permanente');
   }
   const razon = texto(motivo, 5, 200, 'Escribe el motivo del bloqueo (entre 5 y 200 caracteres)');
   const dias = DURACIONES[duracion];
   const hasta = dias === null ? null : fechaSql(new Date(Date.now() + dias * 86_400_000));
-  return conObjetivo(actor, id, async (conexion, objetivo) => {
+  const resultado = await conObjetivo(actor, id, async (conexion, objetivo) => {
     await cuentas.bloquear(conexion, objetivo.id, hasta, razon);
     const cuando = hasta ? `hasta el ${fechaLegible(hasta)}` : 'de forma permanente';
     await auditoria.registrar(conexion, actor.id, `Bloqueó a ${objetivo.nick} ${cuando}: ${razon}`);
     return { nick: objetivo.nick, bloqueadoHasta: hasta };
   });
+  duelos.expulsar(id);
+  return resultado;
 }
 
 export function desbloquear(actor, id) {

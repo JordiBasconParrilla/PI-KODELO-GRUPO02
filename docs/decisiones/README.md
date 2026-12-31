@@ -5,6 +5,7 @@ Lo que se ha decidido en las sesiones de trabajo y por qué, para no tener que v
 | Documento | Tema |
 | --- | --- |
 | [`entorno-de-trabajo.md`](entorno-de-trabajo.md) | Por qué todo va en una máquina virtual de Linux Mint en el portátil, con Docker |
+| [`duelos.md`](duelos.md) | Reglas de los duelos y todos los mensajes del WebSocket |
 | [`juez.md`](juez.md) | Cómo se aísla y se limita el código de los jugadores |
 | [`lenguajes-y-juez.md`](lenguajes-y-juez.md) | 7 lenguajes, ELO por lenguaje, tres tipos de juez y alcance del MVP |
 | [`kody-ia.md`](kody-ia.md) | Qué hace KODY, qué API de IA usar y cómo integrarla sin exponer la clave |

@@ -38,24 +38,16 @@ En ambos casos la base es TiDB Cloud Starter tras comprobar la collation y el TL
 
 ## 3. ¿Funcionan de verdad los duelos entre dos jugadores reales?
 
-**No. Hoy no hay duelo real entre dos personas.**
+**En el servidor, sí. En la web, todavía no.**
 
-Lo que existe y lo que falta:
-
-- **Existe:** el socket `/ws` acepta conexiones con token y responde a `ping`. Vercel lo soportaría (ver sección 1), pero el estado del duelo debería salir de la memoria del proceso. La Arena muestra el problema, el editor, el reloj y el progreso propio. El ELO se calcula con la fórmula de `elo-service.js` y los duelos finalizados se leen en `/usuarios/yo/duelos`.
-- **Falta:**
-  1. **Emparejamiento.** No hay cola ni búsqueda de rival. La Arena muestra «Sin emparejar» y el progreso del rival como «—».
-  2. **Salas.** «Crear sala» y «Unirse» muestran un aviso de que llegan en una próxima versión. No hay código de sala en el servidor.
-  3. **Mensajes de duelo en el socket.** Solo está implementado `ping`. No hay inicio de duelo, envío de soluciones ni difusión del progreso.
-  4. **Juez en el duelo.** El juez ya corrige soluciones, pero su resultado todavía no se guarda como entrega de un duelo ni se envía al rival.
-  5. **Cierre de duelo.** La lógica de quién gana y el registro de ELO solo puede activarse cuando existan los pasos anteriores.
-
-Hasta que existan esos cinco puntos, el duelo funciona solo en modo práctica, sin rival.
+- **Existe:** búsqueda por lenguaje y ELO, salas con código, duelo con reloj del servidor, envíos, desconexiones, resultado, ELO, monedas y revancha. Ver [`../decisiones/duelos.md`](../decisiones/duelos.md).
+- **Falta:** las pantallas de buscar rival, rival encontrado, sala y resultado, y conectar la Arena al WebSocket. Hasta entonces, «Buscar partida» abre la Arena sin rival, donde solo funciona «Ejecutar».
+- **Condición para publicar:** una sola copia de la API en marcha, porque los duelos en curso viven en su memoria. Al reiniciarla se cancelan.
 
 ## 4. Orden sugerido
 
 1. ~~Implementar el juez en un contenedor aislado.~~ Hecho.
-2. Añadir mensajes de duelo al socket, con el estado del duelo guardado fuera del proceso, y el emparejamiento sencillo.
+2. ~~Duelos en el servidor.~~ Hecho. Falta diseñar y conectar sus pantallas.
 3. Limitar intentos de login y retirar datos de ejemplo.
 4. Probar TiDB Cloud (collation, TLS, migraciones) con una base de pruebas.
 5. Desplegar el backend en un servicio con proceso continuo y el frontend en Vercel.

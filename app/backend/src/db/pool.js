@@ -23,3 +23,16 @@ export async function enTransaccion(trabajo) {
     conexion.release();
   }
 }
+
+export async function sinInterbloqueo(trabajo, intentos = 6) {
+  for (let intento = 1; ; intento += 1) {
+    try {
+      return await trabajo();
+    } catch (error) {
+      if (!['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(error.code) || intento >= intentos) {
+        throw error;
+      }
+      await new Promise((listo) => setTimeout(listo, 10 * intento + Math.random() * 20));
+    }
+  }
+}

@@ -4,7 +4,7 @@ import { HttpError } from '../utils/http-error.js';
 
 export function verificarToken(token) {
   const datos = jwt.verify(token, config.jwt.secreto);
-  return { id: Number(datos.sub), rol: datos.rol };
+  return { id: Number(datos.sub), rol: datos.rol, caduca: datos.exp * 1000 };
 }
 
 export function requiereSesion(req, res, next) {

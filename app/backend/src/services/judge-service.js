@@ -8,18 +8,26 @@ import { componerVeredicto } from '../utils/veredicto.js';
 
 const MAX_CODIGO = 50_000;
 const ESPERA_MS = 280_000;
+const ESPERA_SALUD_MS = 3000;
 const ENVIOS_POR_MINUTO = 12;
 const ENVIOS_A_LA_VEZ = 2;
 const NO_DISPONIBLE = 'Corrección no disponible';
 
 const limitador = new Limitador({ porMinuto: ENVIOS_POR_MINUTO, aLaVez: ENVIOS_A_LA_VEZ });
 
-function noDisponible(motivo) {
-  console.error(`[juez] ${motivo}`);
-  return new HttpError(503, NO_DISPONIBLE);
+export class ErrorJuez extends HttpError {
+  constructor(tipo, mensaje = NO_DISPONIBLE) {
+    super(503, mensaje);
+    this.tipo = tipo;
+  }
 }
 
-function validarCodigo(codigo) {
+function noDisponible(tipo, motivo) {
+  console.error(`[juez] ${motivo}`);
+  return new ErrorJuez(tipo);
+}
+
+export function validarCodigo(codigo) {
   if (typeof codigo !== 'string' || !codigo.trim()) {
     throw new HttpError(400, 'Escribe tu solución antes de probarla');
   }
@@ -29,9 +37,22 @@ function validarCodigo(codigo) {
   return codigo;
 }
 
+export async function disponible() {
+  if (!config.juez.url) {
+    return false;
+  }
+  try {
+    const respuesta = await fetch(`${config.juez.url}/salud`, { signal: AbortSignal.timeout(ESPERA_SALUD_MS) });
+    await respuesta.arrayBuffer();
+    return respuesta.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function pedirAlJuez(peticion) {
   if (!config.juez.url) {
-    throw noDisponible('sin dirección configurada');
+    throw noDisponible('CAIDO', 'sin dirección configurada');
   }
   let respuesta;
   let cuerpo;
@@ -44,16 +65,16 @@ async function pedirAlJuez(peticion) {
     });
     cuerpo = await respuesta.json();
   } catch (error) {
-    throw noDisponible(`no responde (${error.name})`);
+    throw noDisponible('CAIDO', `no responde (${error.name})`);
   }
   if (respuesta.status === 429) {
-    throw new HttpError(503, 'Hay muchas correcciones en espera. Prueba dentro de unos segundos.');
+    throw new ErrorJuez('OCUPADO', 'Hay muchas correcciones en espera. Prueba dentro de unos segundos.');
   }
   if (!respuesta.ok) {
-    throw noDisponible(`ha respondido ${respuesta.status}`);
+    throw noDisponible(respuesta.status === 503 ? 'CAIDO' : 'FALLO', `ha respondido ${respuesta.status}`);
   }
   if (typeof cuerpo?.compila !== 'boolean' || (cuerpo.compila && cuerpo.casos?.length !== peticion.entradas.length)) {
-    throw noDisponible('ha respondido algo que no se entiende');
+    throw noDisponible('FALLO', 'ha respondido algo que no se entiende');
   }
   return cuerpo;
 }
@@ -64,9 +85,39 @@ function prepararEntradas(problema, casos) {
   }
   const entradas = casos.map((caso) => crearTablaDeEntrada(problema.enunciado, caso.entrada));
   if (entradas.includes(null)) {
-    throw noDisponible(`el problema ${problema.id} no define bien su tabla`);
+    throw noDisponible('PROBLEMA', `el problema ${problema.id} no define bien su tabla`);
   }
   return entradas;
+}
+
+export async function prepararCasos(problema, { soloEjemplos }) {
+  const casos = await problemas.casosParaCorregir(problema.id, soloEjemplos);
+  if (!casos.length) {
+    throw noDisponible('PROBLEMA', `el problema ${problema.id} no tiene casos`);
+  }
+  return { casos, entradas: prepararEntradas(problema, casos) };
+}
+
+export async function evaluar(problema, { casos, entradas }, codigo) {
+  const correccion = await pedirAlJuez({
+    lenguaje: problema.lenguaje,
+    codigo,
+    entradas,
+    limiteTiempoMs: problema.limite_tiempo_ms,
+    limiteMemoriaMb: problema.limite_memoria_mb,
+  });
+  const maximo = (campo) => (correccion.compila ? Math.max(0, ...correccion.casos.map((c) => c[campo] ?? 0)) : null);
+  return { veredicto: componerVeredicto(casos, correccion), tiempoMs: maximo('tiempoMs'), memoriaKb: maximo('memoriaKb') };
+}
+
+export function reservarEnvio(usuarioId) {
+  const rechazo = limitador.entrar(usuarioId);
+  if (rechazo) {
+    throw new HttpError(429, rechazo === 'EN_CURSO'
+      ? 'Todavía se están corrigiendo tus envíos anteriores. Espera a que terminen.'
+      : `Solo puedes probar tu código ${ENVIOS_POR_MINUTO} veces por minuto. Espera un momento.`);
+  }
+  return () => limitador.salir(usuarioId);
 }
 
 export async function corregir(usuarioId, problemaId, codigo, { soloEjemplos }) {
@@ -79,26 +130,10 @@ export async function corregir(usuarioId, problemaId, codigo, { soloEjemplos }) 
   if (motivo) {
     throw new HttpError(409, motivo);
   }
-  const rechazo = limitador.entrar(usuarioId);
-  if (rechazo) {
-    throw new HttpError(429, rechazo === 'EN_CURSO'
-      ? 'Todavía se están corrigiendo tus envíos anteriores. Espera a que terminen.'
-      : `Solo puedes probar tu código ${ENVIOS_POR_MINUTO} veces por minuto. Espera un momento.`);
-  }
+  const liberar = reservarEnvio(usuarioId);
   try {
-    const casos = await problemas.casosParaCorregir(problemaId, soloEjemplos);
-    if (!casos.length) {
-      throw noDisponible(`el problema ${problemaId} no tiene casos`);
-    }
-    const correccion = await pedirAlJuez({
-      lenguaje: problema.lenguaje,
-      codigo,
-      entradas: prepararEntradas(problema, casos),
-      limiteTiempoMs: problema.limite_tiempo_ms,
-      limiteMemoriaMb: problema.limite_memoria_mb,
-    });
-    return componerVeredicto(casos, correccion);
+    return (await evaluar(problema, await prepararCasos(problema, { soloEjemplos }), codigo)).veredicto;
   } finally {
-    limitador.salir(usuarioId);
+    liberar();
   }
 }
