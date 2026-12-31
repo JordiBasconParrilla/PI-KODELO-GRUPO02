@@ -1,7 +1,7 @@
 import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
-import { $, h, prepararPestanas } from './dom.js';
+import { $, bajarAlDetalle, h, prepararPestanas } from './dom.js';
 import { inicial } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
 
@@ -64,6 +64,7 @@ function pintarLista() {
         estado.elegido = jugador;
         pintarLista();
         pintarDetalle();
+        bajarAlDetalle($('detalle'));
       },
     },
       h('span', { clase: 'rk-fila__puesto' }, String(jugador.posicion)),

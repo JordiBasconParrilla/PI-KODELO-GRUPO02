@@ -46,3 +46,9 @@ export function prepararPestanas(contenedor, alElegir) {
   document.fonts?.ready.then(repintar);
   repintar();
 }
+
+export function bajarAlDetalle(elemento) {
+  if (!elemento || !window.matchMedia('(max-width: 1099px)').matches) return;
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  elemento.scrollIntoView({ behavior: reducir ? 'auto' : 'smooth', block: 'start' });
+}

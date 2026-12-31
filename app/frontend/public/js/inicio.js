@@ -1,18 +1,19 @@
 import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
+import { bajarAlDetalle } from './dom.js';
 import { sigla as siglaDe } from './lenguajes.js';
 import { formatoNumero } from './formato.js';
-import { RESULTADOS, conSigno, duracion, fechaRelativa, mayuscula } from './duelo-comun.js';
+import { RESULTADOS, claseColor, conSigno, duracion, fechaRelativa, mayuscula } from './duelo-comun.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
 const DUELOS_CARGADOS = 50;
 const DUELOS_LISTA = 5;
+const RIVALES_POR_DIA = 4;
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const DESPLAZAMIENTOS = [-2, -1, 0, 1];
 
 const $ = (id) => document.getElementById(id);
-const COLORES_RIVAL = 4;
 
 const estado = {
   perfil: null,
@@ -51,11 +52,6 @@ function pintarMonedas({ monedas, monedasIlimitadas }) {
   });
 }
 
-function claseRival(nick) {
-  const suma = [...nick].reduce((total, letra) => total + letra.charCodeAt(0), 0);
-  return `d-inicial--color-${(suma % COLORES_RIVAL) + 1}`;
-}
-
 function pintarCabecera() {
   const { nick, racha, duelos, victorias, fraseDelDia } = estado.perfil;
 
@@ -89,7 +85,7 @@ function pintarBarrasLenguajes() {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = `d-barra${nombre === estado.seleccionado ? ' d-barra--activa' : ''}`;
-    boton.style.height = `${Math.round(56 + proporcion * 44)}px`;
+    boton.style.height = `${Math.round(74 + proporcion * 26)}px`;
     boton.setAttribute('aria-pressed', String(nombre === estado.seleccionado));
     boton.setAttribute('aria-label', `${nombre}, ELO ${formatoNumero(elo)}`);
     const sigla = document.createElement('span');
@@ -230,13 +226,20 @@ function pintarSemana() {
     const rivales = document.createElement('div');
     rivales.className = 'd-dia__rivales';
     if (duelosDelDia.length) {
-      rivales.append(...duelosDelDia.map((d, orden) => {
+      const visibles = duelosDelDia.length > RIVALES_POR_DIA ? duelosDelDia.slice(0, RIVALES_POR_DIA - 1) : duelosDelDia;
+      rivales.append(...visibles.map((d) => {
         const inicial = document.createElement('span');
-        inicial.className = `d-inicial ${claseRival(d.rival.nick)}`;
+        inicial.className = `d-inicial ${claseColor(d.rival.nick)}`;
         inicial.textContent = d.rival.nick.charAt(0).toUpperCase();
         inicial.title = `${d.rival.nick}: ${d.resultado}`;
         return inicial;
       }));
+      if (visibles.length < duelosDelDia.length) {
+        const resto = document.createElement('span');
+        resto.className = 'd-inicial';
+        resto.textContent = `+${duelosDelDia.length - visibles.length}`;
+        rivales.append(resto);
+      }
     } else {
       const texto = document.createElement('span');
       texto.className = 'd-dia__vacio';
@@ -320,7 +323,7 @@ function pintarLista() {
     fila.setAttribute('aria-pressed', String(duelo.id === estado.duelo.id));
 
     const inicial = document.createElement('span');
-    inicial.className = `d-inicial ${claseRival(duelo.rival.nick)}`;
+    inicial.className = `d-inicial ${claseColor(duelo.rival.nick)}`;
     inicial.textContent = duelo.rival.nick.charAt(0).toUpperCase();
     inicial.setAttribute('aria-hidden', 'true');
 
@@ -351,6 +354,7 @@ function pintarLista() {
     fila.addEventListener('click', () => {
       estado.duelo = duelo;
       pintarLista();
+      bajarAlDetalle($('detalle-duelo'));
     });
     return fila;
   }));
@@ -388,7 +392,7 @@ function pintarDetalle(duelo) {
   const rival = document.createElement('div');
   rival.className = 'd-rival';
   const inicial = document.createElement('span');
-  inicial.className = `d-inicial ${claseRival(duelo.rival.nick)}`;
+  inicial.className = `d-inicial ${claseColor(duelo.rival.nick)}`;
   inicial.textContent = duelo.rival.nick.charAt(0).toUpperCase();
   inicial.setAttribute('aria-hidden', 'true');
   const nombre = document.createElement('div');

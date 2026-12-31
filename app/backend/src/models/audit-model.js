@@ -1,4 +1,5 @@
 import { pool } from '../db/pool.js';
+import { conFechasLegibles } from '../utils/fechas.js';
 
 export async function registrar(conexion, adminId, accion) {
   await conexion.query('INSERT INTO auditoria_admin (admin_id, accion) VALUES (?, ?)', [adminId, accion.slice(0, 255)]);
@@ -13,5 +14,5 @@ export async function ultimas(limite = 50) {
       LIMIT ?`,
     [limite]
   );
-  return filas;
+  return filas.map((fila) => ({ ...fila, accion: conFechasLegibles(fila.accion) }));
 }

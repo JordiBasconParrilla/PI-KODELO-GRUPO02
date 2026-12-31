@@ -371,7 +371,6 @@
 .d-dia__rivales {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 6px;
   min-height: 36px;
 }
@@ -411,12 +410,17 @@
 }
 
 .d-inicial--color-3 {
-  background: #fedfb0;
+  background: #ffd9a8;
   color: var(--d-sobre-blanco);
 }
 
 .d-inicial--color-4 {
-  background: #fbcfe8;
+  background: #ffc7d6;
+  color: var(--d-sobre-blanco);
+}
+
+.d-inicial--color-5 {
+  background: #c9d4ff;
   color: var(--d-sobre-blanco);
 }
 
@@ -1217,6 +1221,22 @@
     display: none;
   }
 
+  .d-dia__rivales {
+    gap: 0;
+    min-height: 28px;
+  }
+
+  .d-dia__rivales .d-inicial {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    box-shadow: 0 0 0 2px #1d2939;
+  }
+
+  .d-dia__rivales .d-inicial + .d-inicial {
+    margin-left: -5px;
+  }
+
   .d-dia__cabecera {
     flex-direction: column;
     align-items: flex-start;
@@ -1392,4 +1412,11 @@
 
 .d-menu__aviso[hidden] {
   display: none;
+}
+
+.d-detalle,
+.ap-detalle,
+.ayuda-chat,
+.ac-chat {
+  scroll-margin-top: 16px;
 }

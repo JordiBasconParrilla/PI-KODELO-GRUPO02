@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
-import { $, h, prepararAdmin, numero, fechaHora, fechaLarga, prepararPestanas } from './admin-comun.js';
+import { $, bajarAlDetalle, h, prepararAdmin, numero, fechaHora, fechaLarga, prepararPestanas } from './admin-comun.js';
+import { claseColor, fechaRelativa } from './duelo-comun.js';
 
 const sesion = prepararAdmin(['ADMIN', 'MODERADOR']);
 const soyAdmin = sesion?.usuario.rol === 'ADMIN';
@@ -9,13 +10,10 @@ const ROLES = { JUGADOR: 'Jugador', MODERADOR: 'Moderador', ADMIN: 'Administrado
 const ESTADOS = { ACTIVO: ['Activa', 'ok'], BLOQUEADO: ['Bloqueada', 'ko'], SIN_VERIFICAR: ['Sin verificar', 'aviso'] };
 const DURACIONES = [['24h', '24 horas'], ['7d', '7 días'], ['30d', '30 días'], ['permanente', 'Permanente']];
 
-const estado = { rol: '', estadoFiltro: '', buscar: '', cuentas: [], seleccionada: null, pestana: 'BLOQUEAR' };
-let temporizador;
+const CUENTAS_POR_TANDA = 20;
 
-function tono(cuenta) {
-  const indice = cuenta.id % 5;
-  return indice ? ` ap-inicial--${indice}` : '';
-}
+const estado = { rol: '', estadoFiltro: '', buscar: '', cuentas: [], seleccionada: null, pestana: 'BLOQUEAR', visibles: CUENTAS_POR_TANDA };
+let temporizador;
 
 function chip(clave) {
   const [texto, color] = ESTADOS[clave];
@@ -37,14 +35,18 @@ function pintarLista() {
     contenedor.replaceChildren(h('p', { clase: 'ap-vacio' }, 'No hay ninguna cuenta con esos filtros.'));
     return;
   }
-  contenedor.replaceChildren(...estado.cuentas.map((cuenta) =>
+  const restantes = estado.cuentas.length - estado.visibles;
+  contenedor.replaceChildren(...estado.cuentas.slice(0, estado.visibles).map((cuenta) =>
     h('button', {
       clase: 'ap-fila ap-fila--cuenta',
       type: 'button',
       'aria-pressed': String(estado.seleccionada?.id === cuenta.id),
-      alClick: () => seleccionar(cuenta.id),
+      alClick: () => {
+        seleccionar(cuenta.id);
+        bajarAlDetalle($('detalle'));
+      },
     },
-      h('span', { clase: `ap-inicial${tono(cuenta)}`, 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
+      h('span', { clase: `ap-inicial ${claseColor(cuenta.nick)}`, 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
       h('span', { clase: 'ap-fila__texto' },
         h('span', { clase: 'ap-fila__nombre' }, cuenta.nick, cuenta.id === sesion.usuario.id ? ' · Tú' : ''),
         h('span', { clase: 'ap-fila__dato ap-fila__dato--ancho' }, `${ROLES[cuenta.rol]}, ${cuenta.email}`),
@@ -52,7 +54,16 @@ function pintarLista() {
       chip(cuenta.estado),
       h('span', { clase: 'ap-fila__flecha', 'aria-hidden': 'true' }, '›')
     )
-  ));
+  ), restantes > 0 ? h('button', {
+    clase: 'ap-ver-mas',
+    type: 'button',
+    alClick: () => {
+      const primera = estado.visibles;
+      estado.visibles += CUENTAS_POR_TANDA;
+      pintarLista();
+      contenedor.children[primera].focus();
+    },
+  }, 'Ver más') : '');
 }
 
 function estadistica(etiqueta, valor) {
@@ -196,7 +207,7 @@ function pintarDetalle() {
     return;
   }
   const cabecera = h('header', { clase: 'ap-detalle__cabecera' },
-    h('span', { clase: `ap-inicial ap-inicial--grande${tono(cuenta)}`, 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
+    h('span', { clase: `ap-inicial ap-inicial--grande ${claseColor(cuenta.nick)}`, 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
     h('div', {},
       h('p', { clase: 'ap-detalle__dato' }, `${ROLES[cuenta.rol]}, desde el ${fechaLarga(cuenta.fecha_registro)}`),
       h('h3', { clase: 'ap-detalle__nombre' }, cuenta.nick)),
@@ -261,7 +272,7 @@ async function cargarRegistro() {
     $('registro').replaceChildren(...(entradas.length
       ? entradas.map((entrada) => h('li', {},
           h('span', { clase: 'ap-registro__texto' }, entrada.accion),
-          h('span', { clase: 'ap-registro__meta' }, `${entrada.admin}, ${fechaHora(entrada.fecha)}`)))
+          h('span', { clase: 'ap-registro__meta' }, `${entrada.admin}, ${fechaRelativa(entrada.fecha)}, ${entrada.fecha.slice(11, 16)}`)))
       : [h('li', {}, h('span', { clase: 'ap-registro__texto' }, 'Todavía no hay acciones registradas.'))]));
   } catch (error) {
     $('registro').replaceChildren(h('li', {}, h('span', { clase: 'ap-registro__texto' }, error.message)));
@@ -274,11 +285,12 @@ async function recargar(mensaje) {
 }
 
 if (sesion) {
-  prepararPestanas($('filtro-estado'), (valor) => { estado.estadoFiltro = valor; cargarCuentas(); });
-  prepararPestanas($('filtro-rol'), (valor) => { estado.rol = valor; cargarCuentas(); });
+  prepararPestanas($('filtro-estado'), (valor) => { estado.estadoFiltro = valor; estado.visibles = CUENTAS_POR_TANDA; cargarCuentas(); });
+  prepararPestanas($('filtro-rol'), (valor) => { estado.rol = valor; estado.visibles = CUENTAS_POR_TANDA; cargarCuentas(); });
   $('buscar').addEventListener('input', (evento) => {
     clearTimeout(temporizador);
     estado.buscar = evento.target.value;
+    estado.visibles = CUENTAS_POR_TANDA;
     temporizador = setTimeout(cargarCuentas, 250);
   });
   cargarCuentas();

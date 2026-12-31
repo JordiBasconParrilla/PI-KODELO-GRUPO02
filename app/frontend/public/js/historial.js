@@ -1,7 +1,7 @@
 import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
-import { $, h, prepararPestanas } from './dom.js';
+import { $, bajarAlDetalle, h, prepararPestanas } from './dom.js';
 import { RESULTADOS, conSigno, duracion, fechaRelativa, inicial, mayuscula } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
 
@@ -26,7 +26,7 @@ function pintarLista() {
       clase: 'd-lista__fila hi-fila',
       type: 'button',
       'aria-pressed': String(duelo.id === estado.elegido?.id),
-      alClick: () => elegir(duelo),
+      alClick: () => elegir(duelo).then(() => bajarAlDetalle($('detalle'))),
     },
       inicial(duelo.rival.nick),
       h('span', { clase: 'd-lista__texto' },

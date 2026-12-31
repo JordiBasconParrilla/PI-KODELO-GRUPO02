@@ -1,5 +1,6 @@
 import { enTransaccion, pool } from '../db/pool.js';
 import * as auditoria from '../models/audit-model.js';
+import { nombreDelDia } from '../utils/fechas.js';
 import { HttpError } from '../utils/http-error.js';
 
 function validar({ texto, diaDelAnio }) {
@@ -40,7 +41,7 @@ export async function crear(actor, datos) {
   try {
     return await enTransaccion(async (conexion) => {
       const [resultado] = await conexion.query('INSERT INTO frase (texto, dia_del_anio) VALUES (?, ?)', [texto, dia]);
-      await auditoria.registrar(conexion, actor.id, `Añadió la frase de KODY del día ${dia}`);
+      await auditoria.registrar(conexion, actor.id, `Añadió la frase de KODY del ${nombreDelDia(dia)}`);
       return { id: resultado.insertId };
     });
   } catch (error) {
@@ -54,7 +55,7 @@ export async function actualizar(actor, id, datos) {
     return await enTransaccion(async (conexion) => {
       await buscar(conexion, id);
       await conexion.query('UPDATE frase SET texto = ?, dia_del_anio = ? WHERE id = ?', [texto, dia, id]);
-      await auditoria.registrar(conexion, actor.id, `Editó la frase de KODY del día ${dia}`);
+      await auditoria.registrar(conexion, actor.id, `Editó la frase de KODY del ${nombreDelDia(dia)}`);
       return { id };
     });
   } catch (error) {
@@ -66,7 +67,7 @@ export function eliminar(actor, id) {
   return enTransaccion(async (conexion) => {
     const frase = await buscar(conexion, id);
     await conexion.query('DELETE FROM frase WHERE id = ?', [id]);
-    await auditoria.registrar(conexion, actor.id, `Eliminó la frase de KODY del día ${frase.dia_del_anio}`);
+    await auditoria.registrar(conexion, actor.id, `Eliminó la frase de KODY del ${nombreDelDia(frase.dia_del_anio)}`);
     return { id };
   });
 }

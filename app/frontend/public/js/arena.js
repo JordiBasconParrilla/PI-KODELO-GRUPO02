@@ -1,4 +1,5 @@
 import { api, exigirSesion } from './api.js';
+import { claseColor } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
 import { DIFICULTADES } from './lenguajes.js';
 
@@ -117,6 +118,7 @@ function pintarProblema(problema) {
 function pintarJugador(perfil, lenguaje) {
   const eloLenguaje = perfil.lenguajes.find((l) => l.lenguaje === lenguaje)?.elo ?? perfil.elo;
   $('avatar-propio').textContent = perfil.nick.charAt(0).toUpperCase();
+  $('avatar-propio').classList.add(claseColor(perfil.nick));
   $('nick-propio').textContent = perfil.nick;
   $('elo-propio').textContent = formatoNumero(eloLenguaje);
   $('si-ganas').textContent = `+${cambioElo(eloLenguaje, eloLenguaje, 1)}`;
@@ -326,6 +328,7 @@ function pintarPractica(problema, perfil, practica) {
   document.title = `${problema.titulo} · Práctica · KODELO`;
   $('nombre-duelo').textContent = `Práctica de ${problema.lenguaje}`;
   $('avatar-propio').textContent = perfil.nick.charAt(0).toUpperCase();
+  $('avatar-propio').classList.add(claseColor(perfil.nick));
   $('nick-propio').textContent = perfil.nick;
   $('elo-propio').textContent = `Práctica de ${problema.lenguaje}`;
 

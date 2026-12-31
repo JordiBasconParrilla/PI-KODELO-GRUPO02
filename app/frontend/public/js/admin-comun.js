@@ -2,7 +2,7 @@ import { api, exigirSesion } from './api.js';
 import { formatoNumero } from './formato.js';
 import { $, h } from './dom.js';
 
-export { $, h, icono, pintarPildora, prepararPestanas } from './dom.js';
+export { $, bajarAlDetalle, h, icono, pintarPildora, prepararPestanas } from './dom.js';
 
 export function prepararAdmin(rolesPermitidos) {
   const sesion = exigirSesion();

@@ -56,7 +56,6 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--d-lavanda);
   color: var(--d-sobre-blanco);
   font-weight: 700;
 }

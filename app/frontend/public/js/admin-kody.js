@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import {
-  $, h, prepararAdmin, numero, pintarError, prepararPestanas, normalizar,
+  $, bajarAlDetalle, h, prepararAdmin, numero, pintarError, prepararPestanas, normalizar,
 } from './admin-comun.js';
 
 const sesion = prepararAdmin(['ADMIN']);
@@ -73,6 +73,7 @@ function pintarCalendario() {
         estado.dia = fecha;
         pintarCalendario();
         pintarDetalle();
+        bajarAlDetalle($('detalle'));
       },
     }, String(numeroDia)));
   }

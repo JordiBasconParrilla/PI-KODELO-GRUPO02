@@ -1,5 +1,7 @@
 import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
+import { bajarAlDetalle } from './dom.js';
+import { claseColor } from './duelo-comun.js';
 
 const $ = (id) => document.getElementById(id);
 const ROLES = ['ADMIN', 'MODERADOR'];
@@ -86,6 +88,7 @@ function pintarCifras(contadores, masEsperando) {
   tarjeta.hidden = !masEsperando;
   if (masEsperando) {
     $('mas-inicial').textContent = inicialDe(masEsperando.jugador);
+    $('mas-inicial').className = `ac-mas-espera__inicial ${claseColor(masEsperando.jugador)}`;
     $('mas-etiqueta').textContent = `La que más espera, de ${masEsperando.jugador}`;
     $('mas-consulta').textContent = masEsperando.primerTexto ?? masEsperando.nombre;
     $('abrir-mas-espera').dataset.id = String(masEsperando.id);
@@ -102,7 +105,7 @@ function crearItem(hilo) {
   boton.setAttribute('aria-pressed', String(hilo.id === estado.seleccionado));
 
   const inicial = document.createElement('span');
-  inicial.className = 'ac-item__inicial';
+  inicial.className = `ac-item__inicial ${claseColor(hilo.jugador)}`;
   inicial.setAttribute('aria-hidden', 'true');
   inicial.textContent = inicialDe(hilo.jugador);
 
@@ -126,7 +129,7 @@ function crearItem(hilo) {
   }
 
   boton.append(inicial, texto, marca);
-  boton.addEventListener('click', () => seleccionar(hilo.id));
+  boton.addEventListener('click', () => seleccionar(hilo.id).then(() => bajarAlDetalle($('chat-equipo'))));
   elemento.append(boton);
   return elemento;
 }
@@ -168,6 +171,7 @@ function pintarChat(detalle) {
   $('sin-seleccion').hidden = true;
   $('chat-equipo').hidden = false;
   $('chat-inicial').textContent = inicialDe(detalle.jugador);
+  $('chat-inicial').className = `ac-chat__inicial ${claseColor(detalle.jugador)}`;
   $('chat-jugador').textContent = detalle.jugador;
   $('chat-correo').textContent = detalle.email ?? '';
   const etiqueta = $('chat-estado');
@@ -322,7 +326,7 @@ if (sesion) {
       if (estado.filtro !== 'ABIERTO') {
         filtrar('ABIERTO');
       }
-      seleccionar(id);
+      seleccionar(id).then(() => bajarAlDetalle($('chat-equipo')));
     });
     cargarLista();
     estado.temporizador = setInterval(sondear, INTERVALO_MS);

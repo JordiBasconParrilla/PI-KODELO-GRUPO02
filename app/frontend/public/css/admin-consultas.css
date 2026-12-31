@@ -73,8 +73,6 @@
   height: 84px;
   flex: 0 0 auto;
   border-radius: 42px;
-  background: #c7d2fe;
-  color: #101828;
   font-size: 32px;
   font-weight: 600;
 }
@@ -194,8 +192,6 @@
   height: 42px;
   flex: 0 0 auto;
   border-radius: 21px;
-  background: #c7d2fe;
-  color: #101828;
   font-weight: 600;
 }
 
@@ -298,8 +294,6 @@
   height: 56px;
   flex: 0 0 auto;
   border-radius: 28px;
-  background: #fecdd3;
-  color: #101828;
   font-size: 22px;
   font-weight: 600;
 }

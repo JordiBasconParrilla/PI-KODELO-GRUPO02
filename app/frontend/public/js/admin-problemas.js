@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import {
-  $, h, prepararAdmin, numero, pintarError, prepararPestanas, normalizar,
+  $, bajarAlDetalle, h, prepararAdmin, numero, pintarError, prepararPestanas, normalizar,
 } from './admin-comun.js';
 
 const sesion = prepararAdmin(['ADMIN']);
@@ -52,7 +52,7 @@ function pintarLista() {
       clase: 'ap-fila ap-fila--problema',
       type: 'button',
       'aria-pressed': String(!estado.nuevo && estado.seleccionado?.id === problema.id),
-      alClick: () => seleccionar(problema),
+      alClick: () => seleccionar(problema).then(() => bajarAlDetalle($('detalle'))),
     },
       h('span', { clase: 'ap-siglas', 'aria-hidden': 'true' }, siglas(problema.lenguaje)),
       h('span', { clase: 'ap-fila__texto' },

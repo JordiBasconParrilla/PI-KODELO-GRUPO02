@@ -1,6 +1,7 @@
 import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { actualizarAvisos, iniciarCabecera } from './cabecera.js';
+import { bajarAlDetalle } from './dom.js';
 import { formatoNumero } from './formato.js';
 
 const $ = (id) => document.getElementById(id);
@@ -86,7 +87,7 @@ function crearItem(hilo) {
   texto.append(titulo, cuando);
 
   boton.append(icono, texto, pastilla(ESTADO_JUGADOR[hilo.estado] ?? '', claseEstado(hilo.estado)));
-  boton.addEventListener('click', () => seleccionar(hilo.id));
+  boton.addEventListener('click', () => seleccionar(hilo.id).then(() => bajarAlDetalle($('chat'))));
   elemento.append(boton);
   return elemento;
 }
