@@ -187,7 +187,10 @@ function pintarDetalle(item) {
 function pintarResumen() {
   const visibles = enVenta();
   $('valor-monedas').textContent = estado.ilimitadas ? '∞' : formatoNumero(estado.monedas);
-  $('valor-inventario').textContent = `${estado.items.filter((item) => item.comprado).length} de ${visibles.length}`;
+  const total = document.createElement('span');
+  total.className = 'tienda-total';
+  total.textContent = ` de ${visibles.length}`;
+  $('valor-inventario').replaceChildren(String(estado.items.filter((item) => item.comprado).length), total);
   $('valor-venta').textContent = estado.items.filter((item) => item.activo).length;
   pintarObjetivo();
   pintarEquipado();

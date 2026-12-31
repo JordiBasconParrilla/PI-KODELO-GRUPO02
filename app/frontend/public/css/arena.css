@@ -820,6 +820,14 @@
     padding: 20px;
   }
 
+  .ayudas__titulo {
+    font-size: 16px;
+  }
+
+  .ayudas__cabecera {
+    gap: 8px;
+  }
+
   .tarjeta-estado--juego .en-juego__nota {
     display: none;
   }

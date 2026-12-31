@@ -1028,3 +1028,17 @@
     width: 100%;
   }
 }
+
+@media (max-width: 389px) {
+  .ap-stats div {
+    padding: 14px 10px;
+  }
+
+  .ap-stats dt {
+    font-size: 14px;
+  }
+
+  .ap-stats dd {
+    font-size: 21px;
+  }
+}

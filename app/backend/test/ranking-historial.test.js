@@ -1,7 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mejorRacha } from '../src/services/user-service.js';
-import { resumirResultados } from '../src/services/ranking-service.js';
+import { mejorRacha, resumirResultados } from '../src/utils/rachas.js';
 
 describe('mejorRacha', () => {
   test('sin duelos es cero', () => {

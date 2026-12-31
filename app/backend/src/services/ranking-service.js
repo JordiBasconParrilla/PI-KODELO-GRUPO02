@@ -1,12 +1,7 @@
 import * as ranking from '../models/ranking-model.js';
 import * as usuarios from '../models/user-model.js';
 import { HttpError } from '../utils/http-error.js';
-
-export function resumirResultados(resultados) {
-  const victorias = resultados.filter((r) => r.ganado).length;
-  const corte = resultados.findIndex((r) => !r.ganado);
-  return { duelos: resultados.length, victorias, racha: corte === -1 ? resultados.length : corte };
-}
+import { resumirResultados } from '../utils/rachas.js';
 
 export async function rankingDeLenguaje(usuarioId, { lenguaje, limite }) {
   const elegido = await usuarios.buscarLenguaje(lenguaje);

@@ -1,6 +1,7 @@
 import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { actualizarAvisos, iniciarCabecera } from './cabecera.js';
+import { formatoNumero } from './formato.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_CONSULTA = 1000;
@@ -216,7 +217,7 @@ function validar(nombre, consulta) {
 }
 
 function actualizarContador() {
-  $('contador').textContent = `${$('consulta').value.length} / ${MAX_CONSULTA}`;
+  $('contador').textContent = `${formatoNumero($('consulta').value.length)} / ${formatoNumero(MAX_CONSULTA)}`;
 }
 
 async function enviarConsulta(evento) {

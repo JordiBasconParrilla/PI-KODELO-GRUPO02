@@ -1,3 +1,4 @@
+import { mejorRacha } from '../utils/rachas.js';
 import { rangoDeElo } from '../utils/rangos.js';
 import * as catalogo from '../models/catalog-model.js';
 import * as usuarios from '../models/user-model.js';
@@ -18,17 +19,6 @@ export function contarRacha(ultimosGanadores, usuarioId) {
     racha += 1;
   }
   return racha;
-}
-
-
-export function mejorRacha(resultados) {
-  let mejor = 0;
-  let actual = 0;
-  for (const resultado of resultados) {
-    actual = resultado === 'victoria' ? actual + 1 : 0;
-    mejor = Math.max(mejor, actual);
-  }
-  return mejor;
 }
 
 

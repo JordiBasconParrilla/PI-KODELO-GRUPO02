@@ -125,7 +125,8 @@
 }
 
 .perfil-jugador__editar {
-  align-self: start;
+  align-self: center;
+  font-weight: 700;
 }
 
 .perfil-cifras {
@@ -168,7 +169,7 @@
   grid-template-columns: 56px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-  padding: 0 14px 0 10px;
+  padding: 0 20px 0 8px;
   border: 0;
   border-radius: 28px;
   background: transparent;
@@ -184,14 +185,13 @@
 }
 
 .fila-lenguaje__sigla {
-  width: 44px;
-  height: 44px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 20px;
   background: #eef0ff;
-  color: var(--d-acento);
-  font-size: 11px;
+  color: #3730a3;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -209,7 +209,7 @@
 
 .fila-lenguaje__puesto {
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -220,7 +220,8 @@
 .fila-lenguaje__elo {
   min-width: 56px;
   text-align: right;
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -230,7 +231,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 24px;
-  border-radius: 24px;
+  border-radius: 28px;
   background: #161e2e;
   color: #ffffff;
 }
@@ -249,20 +250,21 @@
 .perfil-grafica__etiqueta {
   margin: 0;
   color: var(--d-tinta-suave);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .perfil-grafica__lenguaje {
   margin: 2px 0 0;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 500;
 }
 
 .perfil-grafica__diferencia {
-  padding: 6px 12px;
-  border-radius: 14px;
-  background: #2e3b52;
-  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: 18px;
+  background: #344054;
+  font-size: 15px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -292,7 +294,7 @@
 
 .grafica__valor {
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -301,8 +303,8 @@
 .grafica__barra {
   display: block;
   width: 100%;
-  max-width: 56px;
-  border-radius: 12px 12px 4px 4px;
+  max-width: 100px;
+  border-radius: 20px;
   background: #344054;
   animation: grafica-crece 0.5s var(--d-curva) both;
 }
@@ -313,7 +315,7 @@
 
 .grafica__etiqueta {
   color: var(--d-tinta-suave);
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -353,41 +355,37 @@
 }
 
 @media (max-width: 599px) {
+  .perfil-jugador__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
   .perfil-jugador__avatar {
     margin: 8px;
   }
 
+  .perfil-jugador__editar {
+    width: 100%;
+  }
+
   .perfil__nick {
-    font-size: 24px;
-    white-space: nowrap;
+    font-size: 32px;
   }
 
-  .perfil-jugador__cuerpo {
-    gap: 16px;
-  }
-}
-
-@media (max-width: 760px) {
-  .perfil__nick {
-    font-size: 30px;
-  }
-}
-
-@media (max-width: 599px) {
-  .perfil-panel .d-panel__blanco,
-  .perfil-panel .d-panel__curva,
-  .perfil-panel .d-panel__base {
-    display: none;
+  .perfil-cifras {
+    gap: 14px;
   }
 
-  .perfil-panel .d-panel__capa,
-  .perfil-panel .d-panel__fila-capa,
-  .perfil-panel .d-panel__hueco {
-    position: static;
-    display: block;
-    width: auto;
-    height: auto;
-    background: none;
+  .fila-lenguaje {
+    padding-right: 14px;
+  }
+
+  .grafica__etiqueta {
+    font-size: 11px;
+  }
+
+  .perfil-grafica {
+    padding: 18px;
   }
 
   .texto-largo {
@@ -398,70 +396,14 @@
     display: inline;
   }
 
-  .perfil-panel {
-    gap: 8px;
-    padding: 20px 16px;
-    border-radius: 24px;
-    background: #ffffff;
-  }
-
-  .perfil-panel .d-panel__cuerpo {
-    grid-template-columns: 1fr;
-  }
-
-  .perfil-pestanas {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    margin-bottom: 16px;
-  }
-
   .perfil-jugador {
     padding: 20px;
-  }
-
-  .perfil-jugador__cuerpo {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .perfil-jugador__editar {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .perfil-cifras {
-    padding: 16px;
-    gap: 12px;
-  }
-
-  .perfil-cifras .d-cifra__valor {
-    font-size: 24px;
   }
 
   .grafica__barras {
     gap: 4px;
   }
 
-  .grafica__etiqueta {
-    font-size: 10px;
-  }
-
-  .fila-lenguaje {
-    grid-template-columns: 44px minmax(0, 1fr) auto auto;
-    gap: 8px;
-    padding: 0 10px 0 6px;
-  }
-
-  .fila-lenguaje__sigla {
-    width: 36px;
-    height: 36px;
-  }
-
-  .fila-lenguaje__nombre {
-    overflow: visible;
-    text-overflow: clip;
-    white-space: nowrap;
-  }
 }
 
 @media (max-width: 599px) {

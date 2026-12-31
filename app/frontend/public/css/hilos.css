@@ -3,8 +3,10 @@
 }
 
 .ayuda-cuerpo {
-  display: block;
-  padding: 4px 8px 8px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
 }
 
 .ayuda-conteo {
@@ -144,8 +146,8 @@
 }
 
 .ayuda-invitacion__kody {
-  width: 150px;
-  height: 150px;
+  width: 170px;
+  height: 170px;
 }
 
 .ayuda-invitacion__titulo {
@@ -167,7 +169,7 @@
   display: grid;
   grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .ayuda-columna-lista {
@@ -439,10 +441,6 @@
 }
 
 @media (max-width: 599px) {
-  .ayuda-cuerpo {
-    padding: 0 4px 4px;
-  }
-
   .ayuda-formulario {
     padding: 0 4px;
   }
@@ -453,10 +451,6 @@
 
   .ayuda-campo__entrada--area {
     min-height: 160px;
-  }
-
-  .ayuda-enviar {
-    width: 100%;
   }
 
   .ayuda-invitacion {

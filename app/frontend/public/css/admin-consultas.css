@@ -556,3 +556,22 @@
     font-size: 14px;
   }
 }
+
+@media (max-width: 1099px) {
+  .ac-volver .ac-volver__resto {
+    display: none;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  .ac-cifras .d-cifras {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .d-cabecera > .d-menu:has(#menu-admin) {
+    width: auto;
+    margin: 0 auto;
+  }
+}

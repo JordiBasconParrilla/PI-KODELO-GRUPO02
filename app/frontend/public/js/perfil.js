@@ -108,7 +108,6 @@ function pintarCabecera() {
 
 function etiquetaDeBarra(hace) {
   if (hace === 0) return 'Ahora';
-  if (hace === 1) return 'Hace 1 duelo';
   return `Hace ${hace}`;
 }
 
