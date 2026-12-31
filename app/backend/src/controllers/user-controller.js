@@ -27,3 +27,11 @@ export async function duelos(req, res) {
   }
   res.json(await usuarios.duelosPropios(req.usuario.id, { resultado, limite }));
 }
+
+export async function duelo(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    throw new HttpError(400, 'El duelo no es válido');
+  }
+  res.json(await usuarios.dueloPropio(req.usuario.id, id));
+}

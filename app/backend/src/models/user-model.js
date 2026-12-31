@@ -80,11 +80,11 @@ export async function estadisticasPorLenguaje(id) {
             (SELECT COUNT(*) + 1
                FROM usuario_lenguaje otro
                JOIN usuario u ON u.id = otro.usuario_id
-              WHERE otro.lenguaje_id = ul.lenguaje_id AND u.rol = 'JUGADOR' AND otro.elo > ul.elo) AS posicion,
+              WHERE otro.lenguaje_id = ul.lenguaje_id AND u.rol = 'JUGADOR' AND u.estado = 'ACTIVO' AND otro.elo > ul.elo) AS posicion,
             (SELECT COUNT(*)
                FROM usuario_lenguaje otro
                JOIN usuario u ON u.id = otro.usuario_id
-              WHERE otro.lenguaje_id = ul.lenguaje_id AND u.rol = 'JUGADOR') AS jugadores,
+              WHERE otro.lenguaje_id = ul.lenguaje_id AND u.rol = 'JUGADOR' AND u.estado = 'ACTIVO') AS jugadores,
             (SELECT COALESCE(SUM(IF(d.jugador1_id = ul.usuario_id, d.elo_cambio_jugador1, d.elo_cambio_jugador2)), 0)
                FROM duelo d
                JOIN problema p ON p.id = d.problema_id
@@ -191,4 +191,32 @@ export async function duelosFinalizados(id) {
     mejorPorcentaje: fila.mejorPorcentaje === null ? null : Number(fila.mejorPorcentaje),
     tiempoMs: fila.tiempoMs === null ? null : Number(fila.tiempoMs),
   }));
+}
+
+export async function entregaPropia(dueloId, usuarioId) {
+  const [filas] = await pool.query(
+    `SELECT e.codigo, TIMESTAMPDIFF(SECOND, d.fecha_inicio, e.fecha_envio) AS segundos
+       FROM entrega e
+       JOIN duelo d ON d.id = e.duelo_id
+      WHERE e.duelo_id = ? AND e.usuario_id = ?
+      ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC
+      LIMIT 1`,
+    [dueloId, usuarioId]
+  );
+  return filas[0] ?? { codigo: null, segundos: null };
+}
+
+export async function marcaDelRival(dueloId, usuarioId) {
+  const [filas] = await pool.query(
+    `SELECT TIMESTAMPDIFF(SECOND, d.fecha_inicio, e.fecha_envio) AS segundos, e.porcentaje_tests AS mejorPorcentaje
+       FROM entrega e
+       JOIN duelo d ON d.id = e.duelo_id
+      WHERE d.id = ?
+        AND ? IN (d.jugador1_id, d.jugador2_id)
+        AND e.usuario_id = IF(d.jugador1_id = ?, d.jugador2_id, d.jugador1_id)
+      ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC
+      LIMIT 1`,
+    [dueloId, usuarioId, usuarioId]
+  );
+  return filas[0] ?? { segundos: null, mejorPorcentaje: null };
 }

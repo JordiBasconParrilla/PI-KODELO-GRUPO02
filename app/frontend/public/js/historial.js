@@ -1,158 +1,142 @@
 import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
+import { $, h, prepararPestanas } from './dom.js';
+import { RESULTADOS, conSigno, duracion, fechaRelativa, inicial, mayuscula } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
 
-const $ = (id) => document.getElementById(id);
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const RESULTADOS = { victoria: 'Victoria', derrota: 'Derrota' };
+const LIMITE = 50;
+const DURACION_DUELO = 600;
+const TITULOS = { '': 'Todos tus duelos', victoria: 'Tus victorias', derrota: 'Tus derrotas' };
+const ARCHIVOS = { Python: 'solucion.py', JavaScript: 'solucion.js', Java: 'Main.java', PHP: 'solucion.php', SQL: 'solucion.sql', HTML: 'solucion.html', CSS: 'solucion.css' };
 
-const estado = { filtro: '', duelos: [], seleccionado: null };
-
-function fechaCorta(fechaSql) {
-  if (!fechaSql) return '—';
-  const [dia, hora = ''] = String(fechaSql).split(' ');
-  const [anio, mes, numeroDia] = dia.split('-');
-  return `${Number(numeroDia)} ${MESES[Number(mes) - 1]} ${anio}, ${hora.slice(0, 5)}`.trim();
-}
-
-function duracion(ms) {
-  if (ms === null || ms === undefined) return '—';
-  const total = Math.round(Number(ms) / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
-}
-
-function signo(cambio) {
-  const n = Number(cambio);
-  return n > 0 ? `+${formatoNumero(n)}` : `${formatoNumero(n).replace('-', '−')}`;
-}
-
-function celda(texto, clase) {
-  const span = document.createElement('span');
-  span.className = clase;
-  span.textContent = texto;
-  return span;
-}
+const estado = { filtro: '', duelos: [], elegido: null, detalles: new Map() };
 
 function pintarCifras(conteo) {
   $('cifra-duelos').textContent = formatoNumero(conteo.todos);
   $('cifra-victorias').textContent = formatoNumero(conteo.victorias);
   $('cifra-derrotas').textContent = formatoNumero(conteo.derrotas);
+  $('cifra-racha').textContent = formatoNumero(conteo.mejorRacha);
 }
 
 function pintarLista() {
-  const lista = $('lista');
-  lista.replaceChildren();
-  $('vacio').hidden = estado.duelos.length > 0;
-  $('vacio').textContent = estado.filtro
-    ? 'No hay duelos con ese resultado.'
-    : 'Todavía no has jugado ningún duelo.';
-  $('conteo').textContent = `${estado.duelos.length} ${estado.duelos.length === 1 ? 'duelo' : 'duelos'}`;
+  $('lista').replaceChildren(...estado.duelos.map((duelo) => {
+    const fecha = fechaRelativa(duelo.fechaFin);
+    return h('button', {
+      clase: 'd-lista__fila hi-fila',
+      type: 'button',
+      'aria-pressed': String(duelo.id === estado.elegido?.id),
+      alClick: () => elegir(duelo),
+    },
+      inicial(duelo.rival.nick),
+      h('span', { clase: 'd-lista__texto' },
+        h('b', {}, duelo.problema),
+        h('span', { clase: 'hi-solo-ancho' }, `${mayuscula(fecha)}, ${duelo.lenguaje}`),
+        h('span', { clase: 'hi-solo-movil' }, `${RESULTADOS[duelo.resultado]}, ${fecha}, ${duelo.lenguaje}`)),
+      h('span', { clase: `d-insignia${duelo.resultado === 'victoria' ? ' d-insignia--gana' : ''}${duelo.resultado === 'empate' ? ' d-insignia--empate' : ''}` }, RESULTADOS[duelo.resultado]),
+      h('span', { clase: 'd-lista__cambio' }, conSigno(duelo.cambio)));
+  }));
+}
 
-  for (const duelo of estado.duelos) {
-    const item = document.createElement('li');
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'historial-fila';
-    boton.setAttribute('aria-pressed', String(estado.seleccionado?.id === duelo.id));
-    boton.append(
-      celda((duelo.rival || '?').charAt(0).toUpperCase(), 'historial-fila__inicial'),
-      celda(duelo.problema, 'historial-fila__problema'),
-      celda(`${fechaCorta(duelo.fechaFin)} · ${duelo.lenguaje}`, 'historial-fila__meta'),
-      celda(RESULTADOS[duelo.resultado] ?? duelo.resultado, `historial-fila__resultado historial-fila__resultado--${duelo.resultado}`),
-      celda(`${signo(duelo.cambio)} ELO`, `historial-fila__cambio historial-fila__cambio--${Number(duelo.cambio) >= 0 ? 'sube' : 'baja'}`)
-    );
-    boton.addEventListener('click', () => {
-      estado.seleccionado = duelo;
-      pintarLista();
-      pintarDetalle();
-    });
-    item.append(boton);
-    lista.append(item);
-  }
-  if (!estado.seleccionado && estado.duelos.length) {
-    estado.seleccionado = estado.duelos[0];
-    pintarDetalle();
+function barra(nombre, texto, porcentaje, propia) {
+  const relleno = h('div', { clase: `hi-barra__relleno${propia ? ' hi-barra__relleno--tuyo' : ''}` });
+  relleno.style.width = `${Math.max(0, Math.min(100, porcentaje ?? 0))}%`;
+  return h('div', {},
+    h('div', { clase: 'hi-barra__texto' }, h('span', {}, nombre), h('b', {}, texto)),
+    h('div', { clase: 'hi-barra', 'aria-hidden': 'true' }, relleno));
+}
+
+function barraTiempo(nombre, segundos, propia) {
+  const hay = Number.isFinite(segundos);
+  return barra(nombre, hay ? duracion(segundos) : 'Sin entrega', hay ? (segundos / DURACION_DUELO) * 100 : 0, propia);
+}
+
+function barraTests(nombre, porcentaje, propia) {
+  const hay = Number.isFinite(porcentaje);
+  return barra(nombre, hay ? `${porcentaje} %` : 'Sin entrega', hay ? porcentaje : 0, propia);
+}
+
+function pintarDetalle(duelo, detalle) {
+  const { nick, elo } = duelo.rival;
+  $('detalle').replaceChildren(
+    h('header', { clase: 'hi-cabecera' },
+      h('div', {},
+        h('p', { clase: 'd-detalle__antetitulo' }, `${mayuscula(fechaRelativa(duelo.fechaFin))}, ${duelo.lenguaje}`),
+        h('h3', { clase: 'd-detalle__titulo' }, duelo.problema)),
+      h('div', { clase: 'd-rival' },
+        inicial(nick),
+        h('div', { clase: 'd-rival__nombre' }, h('b', {}, nick), h('span', { title: 'ELO actual del rival' }, `${formatoNumero(elo)} ELO`)))),
+    ...(detalle ? [
+      h('div', { clase: 'hi-marcas' },
+        h('section', { clase: 'hi-marca' }, h('h4', {}, 'Tiempo'), barraTiempo('Tú', detalle.segundos, true), barraTiempo(nick, detalle.rival.segundos)),
+        h('section', { clase: 'hi-marca' }, h('h4', {}, 'Tests'), barraTests('Tú', detalle.mejorPorcentaje, true), barraTests(nick, detalle.rival.mejorPorcentaje))),
+      h('div', { clase: 'hi-codigo', tabindex: '0', role: 'region', 'aria-label': 'Tu código' },
+        h('p', {}, ARCHIVOS[duelo.lenguaje] ?? 'solucion'),
+        detalle.codigo ? h('pre', {}, h('code', {}, detalle.codigo)) : h('p', { clase: 'hi-codigo__vacio' }, 'No entregaste código en este duelo.')),
+    ] : [h('p', { clase: 'hi-cargando' }, 'Cargando el duelo…')]),
+    h('footer', { clase: 'hi-pie' },
+      h('div', {}, h('span', {}, 'ELO'), h('b', {}, `${formatoNumero(duelo.eloAntes)} → ${formatoNumero(duelo.eloDespues)}`)),
+      h('button', {
+        clase: 'd-boton d-boton--principal',
+        type: 'button',
+        'aria-disabled': 'true',
+        alClick: () => mostrarToast('Repasar con KODY llegará en una próxima versión de KODELO'),
+      }, 'Repasar', h('span', { clase: 'hi-solo-ancho' }, ' con KODY'))));
+}
+
+async function elegir(duelo) {
+  estado.elegido = duelo;
+  pintarLista();
+  pintarDetalle(duelo, estado.detalles.get(duelo.id));
+  if (estado.detalles.has(duelo.id)) return;
+  try {
+    const detalle = await api(`/usuarios/yo/duelos/${duelo.id}`);
+    estado.detalles.set(duelo.id, detalle);
+    if (estado.elegido?.id === duelo.id) {
+      pintarDetalle(duelo, detalle);
+    }
+  } catch (error) {
+    mostrarToast(error.message, 'error');
   }
 }
 
-function pintarDetalle() {
-  const detalle = $('detalle');
-  const duelo = estado.seleccionado;
-  detalle.hidden = !duelo;
-  if (!duelo) {
-    detalle.replaceChildren();
-    return;
-  }
-  const filas = [
-    ['Rival', duelo.rival],
-    ['Lenguaje', duelo.lenguaje],
-    ['Resultado', RESULTADOS[duelo.resultado] ?? duelo.resultado],
-    ['ELO', `${formatoNumero(duelo.eloAntes)} → ${formatoNumero(duelo.eloDespues)}`],
-    ['Tu tiempo', duracion(duelo.tiempoMs)],
-    ['Envíos', formatoNumero(duelo.envios ?? 0)],
-    ['Mejor resultado', duelo.mejorPorcentaje === null || duelo.mejorPorcentaje === undefined ? '—' : `${Math.round(duelo.mejorPorcentaje)} %`],
-  ];
-  const cabecera = document.createElement('header');
-  cabecera.className = 'historial-detalle__cabecera';
-  cabecera.append(celda(duelo.problema, 'historial-detalle__titulo'), celda(fechaCorta(duelo.fechaFin), 'historial-detalle__fecha'));
-  const lista = document.createElement('dl');
-  lista.className = 'historial-detalle__datos';
-  for (const [etiqueta, valor] of filas) {
-    const grupo = document.createElement('div');
-    const dt = document.createElement('dt');
-    dt.textContent = etiqueta;
-    const dd = document.createElement('dd');
-    dd.textContent = valor ?? '—';
-    grupo.append(dt, dd);
-    lista.append(grupo);
-  }
-  detalle.replaceChildren(cabecera, lista);
+function pintarVacio(total) {
+  const vacio = !estado.duelos.length;
+  $('cuerpo').hidden = vacio;
+  $('vacio').hidden = !vacio;
+  if (!vacio) return;
+  $('vacio').replaceChildren(
+    h('img', { src: '/img/kody-grande.svg', width: 110, height: 110, alt: '' }),
+    h('p', {}, total ? 'No hay duelos con ese resultado.' : 'Todavía no has jugado ningún duelo.'),
+    total ? '' : h('a', { clase: 'd-boton d-boton--principal', href: '/arena' }, 'Buscar partida'));
 }
 
 async function cargar() {
+  const filtro = estado.filtro;
   try {
-    const consulta = estado.filtro ? `&resultado=${estado.filtro}` : '';
-    const datos = await api(`/usuarios/yo/duelos?limite=50${consulta}`);
+    const datos = await api(`/usuarios/yo/duelos?limite=${LIMITE}${filtro ? `&resultado=${filtro}` : ''}`);
+    if (filtro !== estado.filtro) return;
     estado.duelos = datos.duelos;
-    if (!estado.seleccionado || !datos.duelos.some((d) => d.id === estado.seleccionado.id)) {
-      estado.seleccionado = null;
-    }
     pintarCifras(datos.conteo);
-    pintarLista();
-    if (!estado.duelos.length) pintarDetalle();
-    document.querySelector('main').setAttribute('aria-busy', 'false');
+    $('titulo-duelos').textContent = TITULOS[filtro];
+    const cuantos = datos.duelos.length;
+    $('conteo').textContent = cuantos === LIMITE ? `Los ${LIMITE} más recientes` : `${cuantos} ${cuantos === 1 ? 'duelo' : 'duelos'}`;
+    pintarVacio(datos.conteo.todos);
+    if (cuantos) {
+      elegir(datos.duelos.find((d) => d.id === estado.elegido?.id) ?? datos.duelos[0]);
+    }
   } catch (error) {
     mostrarToast(error.message, 'error');
+  } finally {
     document.querySelector('main').setAttribute('aria-busy', 'false');
   }
-}
-
-function pintarPildora(boton) {
-  const activa = document.querySelector('.historial-pestanas .d-pestanas__activa');
-  activa.style.width = `${boton.offsetWidth}px`;
-  activa.style.transform = `translateX(${boton.offsetLeft}px)`;
-}
-
-function prepararPestanas() {
-  const botones = document.querySelectorAll('.historial-pestanas .d-pestana');
-  botones.forEach((boton) => {
-    boton.addEventListener('click', () => {
-      botones.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === boton)));
-      pintarPildora(boton);
-      estado.filtro = boton.dataset.filtro;
-      estado.seleccionado = null;
-      cargar();
-    });
-  });
-  const inicial = document.querySelector('.historial-pestanas [aria-pressed="true"]');
-  pintarPildora(inicial);
-  window.addEventListener('resize', () => pintarPildora(document.querySelector('.historial-pestanas [aria-pressed="true"]')));
-  document.fonts?.ready.then(() => pintarPildora(document.querySelector('.historial-pestanas [aria-pressed="true"]')));
 }
 
 if (exigirSesion()) {
   iniciarCabecera();
-  prepararPestanas();
+  prepararPestanas($('filtro'), (valor) => {
+    estado.filtro = valor;
+    cargar();
+  });
   cargar();
 }

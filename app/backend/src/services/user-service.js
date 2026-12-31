@@ -21,6 +21,17 @@ export function contarRacha(ultimosGanadores, usuarioId) {
 }
 
 
+export function mejorRacha(resultados) {
+  let mejor = 0;
+  let actual = 0;
+  for (const resultado of resultados) {
+    actual = resultado === 'victoria' ? actual + 1 : 0;
+    mejor = Math.max(mejor, actual);
+  }
+  return mejor;
+}
+
+
 export function evolucionElo(eloActual, cambiosRecientes) {
   const serie = [eloActual];
   let elo = eloActual;
@@ -132,40 +143,42 @@ export async function editarPerfil(usuarioId, datos) {
   return { nick, bio: bio || null, lenguajeFavorito: lenguaje?.nombre ?? null };
 }
 
-export async function duelosPropios(usuarioId, { resultado = null, limite = 5 } = {}) {
+async function duelosConElo(usuarioId) {
   const [lenguajes, todos] = await Promise.all([
     usuarios.estadisticasPorLenguaje(usuarioId),
     usuarios.duelosFinalizados(usuarioId),
   ]);
   const eloPorLenguaje = new Map(lenguajes.map((l) => [l.lenguaje, l.elo]));
-  for (const duelo of todos) {
-    const despues = eloPorLenguaje.get(duelo.lenguaje);
-    duelo.eloDespues = despues;
-    duelo.eloAntes = despues - duelo.cambio;
-    eloPorLenguaje.set(duelo.lenguaje, duelo.eloAntes);
-  }
-  const conteo = {
-    todos: todos.length,
-    victorias: todos.filter((d) => d.resultado === 'victoria').length,
-    derrotas: todos.filter((d) => d.resultado === 'derrota').length,
-  };
+  return todos.map(({ titulo, ...duelo }) => {
+    const eloDespues = eloPorLenguaje.get(duelo.lenguaje);
+    const eloAntes = eloDespues - duelo.cambio;
+    eloPorLenguaje.set(duelo.lenguaje, eloAntes);
+    return { ...duelo, problema: titulo, eloAntes, eloDespues };
+  });
+}
+
+export async function duelosPropios(usuarioId, { resultado = null, limite = 5 } = {}) {
+  const todos = await duelosConElo(usuarioId);
   const filtrados = resultado ? todos.filter((d) => d.resultado === resultado) : todos;
   return {
-    conteo,
-    duelos: filtrados.slice(0, limite).map(({ id, lenguaje, titulo, rival, cambio, resultado: r, fechaFin, duracionSegundos, envios, mejorPorcentaje, tiempoMs, eloAntes, eloDespues }) => ({
-      id,
-      lenguaje,
-      problema: titulo,
-      rival,
-      resultado: r,
-      fechaFin,
-      eloAntes,
-      eloDespues,
-      cambio,
-      duracionSegundos,
-      tiempoMs,
-      envios,
-      mejorPorcentaje,
-    })),
+    conteo: {
+      todos: todos.length,
+      victorias: todos.filter((d) => d.resultado === 'victoria').length,
+      derrotas: todos.filter((d) => d.resultado === 'derrota').length,
+      mejorRacha: mejorRacha(todos.map((d) => d.resultado)),
+    },
+    duelos: filtrados.slice(0, limite),
   };
+}
+
+export async function dueloPropio(usuarioId, dueloId) {
+  const duelo = (await duelosConElo(usuarioId)).find((d) => d.id === dueloId);
+  if (!duelo) {
+    throw new HttpError(404, 'Ese duelo no está en tu historial');
+  }
+  const [entrega, marca] = await Promise.all([
+    usuarios.entregaPropia(dueloId, usuarioId),
+    usuarios.marcaDelRival(dueloId, usuarioId),
+  ]);
+  return { ...duelo, ...entrega, rival: { ...duelo.rival, ...marca } };
 }
