@@ -21,7 +21,8 @@ if (process.env.KODELO_TEST_DB !== '1' || !JUEZ) {
   const { cerrar, guardarEntrega } = await import('../src/models/duel-model.js');
   const { iniciarSocketDuelos } = await import('../src/sockets/duel-socket.js');
 
-  const DE_SERIE = { ...duelos.opciones };
+  const DE_SERIE = { ...duelos.opciones, cuentaMs: 60, volverMs: 400 };
+  const CUENTA = duelos.opciones.cuentaMs;
   const sufijo = Date.now().toString(36);
   const BIEN = 'print(int(input()) * 2)';
   const NADA = 'print("no")';
@@ -237,6 +238,87 @@ if (process.env.KODELO_TEST_DB !== '1' || !JUEZ) {
       assert.equal((await b.mandar(BIEN)).error, 'El duelo ya ha terminado.');
       assert.equal((await tarde).estado, 'CORRECTO');
       assert.deepEqual(((m) => [m.resultado, m.motivo])(await a.esperar('duelo_fin')), ['victoria', 'SOLUCION']);
+    });
+
+    test('rival encontrado: tres segundos, sin el problema, con victorias y lo que hay en juego', async () => {
+      assert.equal(CUENTA, 3000);
+      duelos.opciones.cuentaMs = CUENTA;
+      const previa = await duelo();
+      previa.a.enviar('rendirse');
+      await previa.b.esperar('duelo_fin');
+      const nuevo = await entrar(1000);
+      nuevo.enviar('buscar', { lenguaje: 'Python' });
+      await nuevo.esperar('buscando');
+      previa.b.enviar('buscar', { lenguaje: 'Python' });
+      const encontrado = await nuevo.esperar('rival_encontrado');
+      const llegada = Date.now();
+      assert.deepEqual(encontrado, {
+        tipo: 'rival_encontrado', lenguaje: 'Python', amistoso: false, empiezaEnMs: encontrado.empiezaEnMs, duracionMs: 600_000,
+        tu: { nick: nuevo.usuario.nick, elo: 1000, victorias: null },
+        rival: { nick: previa.b.usuario.nick, elo: 1016, victorias: 100 },
+        enJuego: { siGanas: 17, siEmpatas: 1, siPierdes: -15, monedas: 25 },
+      });
+      assert.ok(encontrado.empiezaEnMs > 2900);
+      nuevo.enviar('cancelar_busqueda');
+      assert.equal((await nuevo.esperar('error')).codigo, 'YA_EMPAREJADO');
+      await espera(700);
+      await nuevo.cerrar(true);
+      const vuelta = await new Cliente(nuevo.usuario).abrir();
+      assert.equal(vuelta.saludo.situacion, 'ENCONTRADO');
+      assert.ok(vuelta.saludo.encuentro.empiezaEnMs < 2400);
+      const inicio = await vuelta.esperar('duelo_empieza');
+      assert.ok(Date.now() - llegada > 2850 && Date.now() - llegada < 3600);
+      assert.ok(inicio.restanteMs > 599_800);
+      vuelta.enviar('rendirse');
+      await previa.b.esperar('duelo_fin');
+    });
+
+    test('irse durante la cuenta: no hay duelo y el otro vuelve a la cola con su espera', async () => {
+      duelos.opciones.cuentaMs = 500;
+      const a = await entrar(7000);
+      const b = await entrar(7000);
+      a.enviar('buscar', { lenguaje: 'Python' });
+      await a.esperar('buscando');
+      await espera(600);
+      b.enviar('buscar', { lenguaje: 'Python' });
+      await a.esperar('rival_encontrado');
+      await b.cerrar(true);
+      const otra = await a.esperar('buscando');
+      assert.ok(otra.esperaMs > 1400, `espera ${otra.esperaMs}`);
+      assert.ok(!a.historial.some((m) => m.tipo === 'duelo_empieza'));
+      assert.equal(duelos.situaciones.has(b.usuario.id), false);
+      a.enviar('cancelar_busqueda');
+      await a.esperar('busqueda_cancelada');
+
+      const c = await entrar();
+      a.enviar('crear_sala', { lenguaje: 'Python' });
+      const { codigo } = await a.esperar('sala_creada');
+      c.enviar('entrar_sala', { codigo });
+      const amistoso = await a.esperar('rival_encontrado');
+      assert.deepEqual([amistoso.amistoso, amistoso.enJuego.siGanas, amistoso.enJuego.monedas], [true, 0, 0]);
+      await c.cerrar(true);
+      assert.equal((await a.esperar('duelo_no_empieza')).motivo, 'RIVAL_NO_DISPONIBLE');
+    });
+
+    test('el final lleva tiempos, envíos y rival, y se recupera al volver', async () => {
+      const { a, b } = await duelo([1000, 1040]);
+      await b.mandar(NADA);
+      await espera(1100);
+      await a.mandar(NADA);
+      await a.mandar(BIEN);
+      const [fa, fb] = await Promise.all([a.esperar('duelo_fin'), b.esperar('duelo_fin')]);
+      assert.ok(fa.segundos.tu >= 1 && fa.segundos.tu < 6);
+      assert.deepEqual([fa.segundos.rival, fa.terminoEn, fa.envios, fa.rival], [null, fa.segundos.tu, { tu: 2, rival: 1 }, { nick: b.usuario.nick, elo: 1040 }]);
+      assert.deepEqual([fb.segundos, fb.envios, fb.rival.elo], [{ tu: null, rival: fa.segundos.tu }, { tu: 1, rival: 2 }, 1000]);
+      await b.cerrar();
+      const vuelta = await new Cliente(b.usuario).abrir();
+      const { revanchaMs, ...final } = vuelta.saludo.ultimoFin;
+      const { revanchaMs: total, tipo, ...original } = fb;
+      assert.deepEqual(final, original);
+      assert.ok(revanchaMs > 0 && revanchaMs <= total);
+      await vuelta.cerrar();
+      a.enviar('revancha', { dueloId: fa.dueloId });
+      assert.equal((await a.esperar('error')).codigo, 'RIVAL_AUSENTE');
     });
 
     test('rendirse es perder', async () => {

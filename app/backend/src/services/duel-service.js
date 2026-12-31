@@ -10,10 +10,13 @@ import { nuevoElo } from './elo-service.js';
 import * as juez from './judge-service.js';
 
 const OPCIONES = {
+  cuentaMs: 3000,
+  volverMs: 1500,
   duracionMs: 600_000,
   graciaMs: 30_000,
   salaMs: 600_000,
   revanchaMs: 60_000,
+  recuerdoMs: 900_000,
   rangoInicial: 100,
   rangoPaso: 100,
   rangoCadaMs: 10_000,
@@ -47,6 +50,8 @@ export class GestorDuelos {
     this.colas = new Map();
     this.salas = new Map();
     this.revanchas = new Map();
+    this.encuentros = new Set();
+    this.finales = new Map();
     this.duelos = new Set();
     this.sinCerrar = new Set();
     this.codigosProbados = new Map();
@@ -72,6 +77,10 @@ export class GestorDuelos {
     this.listo = false;
     this.relojes.forEach(clearInterval);
     for (const sala of [...this.salas.values()]) this.cerrarSala(sala, 'REINICIO');
+    for (const encuentro of [...this.encuentros]) {
+      encuentro.ids.forEach((id) => this.avisar(id, 'duelo_no_empieza', { motivo: 'REINICIO' }));
+      encuentro.cortar();
+    }
     for (const id of [...this.revanchas.keys()]) this.quitarRevancha(id, null);
     await Promise.all([...this.duelos].map((duelo) => this.terminar(duelo, { cancelado: true, motivo: 'REINICIO' })));
     await Promise.all([...this.duelos].map((duelo) => duelo.cierre));
@@ -109,14 +118,16 @@ export class GestorDuelos {
       situacion.sala.ausencia = setTimeout(() => this.cerrarSala(situacion.sala, 'CREADOR_DESCONECTADO'), this.opciones.graciaMs);
     }
     if (situacion?.tipo === 'DUELO') this.marcarAusente(situacion.duelo, id);
+    if (!situacion) setTimeout(() => !this.conectado(id) && this.dejarRevanchas(id, 'RIVAL_AUSENTE'), this.opciones.volverMs * 2).unref();
   }
 
   situacionDe(id) {
     const situacion = this.situaciones.get(id);
     if (situacion?.tipo === 'BUSCANDO') return { situacion: 'BUSCANDO', busqueda: this.verBusqueda(situacion) };
     if (situacion?.tipo === 'SALA') return { situacion: 'SALA', sala: this.verSala(situacion.sala) };
+    if (situacion?.tipo === 'ENCONTRADO') return { situacion: 'ENCONTRADO', encuentro: this.verEncuentro(situacion.encuentro, id) };
     if (situacion?.tipo === 'DUELO') return { situacion: 'DUELO', duelo: this.verDuelo(situacion.duelo, id) };
-    return { situacion: situacion ? 'PREPARANDO' : 'LIBRE' };
+    return situacion ? { situacion: 'PREPARANDO' } : { situacion: 'LIBRE', ultimoFin: this.finalDe(id) };
   }
 
   exigirListo(usuario) {
@@ -217,7 +228,7 @@ export class GestorDuelos {
 
   cancelarBusqueda(usuario) {
     const tipo = this.situaciones.get(usuario.id)?.tipo;
-    if (tipo === 'PREPARANDO' || tipo === 'DUELO') {
+    if (['PREPARANDO', 'ENCONTRADO', 'DUELO'].includes(tipo)) {
       throw new ErrorDuelo('YA_EMPAREJADO', 'Ya no se puede cancelar: hay rival y el duelo empieza.');
     }
     if (tipo !== 'BUSCANDO' && tipo !== 'COMPROBANDO') {
@@ -324,6 +335,11 @@ export class GestorDuelos {
         this.deshacer(ids, situacion, fuera, 'RIVAL_NO_DISPONIBLE', enCola, lenguaje);
         return;
       }
+      const ausentes = await this.contarAtras(ids, situacion, { ...datos, lenguaje, amistoso: codigoSala !== null });
+      if (ausentes.length || !this.listo) {
+        this.deshacer(ids, situacion, ausentes, 'RIVAL_NO_DISPONIBLE', enCola, lenguaje);
+        return;
+      }
       dueloId = await modelo.crear(datos.problema.id, ids, codigoSala);
       const expulsados = ids.filter((id) => !this.sigue(id, situacion));
       if (expulsados.length || !this.listo) {
@@ -337,6 +353,48 @@ export class GestorDuelos {
       if (dueloId) await modelo.cerrar(dueloId, { estado: 'CANCELADO', ganadorId: null, duracionSegundos: 0 }).catch(() => {});
       this.deshacer(ids, situacion, ids, error.codigo ?? 'ERROR', null, lenguaje);
     }
+  }
+
+  async contarAtras(ids, situacion, { jugadores, lenguaje, amistoso }) {
+    const encuentro = { ids, jugadores, lenguaje, amistoso, fin: this.ahora() + this.opciones.cuentaMs };
+    const corte = new Promise((listo) => { encuentro.cortar = listo; });
+    const enPie = () => ids.every((id) => this.sigue(id, situacion));
+    Object.assign(situacion, { tipo: 'ENCONTRADO', encuentro });
+    this.encuentros.add(encuentro);
+    try {
+      ids.forEach((id) => this.avisar(id, 'rival_encontrado', this.verEncuentro(encuentro, id)));
+      await Promise.race([pausa(this.opciones.cuentaMs), corte]);
+      const limite = encuentro.fin + this.opciones.volverMs;
+      while (enPie() && this.listo && this.ahora() < limite && !ids.every((id) => this.conectado(id))) {
+        await pausa(50);
+      }
+      if (enPie() && !(await juez.disponible())) throw new ErrorDuelo('JUEZ_NO_DISPONIBLE', 'Corrección no disponible');
+      const bloqueados = await modelo.sinPermiso(ids);
+      return ids.filter((id) => !this.sigue(id, situacion) || !this.conectado(id) || bloqueados.includes(id));
+    } finally {
+      this.encuentros.delete(encuentro);
+      situacion.tipo = 'PREPARANDO';
+    }
+  }
+
+  enJuego(yo, rival, amistoso) {
+    const cambio = (puntos) => (amistoso ? 0 : nuevoElo(yo.elo, rival.elo, puntos) - yo.elo);
+    return { siGanas: cambio(1), siEmpatas: cambio(0.5), siPierdes: cambio(0), monedas: amistoso ? 0 : this.opciones.premio };
+  }
+
+  verEncuentro(encuentro, id) {
+    const yo = encuentro.jugadores.get(id);
+    const rival = encuentro.jugadores.get(rivalDe(encuentro, id));
+    const ver = ({ nick, elo, victorias }) => ({ nick, elo, victorias });
+    return {
+      lenguaje: encuentro.lenguaje,
+      amistoso: encuentro.amistoso,
+      empiezaEnMs: Math.max(0, Math.round(encuentro.fin - this.ahora())),
+      duracionMs: this.opciones.duracionMs,
+      tu: ver(yo),
+      rival: ver(rival),
+      enJuego: this.enJuego(yo, rival, encuentro.amistoso),
+    };
   }
 
   async reunirDuelo(ids, lenguaje, anterior) {
@@ -366,6 +424,7 @@ export class GestorDuelos {
     const duelo = {
       id, ids, jugadores, problema, correccion, lenguaje, codigoSala,
       amistoso: codigoSala !== null,
+      inicio,
       fin: inicio + this.opciones.duracionMs,
       empezado: new Date().toISOString(),
       orden: 0,
@@ -391,13 +450,13 @@ export class GestorDuelos {
     const rival = duelo.jugadores.get(rivalId);
     const { id: problemaId, titulo, enunciado, dificultad, limite_tiempo_ms: limiteTiempoMs, limite_memoria_mb: limiteMemoriaMb } = duelo.problema;
     const visibles = duelo.correccion.casos.filter((c) => !c.oculto);
-    const cambio = (puntos) => (duelo.amistoso ? 0 : nuevoElo(yo.elo, rival.elo, puntos) - yo.elo);
     return {
       dueloId: duelo.id,
       lenguaje: duelo.lenguaje,
       amistoso: duelo.amistoso,
       empezado: duelo.empezado,
       duracionMs: this.opciones.duracionMs,
+      graciaMs: this.opciones.graciaMs,
       restanteMs: Math.max(0, Math.round(duelo.fin - this.ahora())),
       problema: {
         id: problemaId, titulo, enunciado, dificultad, limiteTiempoMs, limiteMemoriaMb,
@@ -405,14 +464,19 @@ export class GestorDuelos {
         casosOcultos: duelo.correccion.casos.length - visibles.length,
       },
       tu: { nick: yo.nick, elo: yo.elo, porcentaje: mejorMarca(duelo.envios, id).porcentaje },
-      rival: { nick: rival.nick, elo: rival.elo, porcentaje: mejorMarca(duelo.envios, rivalId).porcentaje, conectado: this.conectado(rivalId) },
-      enJuego: { siGanas: cambio(1), siEmpatas: cambio(0.5), siPierdes: cambio(0), monedas: duelo.amistoso ? 0 : this.opciones.premio },
+      rival: { nick: rival.nick, elo: rival.elo, porcentaje: mejorMarca(duelo.envios, rivalId).porcentaje, conectado: this.conectado(rivalId), vuelveEnMs: this.esperaDe(duelo, rivalId) },
+      enJuego: this.enJuego(yo, rival, duelo.amistoso),
     };
+  }
+
+  esperaDe(duelo, id) {
+    const ausencia = duelo.ausentes.get(id);
+    return ausencia ? Math.max(0, Math.round(ausencia.fin - this.ahora())) : null;
   }
 
   marcarAusente(duelo, id) {
     if (duelo.cerrado) return;
-    const ausencia = { vencida: false };
+    const ausencia = { vencida: false, fin: this.ahora() + this.opciones.graciaMs };
     ausencia.reloj = setTimeout(() => {
       ausencia.vencida = true;
       this.arbitrar(duelo);
@@ -466,7 +530,7 @@ export class GestorDuelos {
       throw new ErrorDuelo('ENVIO_EN_CURSO', 'Todavía se está corrigiendo tu envío anterior.', 429);
     }
     const liberar = juez.reservarEnvio(usuarioId);
-    const envio = { usuarioId, orden: (duelo.orden += 1), pendiente: true, porcentaje: 0 };
+    const envio = { usuarioId, orden: (duelo.orden += 1), pendiente: true, porcentaje: 0, llegada, contado: false };
     duelo.envios.push(envio);
     const antes = mejorMarca(duelo.envios, usuarioId).porcentaje;
     try {
@@ -475,6 +539,7 @@ export class GestorDuelos {
         throw new ErrorDuelo('CUENTA_BLOQUEADA', 'Tu cuenta está bloqueada. No puedes jugar.', 403);
       }
       const entregaId = await modelo.guardarEntrega(duelo.id, usuarioId, codigo);
+      envio.contado = true;
       const { veredicto, tiempoMs, memoriaKb } = await this.corregir(duelo, codigo);
       const porcentaje = Math.floor((veredicto.superados / veredicto.total) * 100);
       await modelo.puntuarEntrega(entregaId, { porcentaje, tiempoMs, memoriaKb });
@@ -551,7 +616,34 @@ export class GestorDuelos {
     }
   }
 
+  segundos(duelo, momento) {
+    return Math.min(Math.floor(this.opciones.duracionMs / 1000), Math.max(0, Math.floor((momento - duelo.inicio) / 1000)));
+  }
+
+  marcas(duelo, id) {
+    const envios = duelo.envios.filter((e) => e.usuarioId === id && e.contado);
+    const solucion = envios.filter((e) => !e.pendiente && e.porcentaje === 100).sort((a, b) => a.orden - b.orden)[0];
+    return {
+      porcentaje: mejorMarca(duelo.envios, id).porcentaje,
+      envios: envios.length,
+      segundos: solucion ? this.segundos(duelo, solucion.llegada) : null,
+    };
+  }
+
+  finalDe(id) {
+    const final = this.finales.get(id);
+    if (!final) return null;
+    const pasado = this.ahora() - final.momento;
+    if (pasado > this.opciones.recuerdoMs) {
+      this.finales.delete(id);
+      return null;
+    }
+    const revanchaMs = this.revanchas.has(final.datos.dueloId) ? Math.max(0, Math.round(final.datos.revanchaMs - pasado)) : 0;
+    return { ...final.datos, revanchaMs };
+  }
+
   async cerrar(duelo, final) {
+    const momento = this.ahora();
     let cambios = null;
     let { motivo } = final;
     try {
@@ -565,19 +657,34 @@ export class GestorDuelos {
     this.duelos.delete(duelo);
     duelo.ids.forEach((id) => this.situaciones.delete(id));
     if (hayRevancha) this.ofrecerRevancha(duelo);
+    const marcas = new Map(duelo.ids.map((id) => [id, this.marcas(duelo, id)]));
+    const ganador = marcas.get(final.ganadorId);
+    const terminoEn = motivo === 'SOLUCION' ? ganador.segundos : this.segundos(duelo, momento);
     for (const id of duelo.ids) {
+      const rivalId = rivalDe(duelo, id);
+      const [mias, suyas] = [marcas.get(id), marcas.get(rivalId)];
+      const rival = duelo.jugadores.get(rivalId);
       const { eloAntes = null, eloDespues = null, monedasGanadas = 0, monedas = null } = cambios?.get(id) ?? {};
-      this.avisar(id, 'duelo_fin', {
+      const datos = {
         dueloId: duelo.id,
+        lenguaje: duelo.lenguaje,
         amistoso: duelo.amistoso,
         resultado: cancelado ? 'cancelado' : final.ganadorId === null ? 'empate' : final.ganadorId === id ? 'victoria' : 'derrota',
         motivo,
-        porcentaje: { tu: mejorMarca(duelo.envios, id).porcentaje, rival: mejorMarca(duelo.envios, rivalDe(duelo, id)).porcentaje },
+        terminoEn,
+        duracion: Math.floor(this.opciones.duracionMs / 1000),
+        problema: { titulo: duelo.problema.titulo, dificultad: duelo.problema.dificultad },
+        rival: { nick: rival.nick, elo: rival.elo },
+        porcentaje: { tu: mias.porcentaje, rival: suyas.porcentaje },
+        segundos: { tu: mias.segundos, rival: suyas.segundos },
+        envios: { tu: mias.envios, rival: suyas.envios },
         elo: eloAntes === null ? null : { antes: eloAntes, despues: eloDespues, cambio: eloDespues - eloAntes },
         monedasGanadas,
         monedas,
         revanchaMs: hayRevancha ? this.opciones.revanchaMs : 0,
-      });
+      };
+      this.finales.set(id, { datos, momento: this.ahora() });
+      this.avisar(id, 'duelo_fin', datos);
     }
   }
 
@@ -596,9 +703,9 @@ export class GestorDuelos {
     if (motivo) revancha.ids.forEach((id) => this.avisar(id, 'revancha_cancelada', { dueloId, motivo }));
   }
 
-  dejarRevanchas(usuarioId) {
+  dejarRevanchas(usuarioId, motivo = 'RIVAL_OCUPADO') {
     for (const [dueloId, { ids }] of this.revanchas) {
-      if (ids.includes(usuarioId)) this.quitarRevancha(dueloId, 'RIVAL_OCUPADO');
+      if (ids.includes(usuarioId)) this.quitarRevancha(dueloId, motivo);
     }
   }
 
@@ -613,6 +720,7 @@ export class GestorDuelos {
     const revancha = this.revanchaDe(usuario, dueloId);
     if (this.situaciones.has(usuario.id)) throw new ErrorDuelo('YA_OCUPADO', 'Ya estás en una búsqueda, una sala o un duelo.');
     if (revancha.aceptan.has(usuario.id)) return;
+    if (!this.conectado(rivalDe(revancha, usuario.id))) throw new ErrorDuelo('RIVAL_AUSENTE', 'Tu rival ya se ha ido.');
     revancha.aceptan.add(usuario.id);
     const { ids, lenguaje, amistoso, anterior } = revancha;
     if (revancha.aceptan.size < 2) {
@@ -647,8 +755,9 @@ export class GestorDuelos {
       this.cerrarSala(situacion.sala, 'CUENTA_BLOQUEADA');
     } else if (situacion?.tipo === 'DUELO') {
       this.terminar(situacion.duelo, { ganadorId: rivalDe(situacion.duelo, id), motivo: 'CUENTA_BLOQUEADA' });
-    } else if (situacion?.tipo === 'PREPARANDO') {
+    } else if (situacion?.tipo === 'PREPARANDO' || situacion?.tipo === 'ENCONTRADO') {
       this.situaciones.delete(id);
+      situacion.encuentro?.cortar();
     } else if (situacion) {
       this.dejarBusqueda(id);
     }
@@ -664,6 +773,9 @@ export class GestorDuelos {
     for (const id of await modelo.sinPermiso([...activos])) this.expulsar(id);
 
     const buscando = [...this.colas.values()].some((cola) => cola.esperando.length);
+    for (const [id, { momento }] of this.finales) {
+      if (this.ahora() - momento > this.opciones.recuerdoMs) this.finales.delete(id);
+    }
     if (!this.duelos.size && !buscando) {
       this.fallosJuez = 0;
       return;

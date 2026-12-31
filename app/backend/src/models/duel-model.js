@@ -4,14 +4,24 @@ import { nuevoElo } from '../services/elo-service.js';
 export async function jugadores(ids, lenguaje) {
   const [filas] = await pool.query(
     `SELECT u.id, u.nick, COALESCE(ul.elo, 1000) AS elo,
-            (u.estado = 'BLOQUEADO' AND (u.bloqueado_hasta IS NULL OR u.bloqueado_hasta > NOW())) AS bloqueado
+            (u.estado = 'BLOQUEADO' AND (u.bloqueado_hasta IS NULL OR u.bloqueado_hasta > NOW())) AS bloqueado,
+            (SELECT ROUND(100 * AVG(d.ganador_id <=> u.id))
+               FROM duelo d
+               JOIN problema p ON p.id = d.problema_id
+              WHERE p.lenguaje_id = l.id AND d.estado = 'FINALIZADO' AND d.codigo_sala IS NULL
+                AND u.id IN (d.jugador1_id, d.jugador2_id)) AS victorias
        FROM usuario u
        JOIN lenguaje l ON l.nombre = ?
        LEFT JOIN usuario_lenguaje ul ON ul.usuario_id = u.id AND ul.lenguaje_id = l.id
       WHERE u.id IN (?)`,
     [lenguaje, ids]
   );
-  return new Map(filas.map((f) => [f.id, { ...f, elo: Number(f.elo), bloqueado: Boolean(f.bloqueado) }]));
+  return new Map(filas.map((f) => [f.id, {
+    ...f,
+    elo: Number(f.elo),
+    bloqueado: Boolean(f.bloqueado),
+    victorias: f.victorias === null ? null : Number(f.victorias),
+  }]));
 }
 
 export async function sinPermiso(ids) {
