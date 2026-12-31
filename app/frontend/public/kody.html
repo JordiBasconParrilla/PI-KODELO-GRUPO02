@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KODY · KODELO</title>
+  <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/diseno.css">
+  <link rel="stylesheet" href="/css/kody-pagina.css">
+  <script type="module" src="/js/kody-pagina.js"></script>
+</head>
+<body>
+  <div class="app d-pagina">
+    <header class="d-cabecera">
+      <a class="d-marca" href="/inicio" aria-label="KODELO, ir a Inicio">
+        <svg viewBox="636 302 632 812" aria-hidden="true"><path fill="#8E88FF" d="M832 304H890C922 304 942 330 936 368L878 676C870 712 890 739 920 739C948 739 966 718 982 688L1018 616C1040 572 1076 548 1130 548H1236C1262 548 1274 572 1262 600L1214 696C1192 742 1162 766 1112 766H1060C1042 766 1036 780 1046 796L1140 944C1152 964 1168 974 1190 976C1210 980 1217 1000 1212 1030C1204 1086 1176 1112 1116 1112C1050 1112 1008 1084 990 1026C972 972 948 908 930 858C918 820 876 816 852 856C846 866 843 874 841 886L812 1046C804 1088 782 1109 748 1109H684C650 1109 634 1082 638 1046L766 362C774 324 798 304 832 304Z"></path></svg>
+        <span>KODELO</span>
+      </a>
+
+      <nav class="d-menu" aria-label="Menú principal">
+        <div class="d-menu__lista">
+          <span class="d-menu__activa" aria-hidden="true"></span>
+          <a class="d-menu__opcion" href="/inicio" title="Inicio"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nombre">Inicio</span></a>
+          <a class="d-menu__opcion" href="/perfil" title="Perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nombre">Perfil</span></a>
+          <a class="d-menu__opcion" href="/kody" aria-current="page" title="KODY"><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="4"></rect><path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6"></path></svg><span class="nombre">KODY</span></a>
+          <a class="d-menu__opcion" href="/tienda" aria-current="page" title="Tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nombre">Tienda</span></a>
+          <button class="d-menu__opcion d-menu__opcion--pronto" type="button" aria-disabled="true" data-seccion="El ranking" title="Ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nombre">Ranking</span></button>
+          <a class="d-menu__opcion" href="/historial" title="Historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nombre">Historial</span></a>
+          <a class="d-menu__opcion" href="/practica" title="Práctica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nombre">Práctica</span></a>
+          <a class="d-menu__opcion" href="/hilos" title="Ayuda"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nombre">Ayuda</span><i class="d-menu__aviso" id="aviso-ayuda" aria-label="Respuestas sin leer" hidden></i></a>
+        </div>
+      </nav>
+
+      <div class="d-acciones">
+        <span class="d-monedero d-monedero--cabecera" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>
+        <a class="d-boton-circular" id="boton-admin" href="/admin-cuentas" aria-label="Administración" title="Administración" hidden><span class="icono icono--escudo" aria-hidden="true"></span></a>
+        <button class="d-boton-circular" id="boton-salir" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><span class="icono icono--salir" aria-hidden="true"></span></button>
+        <a class="d-avatar" id="avatar" href="/perfil" title="Tu perfil">?</a>
+      </div>
+    </header>
+
+    <main class="d-principal" aria-busy="true">
+      <div class="d-titulo-fila">
+        <h1 class="d-titulo">KODY</h1>
+        <div class="d-saludo">
+          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <p class="d-bocadillo"><span>Tu compañero de duelos.</span></p>
+        </div>
+      </div>
+
+      <div class="kody-pagina__fila">
+        <section class="d-tarjeta-oscura kody-pagina__frase" aria-labelledby="titulo-frase">
+          <p class="d-tarjeta-oscura__titulo" id="titulo-frase">Frase del día</p>
+          <p class="kody-pagina__texto" id="frase">Cargando la frase de hoy…</p>
+        </section>
+
+        <section class="d-tarjeta-oscura kody-pagina__racha" aria-labelledby="titulo-racha">
+          <p class="d-tarjeta-oscura__titulo" id="titulo-racha">Racha</p>
+          <p class="d-cifra__valor" id="racha">—</p>
+          <p class="d-cifra__detalle">días seguidos con algún duelo</p>
+        </section>
+      </div>
+
+      <section class="d-tarjeta-oscura kody-pagina__chat" aria-labelledby="titulo-chat">
+        <p class="d-tarjeta-oscura__titulo" id="titulo-chat">Hablar con KODY</p>
+        <p class="kody-pagina__pendiente">El chat con KODY llega en la siguiente revisión. Mientras tanto, la frase del día es lo único que KODY te cuenta aquí.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
