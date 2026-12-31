@@ -1,5 +1,4 @@
 import { api, exigirSesion } from './api.js';
-import { iniciarBarraLateral } from './barra-lateral.js';
 import { formatoNumero } from './formato.js';
 
 export const $ = (id) => document.getElementById(id);
@@ -37,11 +36,28 @@ export function prepararAdmin(rolesPermitidos) {
     window.location.replace('/inicio');
     return null;
   }
-  iniciarBarraLateral();
+  prepararMenuAdmin(sesion.usuario.rol);
   pintarAvisosAdmin();
   $('avatar').textContent = sesion.usuario.nick.charAt(0).toUpperCase();
   $('rol-actual').textContent = sesion.usuario.rol === 'ADMIN' ? 'Administrador' : 'Moderador';
   return sesion;
+}
+
+export function prepararMenuAdmin(rol) {
+  if (rol === 'MODERADOR') {
+    document.querySelectorAll('[data-solo-admin]').forEach((opcion) => opcion.remove());
+  }
+  const pintar = () => {
+    const lista = document.getElementById('menu-admin');
+    const activa = lista?.querySelector('[aria-current="page"]');
+    const indicador = lista?.querySelector('.d-menu__activa');
+    if (!activa || !indicador) return;
+    indicador.style.width = `${activa.offsetWidth}px`;
+    indicador.style.transform = `translateX(${activa.offsetLeft}px)`;
+  };
+  pintar();
+  window.addEventListener('resize', pintar);
+  document.fonts?.ready.then(pintar);
 }
 
 export function pintarAvisosAdmin() {

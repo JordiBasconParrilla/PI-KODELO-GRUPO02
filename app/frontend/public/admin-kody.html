@@ -7,43 +7,48 @@
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/diseno.css">
   <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-consultas.css">
   <script type="module" src="/js/admin-kody.js"></script>
 </head>
 <body>
-  <div class="app">
-    <nav class="lateral" aria-label="Menú principal">
-      <a class="marca" href="/inicio">
-        <span class="marca__logo" aria-hidden="true">&lt;/&gt;</span>
-        <span class="marca__texto">KODELO</span>
-      </a>
-      <ul class="navegacion">
-        <li><a class="nav__enlace" href="/inicio"><span class="icono icono--inicio" aria-hidden="true"></span><span class="nav__texto">Inicio</span></a></li>
-        <li><a class="nav__enlace" href="/perfil"><span class="icono icono--perfil" aria-hidden="true"></span><span class="nav__texto">Perfil</span></a></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El chat con KODY"><img src="/img/kody.svg" width="24" height="24" alt="" class="nav__kody"><span class="nav__texto">KODY</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
-        <li><a class="nav__enlace" href="/tienda"><span class="icono icono--tienda" aria-hidden="true"></span><span class="nav__texto">Tienda</span></a></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El ranking"><span class="icono icono--ranking" aria-hidden="true"></span><span class="nav__texto">Ranking</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
-        <li><button class="nav__enlace nav__enlace--pronto" type="button" aria-disabled="true" data-seccion="El historial"><span class="icono icono--historial" aria-hidden="true"></span><span class="nav__texto">Historial</span><span class="nav__etiqueta-pronto">Pronto</span></button></li>
-        <li><a class="nav__enlace" href="/practica"><span class="icono icono--practica" aria-hidden="true"></span><span class="nav__texto">Práctica</span></a></li>
-        <li><a class="nav__enlace" href="/hilos"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nav__texto">Ayuda</span><span class="nav__aviso" id="aviso-ayuda" aria-label="Respuestas sin leer" hidden></span></a></li>
-        <li><a class="nav__enlace" href="/admin-consultas"><span class="icono icono--hilos" aria-hidden="true"></span><span class="nav__texto">Consultas</span><span class="nav__aviso" id="aviso-consultas" aria-label="Consultas sin responder" hidden></span></a></li>
-      </ul>
-      <ul class="lateral__pie">
-        <li><button class="nav__enlace" type="button" id="boton-salir"><span class="icono icono--salir" aria-hidden="true"></span><span class="nav__texto">Cerrar sesión</span></button></li>
-      </ul>
-    </nav>
+  <div class="app d-pagina">
+    <header class="d-cabecera">
+      <div class="ac-marca">
+        <a class="d-marca" href="/inicio" aria-label="KODELO, ir a Inicio">
+          <svg viewBox="636 302 632 812" aria-hidden="true"><path fill="#8E88FF" d="M832 304H890C922 304 942 330 936 368L878 676C870 712 890 739 920 739C948 739 966 718 982 688L1018 616C1040 572 1076 548 1130 548H1236C1262 548 1274 572 1262 600L1214 696C1192 742 1162 766 1112 766H1060C1042 766 1036 780 1046 796L1140 944C1152 964 1168 974 1190 976C1210 980 1217 1000 1212 1030C1204 1086 1176 1112 1116 1112C1050 1112 1008 1084 990 1026C972 972 948 908 930 858C918 820 876 816 852 856C846 866 843 874 841 886L812 1046C804 1088 782 1109 748 1109H684C650 1109 634 1082 638 1046L766 362C774 324 798 304 832 304Z"></path></svg>
+          <span>KODELO</span>
+        </a>
+        <span class="ac-etiqueta">Admin</span>
+      </div>
 
-    <main class="contenido">
-      <header class="cabecera-pagina cabecera-pagina--admin">
-        <div>
-          <h1 class="cabecera-pagina__titulo">Gestión de KODY</h1>
-          <p class="cabecera-pagina__subtitulo">Las frases del día que KODY muestra en el inicio</p>
+      <nav class="d-menu" aria-label="Menú de administración">
+        <div class="d-menu__lista" id="menu-admin">
+          <span class="d-menu__activa" aria-hidden="true"></span>
+          <a class="d-menu__opcion" href="/admin-cuentas" title="Cuentas"><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 19c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.7.7 2.8 2.3 3 4.6"></path></svg><span class="nombre">Cuentas</span></a>
+          <a class="d-menu__opcion" href="/admin-tienda" title="Tienda" data-solo-admin><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5 12 4h7.5v7.5L11 20a1.6 1.6 0 0 1-2.2 0L3.5 14.7a1.6 1.6 0 0 1 0-2.2z"></path><circle cx="15.5" cy="8.5" r="1.2"></circle></svg><span class="nombre">Tienda</span></a>
+          <a class="d-menu__opcion" href="/admin-problemas" title="Problemas" data-solo-admin><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7 3.5 12 8 17M16 7l4.5 5-4.5 5M13.5 5 10.5 19"></path></svg><span class="nombre">Problemas</span></a>
+          <a class="d-menu__opcion" href="/admin-kody" aria-current="page" title="KODY" data-solo-admin><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="4"></rect><path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6"></path></svg><span class="nombre">KODY</span></a>
+          <a class="d-menu__opcion" href="/admin-consultas" title="Consultas"><svg class="d-menu__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 9.6a7.1 7.1 0 0 1-10.2 6.3L2.5 17.5l1.6-4.7a7.1 7.1 0 1 1 13.4-3.2z"></path></svg><span class="nombre">Consultas</span><i class="d-menu__aviso" id="aviso-consultas" aria-label="Consultas sin responder" hidden></i></a>
         </div>
-        <div class="cabecera-pagina__acciones">
-          <span class="rol-actual" id="rol-actual">—</span>
-          <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
+      </nav>
+
+      <div class="d-acciones">
+        <span class="rol-actual" id="rol-actual">—</span>
+        <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
+        <a class="d-boton ac-volver" href="/inicio"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Volver al juego</a>
+      </div>
+    </header>
+
+    <main class="d-principal">
+      <div class="d-titulo-fila">
+        <h1 class="d-titulo">KODY</h1>
+        <div class="d-saludo">
+          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <p class="d-bocadillo"><span role="status">Las frases del día que KODY muestra en el inicio</span></p>
         </div>
-      </header>
+      </div>
 
       <section class="estadisticas-admin" id="estadisticas" aria-label="Resumen"></section>
 

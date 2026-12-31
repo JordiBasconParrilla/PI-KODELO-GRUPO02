@@ -107,7 +107,7 @@ function pintarTabla(cuentas) {
   const cabecera = ['Usuario', 'Rol', 'Estado', 'ELO', 'Monedas', 'Duelos', ''];
   const numericas = new Set([3, 4, 5]);
   $('tabla').replaceChildren(
-    h('table', { clase: 'tabla-admin' },
+    h('table', { clase: 'tabla-admin tabla-admin--cuentas' },
       h('caption', { clase: 'oculto-accesible' }, 'Cuentas de KODELO'),
       h('thead', {}, h('tr', {}, cabecera.map((texto, i) =>
         h('th', { scope: 'col', clase: numericas.has(i) ? 'numero' : null }, texto || h('span', { clase: 'oculto-accesible' }, 'Acciones'))

@@ -683,3 +683,23 @@
 .nav__aviso[hidden] {
   display: none;
 }
+
+@media (max-width: 1099px) {
+  .d-cabecera {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .d-menu {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
+@media (max-width: 599px) {
+  .tabla-admin--cuentas th:nth-child(n+3):not(:last-child),
+  .tabla-admin--cuentas td:nth-child(n+3):not(:last-child) {
+    display: none;
+  }
+}
