@@ -1106,3 +1106,25 @@ button.prueba {
     white-space: normal;
   }
 }
+
+@media (min-width: 1100px) {
+  .panel--problema .problema {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #475467 transparent;
+  }
+
+  .panel--problema .problema > * {
+    flex: none;
+  }
+
+  .panel--problema .ayudas {
+    flex: 1 0 auto;
+  }
+
+  .panel--editor .editor {
+    min-height: 140px;
+  }
+}

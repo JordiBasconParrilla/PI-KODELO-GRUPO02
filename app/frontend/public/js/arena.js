@@ -132,6 +132,7 @@ async function cargarPractica(valor) {
 if (exigirSesion()) {
   const parametros = new URLSearchParams(location.search);
   if (parametros.has('practica')) {
+    $('flujo').hidden = true;
     $('arena-cabecera').hidden = false;
     $('arena-cuerpo').hidden = false;
     document.body.classList.add('arena');
