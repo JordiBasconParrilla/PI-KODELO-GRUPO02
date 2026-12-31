@@ -41,6 +41,7 @@ describe('Contraseñas de producción', () => {
     const base = readFileSync(new URL('../../db/init/02-datos-base.sql', import.meta.url), 'utf8');
     const ejemplo = readFileSync(new URL('../../db/init/03-datos-ejemplo.sql', import.meta.url), 'utf8');
     assert.doesNotMatch(base, /INSERT INTO (usuario|duelo|entrega|inventario|auditoria_admin)\b|\$2b\$/);
+    assert.doesNotMatch(readFileSync(new URL('../../db/init/04-problemas.sql', import.meta.url), 'utf8'), /\b(DELETE|DROP|UPDATE|REPLACE|TRUNCATE)\b/);
     assert.equal(ejemplo.match(/\$2b\$[^']+/g).every((hash) => hash === HASH_DE_EJEMPLO), true);
   });
 });

@@ -35,9 +35,9 @@ componer() {
 
 preparar_env() {
   if [ ! -f "$ENV" ]; then
-    if docker volume inspect "${PROYECTO}_db_data" >/dev/null 2>&1 && [ "$ENTORNO" = prod ]; then
-      echo "✘ Falta $ENV, pero ya hay una base de datos de producción."
-      echo "  Recupera ese archivo: con contraseñas nuevas no se podría abrir."
+    if docker volume inspect "${PROYECTO}_db_data" >/dev/null 2>&1; then
+      echo "✘ Falta app/$ENV, pero ya hay una base de datos creada con sus contraseñas."
+      echo "  Copia aquí ese archivo desde la carpeta donde arrancabas KODELO. No se ha tocado nada."
       exit 1
     fi
     (umask 077 && cp "$ENV.example" "$ENV" && chmod 600 "$ENV")
@@ -95,7 +95,8 @@ diagnosticar() {
       exit 1
     fi
     echo "  Pasa cuando se crea un .env nuevo (por ejemplo, al descomprimir el zip en otra carpeta)."
-    echo "  Solución: ./kodelo.sh reset-bd   (recrea la base de datos con los datos de ejemplo)"
+    echo "  Solución: copia aquí el .env de la carpeta donde arrancabas KODELO. Tus datos siguen ahí."
+    echo "  Solo si no te importa perderlos: ./kodelo.sh reset-bd"
   else
     echo "  Mira qué dice la API con: $ORDEN logs api"
   fi
@@ -159,6 +160,17 @@ copia_entera() {
 cargar_bd() {
   orden_sql -e "DROP DATABASE IF EXISTS \`$2\`; CREATE DATABASE \`$2\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci" \
     && zcat "$1" | mysql_raiz "$2"
+}
+
+contar_problemas() {
+  orden_sql -N "$(valor_env DB_NAME)" -e "SELECT CONCAT(l.nombre, ': ', COUNT(p.id)) FROM lenguaje l JOIN problema p ON p.lenguaje_id = l.id GROUP BY l.id ORDER BY l.id" | paste -sd, | sed 's/,/, /g'
+}
+
+anadir_problemas() {
+  echo "Problemas antes:   $(contar_problemas)"
+  copiar_bd "copias/$PROYECTO-antes-de-problemas-$(date +%Y-%m-%d_%H%M%S).sql.gz" || exit 1
+  mysql_raiz "$(valor_env DB_NAME)" < db/init/04-problemas.sql || { echo "✘ No se ha añadido nada."; exit 1; }
+  echo "Problemas después: $(contar_problemas)"
 }
 
 esperar_api() {
@@ -242,6 +254,8 @@ case "${1:-ayuda}" in
              copiar_bd "copias/$PROYECTO-$(date +%Y-%m-%d_%H%M%S).sql.gz" ;;
   restaurar) exigir_en_marcha restaurar
              restaurar_bd "${2:-}" ;;
+  problemas) exigir_en_marcha problemas
+             anadir_problemas ;;
   test)      ENTORNO=dev; ENV=.env; PROYECTO=kodelo
              comprobar_docker test; preparar_env
              componer build -q api
@@ -264,6 +278,7 @@ KODELO — comandos:
   ./kodelo.sh bd         Abre una consola MySQL
   ./kodelo.sh copia      Guarda una copia de la base de datos en copias/
   ./kodelo.sh restaurar copias/NOMBRE.sql.gz   Vuelve a esa copia (pide confirmación)
+  ./kodelo.sh problemas  Añade los problemas nuevos sin borrar ni repetir nada (hace antes una copia)
   ./kodelo.sh reset-bd   Borra y recrea la BD de desarrollo con los scripts de db/init
   ./kodelo.sh test       Ejecuta las pruebas unitarias (backend/test)
   ./kodelo.sh probar-juez  Prueba el juez: lenguajes, límites y ataques (tarda un minuto)

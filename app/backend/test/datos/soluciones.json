@@ -1,0 +1,152 @@
+[
+  {
+    "lenguaje": "Python",
+    "titulo": "Two Sum Express",
+    "correcta": "nums = list(map(int, input().split()))\nobjetivo = int(input())\nvistos = {}\nfor i, n in enumerate(nums):\n    if objetivo - n in vistos:\n        print(vistos[objetivo - n], i)\n        break\n    vistos[n] = i",
+    "incorrecta": "nums = list(map(int, input().split()))\nobjetivo = int(input())\nfor i, n in enumerate(nums):\n    if objetivo - n in nums:\n        print(i, nums.index(objetivo - n))\n        break"
+  },
+  {
+    "lenguaje": "Python",
+    "titulo": "Palíndromo bajo presión",
+    "correcta": "s = ''.join(c for c in input().lower() if c.isalnum())\nprint(s == s[::-1])",
+    "incorrecta": "s = input()\nprint(s == s[::-1])"
+  },
+  {
+    "lenguaje": "JavaScript",
+    "titulo": "FizzBuzz relámpago",
+    "correcta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nfor (let i = 1; i <= Number(lineas[0]); i += 1) console.log(i % 15 === 0 ? 'FizzBuzz' : i % 3 === 0 ? 'Fizz' : i % 5 === 0 ? 'Buzz' : i);",
+    "incorrecta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nfor (let i = 1; i <= Number(lineas[0]); i += 1) console.log(i % 3 === 0 ? 'Fizz' : i % 5 === 0 ? 'Buzz' : i);"
+  },
+  {
+    "lenguaje": "Java",
+    "titulo": "Suma de dígitos",
+    "correcta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int suma = 0;\n    for (char c : sc.next().toCharArray()) suma += c - '0';\n    System.out.println(suma);\n  }\n}\n",
+    "incorrecta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int n = sc.nextInt();\n    System.out.println(n % 10 + n / 10 % 10 + n / 100 % 10 + n / 1000);\n  }\n}\n"
+  },
+  {
+    "lenguaje": "PHP",
+    "titulo": "Invertir palabras",
+    "correcta": "<?php\necho implode(' ', array_reverse(explode(' ', trim(fgets(STDIN)))));\n",
+    "incorrecta": "<?php\necho strrev(trim(fgets(STDIN)));\n"
+  },
+  {
+    "lenguaje": "SQL",
+    "titulo": "Jugadores de élite",
+    "correcta": "SELECT nick FROM jugador WHERE elo > 1200 ORDER BY elo DESC",
+    "incorrecta": "SELECT nick FROM jugador WHERE elo > 1200"
+  },
+  {
+    "lenguaje": "Python",
+    "titulo": "La mejor racha",
+    "correcta": "print(max(len(racha) for racha in input().split('D')))",
+    "incorrecta": "print(input().count('V'))"
+  },
+  {
+    "lenguaje": "Python",
+    "titulo": "Mensaje comprimido",
+    "correcta": "from itertools import groupby\nprint(''.join(letra + str(len(list(grupo))) for letra, grupo in groupby(input())))",
+    "incorrecta": "s = input()\nprint(''.join(c + str(s.count(c)) for c in dict.fromkeys(s)))"
+  },
+  {
+    "lenguaje": "Python",
+    "titulo": "Cola de correcciones",
+    "correcta": "import heapq\nlibres = [0] * int(input())\nfor segundos in map(int, input().split()):\n    heapq.heappush(libres, heapq.heappop(libres) + segundos)\nprint(max(libres))",
+    "incorrecta": "k = int(input())\nt = list(map(int, input().split()))\nprint(max(max(t), -(-sum(t) // k)))"
+  },
+  {
+    "lenguaje": "JavaScript",
+    "titulo": "Vocales con tilde",
+    "correcta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconsole.log((lineas[0].match(/[aeiouáéíóúü]/gi) ?? []).length);",
+    "incorrecta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconsole.log((lineas[0].match(/[aeiou]/gi) ?? []).length);"
+  },
+  {
+    "lenguaje": "JavaScript",
+    "titulo": "Nombre de variable",
+    "correcta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconst palabras = lineas[0].trim().toLowerCase().split(/\\s+/);\nconsole.log(palabras.map((p, i) => (i ? p[0].toUpperCase() + p.slice(1) : p)).join(''));",
+    "incorrecta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconst palabras = lineas[0].split(' ');\nconsole.log(palabras.map((p, i) => (i ? p.charAt(0).toUpperCase() + p.slice(1) : p.toLowerCase())).join(''));"
+  },
+  {
+    "lenguaje": "JavaScript",
+    "titulo": "Paréntesis en su sitio",
+    "correcta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconst cierra = { ')': '(', ']': '[', '}': '{' };\nconst pila = [];\nlet bien = true;\nfor (const c of lineas[0]) {\n  if ('([{'.includes(c)) pila.push(c);\n  else if (cierra[c] && pila.pop() !== cierra[c]) bien = false;\n}\nconsole.log(bien && !pila.length ? 'SI' : 'NO');",
+    "incorrecta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconst cuantos = (c) => lineas[0].split(c).length;\nconsole.log(cuantos('(') === cuantos(')') && cuantos('[') === cuantos(']') && cuantos('{') === cuantos('}') ? 'SI' : 'NO');"
+  },
+  {
+    "lenguaje": "JavaScript",
+    "titulo": "Podio del torneo",
+    "correcta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconst jugadores = lineas.slice(1, Number(lineas[0]) + 1).map((l) => l.trim().split(' '));\njugadores.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));\nconsole.log(jugadores.slice(0, 3).map(([nick], i) => `${i + 1}. ${nick}`).join('\\n'));",
+    "incorrecta": "const lineas = require('fs').readFileSync(0, 'utf8').split('\\n');\nconst jugadores = lineas.slice(1, Number(lineas[0]) + 1).map((l) => l.trim().split(' '));\njugadores.sort((a, b) => b[1] - a[1]);\nconsole.log(jugadores.slice(0, 3).map(([nick], i) => `${i + 1}. ${nick}`).join('\\n'));"
+  },
+  {
+    "lenguaje": "Java",
+    "titulo": "Días de febrero",
+    "correcta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int a = sc.nextInt();\n    System.out.println(a % 400 == 0 || (a % 4 == 0 && a % 100 != 0) ? 29 : 28);\n  }\n}\n",
+    "incorrecta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int a = sc.nextInt();\n    System.out.println(a % 4 == 0 ? 29 : 28);\n  }\n}\n"
+  },
+  {
+    "lenguaje": "Java",
+    "titulo": "Reloj del duelo",
+    "correcta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int s = sc.nextInt();\n    System.out.printf(\"%02d:%02d%n\", s / 60, s % 60);\n  }\n}\n",
+    "incorrecta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int s = sc.nextInt();\n    System.out.println(s / 60 + \":\" + s % 60);\n  }\n}\n"
+  },
+  {
+    "lenguaje": "Java",
+    "titulo": "Medalla de plata",
+    "correcta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    TreeSet<Integer> notas = new TreeSet<>();\n    while (sc.hasNextInt()) notas.add(sc.nextInt());\n    notas.pollLast();\n    System.out.println(notas.isEmpty() ? \"NO HAY\" : notas.last());\n  }\n}\n",
+    "incorrecta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    List<Integer> notas = new ArrayList<>();\n    while (sc.hasNextInt()) notas.add(sc.nextInt());\n    Collections.sort(notas);\n    System.out.println(notas.size() < 2 ? \"NO HAY\" : notas.get(notas.size() - 2));\n  }\n}\n"
+  },
+  {
+    "lenguaje": "Java",
+    "titulo": "El paseo del robot",
+    "correcta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int x = 0, y = 0;\n    Set<String> pisadas = new HashSet<>();\n    pisadas.add(\"0 0\");\n    for (char m : sc.next().toCharArray()) {\n      if (m == 'N') y++;\n      else if (m == 'S') y--;\n      else if (m == 'E') x++;\n      else x--;\n      pisadas.add(x + \" \" + y);\n    }\n    System.out.println(x + \" \" + y + \" \" + pisadas.size());\n  }\n}\n",
+    "incorrecta": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    int x = 0, y = 0;\n    String movimientos = sc.next();\n    for (char m : movimientos.toCharArray()) {\n      if (m == 'N') y++;\n      else if (m == 'S') y--;\n      else if (m == 'E') x++;\n      else x--;\n    }\n    System.out.println(x + \" \" + y + \" \" + (movimientos.length() + 1));\n  }\n}\n"
+  },
+  {
+    "lenguaje": "PHP",
+    "titulo": "Total del carrito",
+    "correcta": "<?php\n$total = 0;\n$n = (int) fgets(STDIN);\nfor ($i = 0; $i < $n; $i++) {\n    [$precio, $cantidad] = explode(' ', trim(fgets(STDIN)));\n    $total += $precio * $cantidad;\n}\necho number_format($total, 2, '.', '');\n",
+    "incorrecta": "<?php\n$total = 0;\n$n = (int) fgets(STDIN);\nfor ($i = 0; $i < $n; $i++) {\n    [$precio, $cantidad] = explode(' ', trim(fgets(STDIN)));\n    $total += $precio * $cantidad;\n}\necho number_format($total, 2);\n"
+  },
+  {
+    "lenguaje": "PHP",
+    "titulo": "Contraseña segura",
+    "correcta": "<?php\n$c = trim(fgets(STDIN));\n$bien = strlen($c) >= 8 && preg_match('/[A-Z]/', $c) && preg_match('/[a-z]/', $c) && preg_match('/[0-9]/', $c);\necho $bien ? 'SEGURA' : 'DEBIL';\n",
+    "incorrecta": "<?php\n$c = trim(fgets(STDIN));\necho strlen($c) >= 8 && preg_match('/[0-9]/', $c) ? 'SEGURA' : 'DEBIL';\n"
+  },
+  {
+    "lenguaje": "PHP",
+    "titulo": "La palabra de moda",
+    "correcta": "<?php\n$veces = array_count_values(explode(' ', strtolower(trim(fgets(STDIN)))));\n$maximo = max($veces);\necho array_search($maximo, $veces, true) . ' ' . $maximo;\n",
+    "incorrecta": "<?php\n$veces = array_count_values(explode(' ', trim(fgets(STDIN))));\n$maximo = max($veces);\necho strtolower(array_search($maximo, $veces, true)) . ' ' . $maximo;\n"
+  },
+  {
+    "lenguaje": "PHP",
+    "titulo": "Capítulos en romano",
+    "correcta": "<?php\n$n = (int) fgets(STDIN);\n$valores = ['M' => 1000, 'CM' => 900, 'D' => 500, 'CD' => 400, 'C' => 100, 'XC' => 90, 'L' => 50, 'XL' => 40, 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1];\nforeach ($valores as $letras => $valor) {\n    while ($n >= $valor) {\n        echo $letras;\n        $n -= $valor;\n    }\n}\n",
+    "incorrecta": "<?php\n$n = (int) fgets(STDIN);\n$valores = ['M' => 1000, 'D' => 500, 'C' => 100, 'L' => 50, 'X' => 10, 'IV' => 4, 'I' => 1];\nforeach ($valores as $letras => $valor) {\n    while ($n >= $valor) {\n        echo $letras;\n        $n -= $valor;\n    }\n}\n"
+  },
+  {
+    "lenguaje": "SQL",
+    "titulo": "Lenguajes más jugados",
+    "correcta": "SELECT lenguaje, COUNT(*) AS total\nFROM duelo\nGROUP BY lenguaje\nORDER BY total DESC, lenguaje",
+    "incorrecta": "SELECT lenguaje, COUNT(*)\nFROM duelo\nGROUP BY lenguaje\nORDER BY lenguaje DESC"
+  },
+  {
+    "lenguaje": "SQL",
+    "titulo": "Ofertas de la Tienda",
+    "correcta": "SELECT nombre\nFROM articulo\nWHERE activo = 1 AND precio <= 500\nORDER BY precio, nombre",
+    "incorrecta": "SELECT nombre\nFROM articulo\nWHERE precio <= 500\nORDER BY precio, nombre"
+  },
+  {
+    "lenguaje": "SQL",
+    "titulo": "Problemas a medias",
+    "correcta": "SELECT nick, COUNT(*)\nFROM intento\nWHERE minutos IS NULL\nGROUP BY nick\nORDER BY nick",
+    "incorrecta": "SELECT nick, COUNT(*)\nFROM intento\nWHERE minutos = NULL\nGROUP BY nick\nORDER BY nick"
+  },
+  {
+    "lenguaje": "SQL",
+    "titulo": "Por encima de la media",
+    "correcta": "SELECT nick, elo\nFROM jugador\nWHERE elo > (SELECT AVG(elo) FROM jugador)\nORDER BY elo DESC, nick",
+    "incorrecta": "SELECT nick, elo\nFROM jugador\nWHERE elo >= (SELECT AVG(elo) FROM jugador)\nORDER BY elo DESC, nick"
+  }
+]
