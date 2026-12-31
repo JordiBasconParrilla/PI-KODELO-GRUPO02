@@ -1182,6 +1182,11 @@ body:has(.duelo:not([hidden])) {
 }
 
 @media (max-width: 599px) {
+  .duelo-avisos:has([data-aviso='conexion']) .aviso-duelo:not([data-aviso='conexion']),
+  .duelo-avisos:has([data-aviso='rival']) [data-aviso='progreso'] {
+    display: none;
+  }
+
   .duelo {
     gap: 16px;
   }

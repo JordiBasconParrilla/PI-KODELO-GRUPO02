@@ -633,15 +633,16 @@ if (process.env.KODELO_TEST_DB !== '1' || !JUEZ) {
     });
 
     test('si la API se cae, los duelos en curso se cancelan al volver', async () => {
-      const otroPuerto = puerto + 1 > 65000 ? puerto - 1 : puerto + 1;
+      let otroPuerto;
       const levantar = async () => {
-        const proceso = spawn(process.execPath, ['src/index.js'], { env: { ...process.env, PORT: String(otroPuerto), JUEZ_URL: JUEZ, TELEGRAM_BOT_TOKEN: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+        const proceso = spawn(process.execPath, ['src/index.js'], { env: { ...process.env, PORT: '0', JUEZ_URL: JUEZ, TELEGRAM_BOT_TOKEN: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
         let texto = '';
         await new Promise((listo, fallo) => {
           proceso.stdout.on('data', (d) => { texto += d; if (texto.includes('Duelos listos')) listo(); });
           proceso.stderr.on('data', (d) => { texto += d; });
           proceso.on('exit', () => fallo(new Error(texto)));
         });
+        otroPuerto = Number(texto.match(/en el puerto (\d+)/)[1]);
         return { proceso, texto: () => texto };
       };
       const jugar = async () => {
