@@ -3,15 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>KODELO</title>
-  <script>
-    (function () {
-      var sesion = null;
-      try {
-        sesion = JSON.parse(localStorage.getItem('kodelo.sesion'));
-      } catch (e) {}
-      window.location.replace(sesion && sesion.token ? '/inicio' : '/login');
-    })();
-  </script>
+  <script src="/js/index.js"></script>
 </head>
 <body></body>
 </html>

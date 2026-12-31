@@ -1461,6 +1461,7 @@
 .kody-cara--estrellas .kc-latido { animation-duration: 1.3s; }
 .kc-voltea { animation: kc-voltea 2.6s ease-in-out infinite; }
 .kc-flotaq { animation: kc-flotaq 2s ease-in-out infinite; }
+.kc-flotaq--tarde { animation-delay: .5s; }
 .kody-cara--dormido .kc-flotaq { animation-duration: 2.4s; }
 .kc-gota { animation: kc-gota 2.2s ease-in infinite; }
 .kc-brinca { animation: kc-brinca 1.2s ease-in-out infinite; }

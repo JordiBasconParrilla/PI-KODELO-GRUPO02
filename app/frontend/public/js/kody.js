@@ -4,6 +4,14 @@ const CSS = `
 .kody-esc{position:relative;overflow:hidden}
 .kody-esc.kody-cursor{cursor:none}
 .kody-esc *{transform-box:fill-box}
+.kody-esc .k-shadow,.kody-esc .k-bug,.kody-esc .k-kody,.kody-esc .k-cur{position:absolute;left:0;top:0}
+.kody-esc .k-shadow{width:60px;height:9px;border-radius:50%;background:rgba(0,0,0,.35);pointer-events:none}
+.kody-esc .k-bug{width:26px;height:20px;opacity:0;transform-origin:center;transition:opacity .3s;pointer-events:none}
+.kody-esc .k-bug svg,.kody-esc .k-svg{overflow:visible}
+.kody-esc .k-kody{width:120px;height:120px;z-index:2}
+.kody-esc .k-tilt{transform-origin:center center}
+.kody-esc .k-svg{cursor:pointer}
+.kody-esc .k-cur{pointer-events:none;opacity:0;z-index:5}
 .kody-esc .k-bodyw{transform-origin:center bottom}
 .kody-esc .k-hov{animation:k-hov 2.4s ease-in-out infinite}
 .kody-esc .k-hov.slow{animation:k-hov 5s ease-in-out infinite}.kody-esc .k-hov.still{animation:none}
@@ -83,7 +91,7 @@ const SVG = `
 </g></g>
 <g class="k-laptop"><rect x="37" y="77" width="46" height="24" rx="3" fill="#CBD5E1"/><rect x="39" y="79" width="42" height="20" rx="2" fill="#E2E8F0"/><path d="M55 86l-3 3 3 3M65 86l3 3-3 3M61 85l-2 8" fill="none" stroke="#4F46E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle class="k-led" cx="60" cy="81.5" r="0.9" fill="#22C55E"/><path d="M31 101h58l-3 4H34z" fill="#94A3B8"/></g>`;
 
-const BUG = `<svg width="26" height="20" viewBox="0 0 26 20" style="overflow:visible"><text class="k-bzz" x="16" y="-4" font-size="9" fill="#86EFAC" font-family="sans-serif">bzz</text><ellipse class="k-wing" cx="8" cy="6" rx="6" ry="4" fill="#E0F2FE"/><ellipse class="k-wing" cx="18" cy="6" rx="6" ry="4" fill="#E0F2FE"/><path d="M7 11l-5-3M7 15l-5 2M19 11l5-3M19 15l5 2" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="13" cy="13" rx="7" ry="6" fill="#22C55E"/><circle cx="13" cy="6.5" r="3.2" fill="#15803D"/><circle cx="11.8" cy="6" r=".9" fill="#fff"/><circle cx="14.2" cy="6" r=".9" fill="#fff"/><path d="M13 8v11" stroke="#15803D" stroke-width="1"/></svg>`;
+const BUG = `<svg width="26" height="20" viewBox="0 0 26 20"><text class="k-bzz" x="16" y="-4" font-size="9" fill="#86EFAC" font-family="sans-serif">bzz</text><ellipse class="k-wing" cx="8" cy="6" rx="6" ry="4" fill="#E0F2FE"/><ellipse class="k-wing" cx="18" cy="6" rx="6" ry="4" fill="#E0F2FE"/><path d="M7 11l-5-3M7 15l-5 2M19 11l5-3M19 15l5 2" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="13" cy="13" rx="7" ry="6" fill="#22C55E"/><circle cx="13" cy="6.5" r="3.2" fill="#15803D"/><circle cx="11.8" cy="6" r=".9" fill="#fff"/><circle cx="14.2" cy="6" r=".9" fill="#fff"/><path d="M13 8v11" stroke="#15803D" stroke-width="1"/></svg>`;
 const CURSOR = `<svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1v17l4.5-4 3 6.5 3-1.4-3-6.3h6z" fill="#fff" stroke="#101828" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 
 const ACCIONES = {
@@ -173,9 +181,13 @@ const SALUDOS = ['¡Hola! ¿Qué tal?', '¡Ey! ¿Echamos un duelo?', '¡Bienveni
 const MO = { flat: 'M30 52h12', smile: 'M29 51q7 5 14 0', o: 'M34 51q2-3 4 0q-2 3-4 0', small: 'M33 52h6', grin: 'M28 50q8 8 16 0', wavy: 'M29 52q2-2 3.5 0t3.5 0t3.5 0t3.5 0', side: 'M31 52q6 2 10-2', sad: 'M30 54q6-4 12 0' };
 const BR = { mad: 'M23 29l8 2.5M49 29l-8 2.5', up: 'M24 30q4-3 8 0M40 30q4-3 8 0', sad: 'M23 31.5l8-2M49 31.5l-8-2', one: 'M24 30q4-3 8 0M40 31h8' };
 
+let hoja = null;
+
 function estilos() {
-  if (document.getElementById('kody-css')) return;
-  const s = document.createElement('style'); s.id = 'kody-css'; s.textContent = CSS; document.head.appendChild(s);
+  if (hoja) return;
+  hoja = new CSSStyleSheet();
+  hoja.replaceSync(CSS);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
 }
 
 function montar(st, opciones) {
@@ -185,11 +197,11 @@ function montar(st, opciones) {
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   st.classList.add('kody-esc');
   const cont = document.createElement('div');
-  cont.innerHTML = `<div class="k-shadow" style="position:absolute;left:0;top:0;width:60px;height:9px;border-radius:50%;background:rgba(0,0,0,.35);pointer-events:none"></div>
-<div class="k-bug" style="position:absolute;left:0;top:0;width:26px;height:20px;opacity:0;transform-origin:center;transition:opacity .3s;pointer-events:none">${BUG}</div>
-<div class="k-kody" style="position:absolute;left:0;top:0;width:120px;height:120px;z-index:2"><div class="k-say">.</div><div class="k-tilt" style="transform-origin:center center"><div class="k-hov">
-<svg class="k-svg" width="120" height="120" viewBox="0 0 120 120" style="overflow:visible;cursor:pointer" role="img" aria-label="KODY, la mascota de KODELO">${SVG}</svg></div></div></div>
-<div class="k-cur" style="position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:5">${CURSOR}</div>`;
+  cont.innerHTML = `<div class="k-shadow"></div>
+<div class="k-bug">${BUG}</div>
+<div class="k-kody"><div class="k-say">.</div><div class="k-tilt"><div class="k-hov">
+<svg class="k-svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="KODY, la mascota de KODELO">${SVG}</svg></div></div></div>
+<div class="k-cur">${CURSOR}</div>`;
   while (cont.firstChild) st.appendChild(cont.firstChild);
 
   const q = c => st.querySelector('.k-' + c), qa = c => st.querySelectorAll('.k-' + c);
