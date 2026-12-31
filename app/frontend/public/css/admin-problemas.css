@@ -1,0 +1,143 @@
+.at-fila-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.at-fila-campos .ap-opciones {
+  grid-column: 1;
+}
+
+.at-fila-campos .ap-opciones legend {
+  margin-bottom: 6px;
+}
+
+.at-casos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.at-casos__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.at-casos__titulo {
+  margin: 0;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.at-caso {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--d-celda);
+}
+
+.at-caso__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.at-caso__numero {
+  flex: 1;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.at-visibilidad {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 17px;
+  border: 0;
+  background: var(--d-lavanda);
+  color: var(--d-sobre-blanco);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.at-visibilidad--oculto {
+  background: var(--d-hueco);
+  color: #ffffff;
+}
+
+.at-quitar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #f97066;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.at-quitar:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.at-caso__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.at-caso__campos .ap-campo {
+  gap: 6px;
+}
+
+.at-codigo {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  min-height: 84px;
+  resize: vertical;
+  white-space: pre;
+}
+
+@media (max-width: 899px) {
+  .at-fila-campos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .at-fila-campos .ap-opciones {
+    grid-column: 1 / -1;
+  }
+
+  .at-casos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .at-fila-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .at-caso__campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ap-detalle__cabecera .ap-detalle__dato {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 599px) {
+  .ap-filtros #filtro-lenguaje {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}

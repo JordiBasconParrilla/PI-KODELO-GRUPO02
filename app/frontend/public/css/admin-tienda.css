@@ -251,3 +251,9 @@
 .at-acciones .ap-accion--peligro:hover {
   background: none;
 }
+
+.at-fila .ap-fila__nombre,
+.at-fila .ap-fila__dato {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -1,233 +1,312 @@
 import { api } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import {
-  $, h, icono, prepararAdmin, numero, pintarEstadisticas, pintarError, abrirDialogo,
-  prepararCierreDialogos, prepararContadores, confirmar, normalizar,
+  $, h, prepararAdmin, numero, pintarError, prepararPestanas, normalizar,
 } from './admin-comun.js';
 
 const sesion = prepararAdmin(['ADMIN']);
 
-const DIFICULTADES = {
-  FACIL: ['Fácil', 'insignia--ok'],
-  MEDIA: ['Media', 'insignia--aviso'],
-  DIFICIL: ['Difícil', 'insignia--ko'],
-};
+const DIFICULTADES = [['FACIL', 'Fácil'], ['MEDIA', 'Media'], ['DIFICIL', 'Difícil']];
+const ETIQUETA_DIFICULTAD = Object.fromEntries(DIFICULTADES);
+const SIGLAS = { python: 'PY', javascript: 'JS', java: 'JAVA', sql: 'SQL', php: 'PHP' };
 const MAXIMO_CASOS = 20;
 
-let problemas = [];
-let casos = [];
+const estado = {
+  problemas: [],
+  lenguajes: [],
+  lenguaje: '',
+  activo: '',
+  texto: '',
+  seleccionado: null,
+  nuevo: false,
+  casos: [],
+};
 
-function interruptorActivo(problema) {
-  const casilla = h('input', { type: 'checkbox', 'aria-label': `${problema.titulo} disponible en la Arena` });
-  casilla.checked = problema.activo;
-  casilla.addEventListener('change', async () => {
-    casilla.disabled = true;
-    try {
-      await api(`/admin/problemas/${problema.id}/activo`, { metodo: 'PATCH', datos: { activo: casilla.checked } });
-      mostrarToast(casilla.checked ? `«${problema.titulo}» vuelve a salir en la Arena` : `«${problema.titulo}» ya no saldrá en la Arena`, 'ok');
-      await cargar();
-    } catch (error) {
-      casilla.checked = !casilla.checked;
-      casilla.disabled = false;
-      mostrarToast(error.message, 'error');
-    }
-  });
-  return h('label', { clase: 'interruptor' }, casilla, h('span', { clase: 'interruptor__pista', 'aria-hidden': 'true' }), problema.activo ? 'Activo' : 'Desactivado');
+function siglas(nombre) {
+  return SIGLAS[nombre.toLowerCase()] ?? nombre.slice(0, 2).toUpperCase();
 }
 
-function fila(problema) {
-  const [textoDificultad, claseDificultad] = DIFICULTADES[problema.dificultad];
-  return h('tr', { clase: problema.activo ? null : 'fila--apagada' },
-    h('td', {}, h('div', { clase: 'persona__nombre' }, problema.titulo)),
-    h('td', {}, h('span', { clase: 'insignia' }, problema.lenguaje)),
-    h('td', {}, h('span', { clase: `insignia ${claseDificultad}` }, textoDificultad)),
-    h('td', { clase: 'numero' }, `${problema.visibles} ${problema.visibles === 1 ? 'visible' : 'visibles'} · ${problema.ocultos} ${problema.ocultos === 1 ? 'oculto' : 'ocultos'}`),
-    h('td', { clase: 'numero' }, numero(problema.duelos)),
-    h('td', {}, interruptorActivo(problema)),
-    h('td', { clase: 'acciones-fila' },
-      h('button', { clase: 'accion-fila accion-fila--icono', type: 'button', 'aria-label': `Editar ${problema.titulo}`, title: 'Editar', alClick: () => editar(problema) }, icono('editar')),
-      h('button', { clase: 'accion-fila accion-fila--icono accion-fila--peligro', type: 'button', 'aria-label': `Eliminar ${problema.titulo}`, title: 'Eliminar', alClick: () => eliminar(problema) }, icono('papelera'))
-    )
-  );
+function nombreLenguaje(id) {
+  return estado.lenguajes.find((l) => l.id === id)?.nombre ?? '';
 }
 
-function pintarTabla() {
-  const texto = normalizar($('buscar').value.trim());
-  const lenguaje = $('filtro-lenguaje').value;
-  const dificultad = $('filtro-dificultad').value;
-  const visibles = problemas.filter((p) =>
+function chipVigente(activo) {
+  return h('span', { clase: `ap-chip ${activo ? 'ap-chip--ok' : 'at-chip--retirado'}` }, activo ? 'Activo' : 'Desactivado');
+}
+
+function filasFiltradas() {
+  const texto = normalizar(estado.texto.trim());
+  return estado.problemas.filter((p) =>
     (!texto || normalizar(p.titulo).includes(texto))
-    && (!lenguaje || String(p.lenguaje_id) === lenguaje)
-    && (!dificultad || p.dificultad === dificultad)
+    && (!estado.lenguaje || String(p.lenguaje_id) === estado.lenguaje)
+    && (!estado.activo || String(Number(p.activo)) === estado.activo)
   );
+}
+
+function pintarLista() {
+  const visibles = filasFiltradas();
+  $('conteo').textContent = `${visibles.length} ${visibles.length === 1 ? 'problema' : 'problemas'}`;
   if (!visibles.length) {
-    $('tabla').replaceChildren(h('div', { clase: 'estado-admin' }, 'No hay ningún problema con esos filtros.'));
+    $('tabla').replaceChildren(h('p', { clase: 'ap-vacio' }, 'No hay ningún problema con esos filtros.'));
     return;
   }
-  const cabecera = ['Problema', 'Lenguaje', 'Dificultad', 'Casos de prueba', 'Duelos', 'Arena', ''];
-  $('tabla').replaceChildren(
-    h('table', { clase: 'tabla-admin' },
-      h('caption', { clase: 'oculto-accesible' }, 'Problemas de la Arena'),
-      h('thead', {}, h('tr', {}, cabecera.map((titulo, i) =>
-        h('th', { scope: 'col', clase: i === 3 || i === 4 ? 'numero' : null }, titulo || h('span', { clase: 'oculto-accesible' }, 'Acciones'))
-      ))),
-      h('tbody', {}, visibles.map(fila))
-    )
-  );
-}
-
-async function cargar() {
-  try {
-    const datos = await api('/admin/problemas');
-    problemas = datos.problemas;
-    pintarEstadisticas($('estadisticas'), [
-      ['Activos en la Arena', datos.resumen.activos, 'ok'],
-      ['Desactivados', datos.resumen.desactivados],
-      ['Casos de prueba', datos.resumen.casos, 'acento'],
-      ['Duelos jugados', datos.resumen.duelos],
-    ]);
-    pintarTabla();
-  } catch (error) {
-    pintarError($('tabla'), error.message, cargar);
-  }
-}
-
-function areaCaso(indice, campo, etiqueta) {
-  const id = `caso-${indice}-${campo}`;
-  const area = h('textarea', { clase: 'campo__entrada campo__entrada--codigo', id, rows: 3, spellcheck: 'false', maxlength: 10000 });
-  area.value = casos[indice][campo];
-  area.addEventListener('input', () => {
-    casos[indice][campo] = area.value;
-  });
-  return h('div', { clase: 'campo' }, h('label', { clase: 'campo__etiqueta', for: id }, etiqueta), area);
-}
-
-function pintarCasos() {
-  $('casos').replaceChildren(...casos.map((caso, indice) => {
-    const oculto = h('input', { type: 'checkbox' });
-    oculto.checked = caso.oculto;
-    oculto.addEventListener('change', () => {
-      caso.oculto = oculto.checked;
-    });
-    return h('div', { clase: 'caso' },
-      h('div', { clase: 'caso__cabecera' },
-        h('span', { clase: 'caso__numero' }, `Caso ${indice + 1}`),
-        h('label', { clase: 'interruptor' }, oculto, h('span', { clase: 'interruptor__pista', 'aria-hidden': 'true' }), 'Oculto'),
-        h('button', {
-          clase: 'accion-fila accion-fila--icono accion-fila--peligro',
-          type: 'button',
-          'aria-label': `Quitar el caso ${indice + 1}`,
-          title: 'Quitar caso',
-          disabled: casos.length === 1,
-          alClick: () => {
-            casos.splice(indice, 1);
-            pintarCasos();
-          },
-        }, icono('papelera'))
-      ),
-      h('div', { clase: 'caso__campos' }, areaCaso(indice, 'entrada', 'Entrada'), areaCaso(indice, 'salida', 'Salida esperada'))
+  $('tabla').replaceChildren(...visibles.map((problema) => {
+    const casos = problema.visibles + problema.ocultos;
+    return h('button', {
+      clase: 'ap-fila at-fila',
+      type: 'button',
+      'aria-pressed': String(!estado.nuevo && estado.seleccionado?.id === problema.id),
+      alClick: () => seleccionar(problema),
+    },
+      h('span', { clase: 'ap-fila__inicial', 'aria-hidden': 'true' }, siglas(problema.lenguaje)),
+      h('span', { clase: 'ap-fila__texto' },
+        h('span', { clase: 'ap-fila__nombre' }, problema.titulo),
+        h('span', { clase: 'ap-fila__dato' }, `${ETIQUETA_DIFICULTAD[problema.dificultad]}, ${casos} ${casos === 1 ? 'caso' : 'casos'}`)),
+      chipVigente(problema.activo)
     );
   }));
-  $('anadir-caso').disabled = casos.length >= MAXIMO_CASOS;
 }
 
-async function abrirFormulario(problema) {
-  let detalle = null;
-  if (problema) {
-    try {
-      detalle = await api(`/admin/problemas/${problema.id}`);
-    } catch (error) {
-      mostrarToast(error.message, 'error');
-      return;
-    }
+function grupoOpciones(nombre, titulo, opciones, marcado) {
+  return h('fieldset', { clase: 'ap-opciones' },
+    h('legend', {}, titulo),
+    opciones.map(([valor, texto]) =>
+      h('label', { clase: 'ap-opcion' },
+        h('input', { type: 'radio', name: nombre, value: String(valor), checked: String(valor) === String(marcado) }),
+        h('span', {}, texto))));
+}
+
+function campoTexto(etiqueta, { multilinea = false, contadorMaximo, ...atributos }) {
+  const contador = h('span', { clase: 'ap-contador' }, `${(atributos.value ?? '').length} / ${contadorMaximo}`);
+  const entrada = multilinea ? h('textarea', { ...atributos, rows: '5' }) : h('input', atributos);
+  entrada.value = atributos.value ?? '';
+  entrada.addEventListener('input', () => { contador.textContent = `${entrada.value.length} / ${contadorMaximo}`; });
+  return h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, etiqueta), entrada, contador);
+}
+
+function pintarCasos(contenedor, error) {
+  const bloques = estado.casos.map((caso, indice) => {
+    const entrada = h('textarea', { clase: 'at-codigo', name: `entrada-${indice}`, rows: '3', spellcheck: 'false', maxlength: '10000', 'aria-label': `Entrada del caso ${indice + 1}` });
+    entrada.value = caso.entrada;
+    entrada.addEventListener('input', () => { caso.entrada = entrada.value; });
+    const salida = h('textarea', { clase: 'at-codigo', name: `salida-${indice}`, rows: '3', spellcheck: 'false', maxlength: '10000', 'aria-label': `Salida del caso ${indice + 1}` });
+    salida.value = caso.salida;
+    salida.addEventListener('input', () => { caso.salida = salida.value; });
+    const visibilidad = h('button', {
+      clase: `at-visibilidad ${caso.oculto ? 'at-visibilidad--oculto' : ''}`,
+      type: 'button',
+      'aria-pressed': String(!caso.oculto),
+      alClick: () => {
+        caso.oculto = !caso.oculto;
+        pintarCasos(contenedor, error);
+      },
+    }, caso.oculto ? 'Oculto' : 'Visible');
+    const quitar = h('button', {
+      clase: 'at-quitar',
+      type: 'button',
+      'aria-label': `Quitar el caso ${indice + 1}`,
+      title: 'Quitar caso',
+      disabled: estado.casos.length === 1,
+      alClick: () => {
+        estado.casos.splice(indice, 1);
+        pintarCasos(contenedor, error);
+      },
+    }, '×');
+    return h('div', { clase: 'at-caso' },
+      h('div', { clase: 'at-caso__cabecera' }, h('span', { clase: 'at-caso__numero' }, `Caso ${indice + 1}`), visibilidad, quitar),
+      h('div', { clase: 'at-caso__campos' },
+        h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Entrada'), entrada),
+        h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Salida'), salida)));
+  });
+  contenedor.replaceChildren(...bloques);
+}
+
+function pintarFormulario(detalle) {
+  const error = h('p', { clase: 'ap-error', role: 'alert' });
+  const titulo = campoTexto('Título', { name: 'titulo', maxlength: '120', autocomplete: 'off', contadorMaximo: 120, value: detalle?.titulo ?? '' });
+  const lenguajes = grupoOpciones('lenguaje', 'Lenguaje', estado.lenguajes.map((l) => [l.id, l.nombre]), detalle?.lenguaje_id ?? estado.lenguaje ?? estado.lenguajes[0]?.id);
+  const dificultad = grupoOpciones('dificultad', 'Dificultad', DIFICULTADES, detalle?.dificultad ?? 'FACIL');
+  const tiempo = h('input', { name: 'tiempo', type: 'number', min: '100', max: '10000', step: '100', inputmode: 'numeric', value: String(detalle?.limite_tiempo_ms ?? 2000) });
+  const memoria = h('input', { name: 'memoria', type: 'number', min: '16', max: '1024', step: '16', inputmode: 'numeric', value: String(detalle?.limite_memoria_mb ?? 256) });
+  const enunciado = campoTexto('Enunciado', { name: 'enunciado', maxlength: '5000', multilinea: true, contadorMaximo: 5000, value: detalle?.enunciado ?? '' });
+  const activo = h('input', { type: 'checkbox', name: 'activo' });
+  activo.checked = detalle?.activo ?? true;
+  const casosContenedor = h('div', { clase: 'at-casos' });
+  const anadir = h('button', {
+    clase: 'ap-accion',
+    type: 'button',
+    alClick: () => {
+      estado.casos.push({ entrada: '', salida: '', oculto: true });
+      pintarCasos(casosContenedor, error);
+      casosContenedor.querySelector('.at-caso:last-child textarea')?.focus();
+    },
+  }, 'Añadir caso');
+  const boton = h('button', { clase: 'ap-boton', type: 'submit' }, detalle ? 'Guardar' : 'Crear problema');
+  const acciones = h('div', { clase: 'at-acciones' });
+  if (detalle) {
+    acciones.append(h('button', { clase: 'ap-accion ap-accion--peligro', type: 'button', alClick: () => pedirEliminar(detalle, acciones, error) }, 'Eliminar'));
   }
-  $('dialogo-problema-titulo').textContent = detalle ? `Editar «${detalle.titulo}»` : 'Nuevo problema';
-  abrirDialogo($('dialogo-problema'), {
-    alAbrir: () => {
-      $('problema-titulo').value = detalle?.titulo ?? '';
-      $('problema-lenguaje').value = detalle?.lenguaje_id ?? $('filtro-lenguaje').value ?? '';
-      if (!$('problema-lenguaje').value) {
-        $('problema-lenguaje').selectedIndex = 0;
+  acciones.append(h('label', { clase: 'at-toggle' }, activo, h('span', { clase: 'at-toggle__pista', 'aria-hidden': 'true' }), h('span', {}, 'En la Arena')), boton);
+
+  pintarCasos(casosContenedor, error);
+
+  const formulario = h('form', {
+    clase: 'at-form',
+    novalidate: true,
+    alSubmit: async (evento) => {
+      evento.preventDefault();
+      error.textContent = '';
+      boton.disabled = true;
+      try {
+        await guardar(formulario, detalle);
+      } catch (fallo) {
+        error.textContent = fallo.message;
+        boton.disabled = false;
       }
-      $('problema-dificultad').value = detalle?.dificultad ?? 'FACIL';
-      $('problema-tiempo').value = detalle?.limite_tiempo_ms ?? 2000;
-      $('problema-memoria').value = detalle?.limite_memoria_mb ?? 256;
-      $('problema-enunciado').value = detalle?.enunciado ?? '';
-      $('problema-activo').checked = detalle?.activo ?? true;
-      casos = detalle
-        ? detalle.casos.map((c) => ({ entrada: c.entrada, salida: c.salida_esperada, oculto: c.oculto }))
-        : [{ entrada: '', salida: '', oculto: false }, { entrada: '', salida: '', oculto: true }];
-      pintarCasos();
     },
-    alEnviar: async () => {
-      const datos = {
-        titulo: $('problema-titulo').value,
-        lenguajeId: Number($('problema-lenguaje').value),
-        dificultad: $('problema-dificultad').value,
-        limiteTiempoMs: Number($('problema-tiempo').value),
-        limiteMemoriaMb: Number($('problema-memoria').value),
-        enunciado: $('problema-enunciado').value,
-        activo: $('problema-activo').checked,
-        casos,
-      };
-      if (detalle) {
-        await api(`/admin/problemas/${detalle.id}`, { metodo: 'PUT', datos });
-        mostrarToast(`«${datos.titulo.trim()}» actualizado`, 'ok');
-      } else {
-        await api('/admin/problemas', { metodo: 'POST', datos });
-        mostrarToast(`«${datos.titulo.trim()}» creado`, 'ok');
-      }
-      await cargar();
-    },
-  });
+  },
+    titulo,
+    lenguajes,
+    h('div', { clase: 'at-fila-campos' },
+      dificultad,
+      h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Tiempo máx. (ms)'), tiempo),
+      h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Memoria (MB)'), memoria)),
+    enunciado,
+    h('div', { clase: 'at-casos__cabecera' }, h('h3', { clase: 'at-casos__titulo' }, 'Casos de prueba'), anadir),
+    h('p', { clase: 'ap-aviso' }, 'Los casos visibles se muestran como ejemplo al jugador. Los ocultos solo los usa el juez al corregir.'),
+    casosContenedor,
+    error,
+    acciones
+  );
+  return formulario;
 }
 
-function editar(problema) {
-  abrirFormulario(problema);
-}
-
-async function eliminar(problema) {
-  const seguro = await confirmar({
-    titulo: `¿Eliminar «${problema.titulo}»?`,
-    mensaje: problema.duelos > 0
-      ? `Ya se ha jugado en ${problema.duelos === 1 ? '1 duelo' : `${problema.duelos} duelos`}, así que no se puede borrar sin romper el historial. Desactívalo en su lugar.`
-      : 'Se borrarán también sus casos de prueba. Esta acción no se puede deshacer.',
-  });
-  if (!seguro) {
+function pintarDetalle(detalle) {
+  const contenedor = $('detalle');
+  if (!detalle && !estado.nuevo) {
+    contenedor.replaceChildren(h('p', { clase: 'ap-vacio' }, 'Elige un problema de la lista o crea uno nuevo.'));
     return;
   }
+  const cabecera = h('header', { clase: 'ap-detalle__cabecera' },
+    h('div', {}, h('h3', { clase: 'ap-detalle__nombre' }, detalle ? 'Editar problema' : 'Nuevo problema')),
+    detalle ? h('span', { clase: 'ap-detalle__dato' }, `${numero(detalle.duelos ?? 0)} ${detalle.duelos === 1 ? 'duelo' : 'duelos'}`) : null
+  );
+  contenedor.replaceChildren(cabecera, pintarFormulario(detalle));
+}
+
+function pedirEliminar(detalle, acciones, error) {
+  const mensaje = detalle.duelos > 0
+    ? `Ya se ha jugado en ${detalle.duelos === 1 ? '1 duelo' : `${detalle.duelos} duelos`}, así que no se puede borrar sin romper el historial. Desactívalo en su lugar.`
+    : 'Se borrarán también sus casos de prueba. Esta acción no se puede deshacer.';
+  acciones.replaceChildren(
+    h('p', { clase: 'at-confirmar' }, mensaje),
+    h('button', { clase: 'ap-accion', type: 'button', alClick: () => seleccionarId(detalle.id) }, 'Cancelar'),
+    h('button', { clase: 'ap-boton ap-boton--peligro', type: 'button', alClick: () => eliminar(detalle, error) }, 'Eliminar')
+  );
+}
+
+async function guardar(formulario, detalle) {
+  const datos = {
+    titulo: formulario.titulo.value,
+    lenguajeId: Number(formulario.lenguaje.value),
+    dificultad: formulario.dificultad.value,
+    limiteTiempoMs: Number(formulario.tiempo.value),
+    limiteMemoriaMb: Number(formulario.memoria.value),
+    enunciado: formulario.enunciado.value,
+    activo: formulario.activo.checked,
+    casos: estado.casos,
+  };
+  if (detalle) {
+    await api(`/admin/problemas/${detalle.id}`, { metodo: 'PUT', datos });
+    mostrarToast(`«${datos.titulo.trim()}» actualizado`, 'ok');
+    await cargar(detalle.id);
+  } else {
+    const creado = await api('/admin/problemas', { metodo: 'POST', datos });
+    mostrarToast(`«${datos.titulo.trim()}» creado`, 'ok');
+    await cargar(creado?.id);
+  }
+}
+
+async function eliminar(detalle, error) {
   try {
-    await api(`/admin/problemas/${problema.id}`, { metodo: 'DELETE' });
-    mostrarToast(`«${problema.titulo}» eliminado`, 'ok');
+    await api(`/admin/problemas/${detalle.id}`, { metodo: 'DELETE' });
+    mostrarToast(`«${detalle.titulo}» eliminado`, 'ok');
+    estado.seleccionado = null;
+    estado.nuevo = false;
     await cargar();
+  } catch (fallo) {
+    error.textContent = fallo.message;
+  }
+}
+
+async function seleccionarId(id) {
+  const problema = estado.problemas.find((p) => p.id === id);
+  if (problema) {
+    seleccionar(problema);
+  }
+}
+
+async function seleccionar(problema) {
+  estado.seleccionado = problema;
+  estado.nuevo = false;
+  pintarLista();
+  $('detalle').replaceChildren(h('p', { clase: 'ap-vacio' }, 'Cargando problema…'));
+  try {
+    const detalle = await api(`/admin/problemas/${problema.id}`);
+    estado.casos = detalle.casos.map((c) => ({ entrada: c.entrada, salida: c.salida_esperada, oculto: c.oculto }));
+    pintarDetalle(detalle);
+  } catch (fallo) {
+    mostrarToast(fallo.message, 'error');
+    pintarDetalle(null);
+  }
+}
+
+function abrirNuevo() {
+  estado.nuevo = true;
+  estado.seleccionado = null;
+  estado.casos = [{ entrada: '', salida: '', oculto: false }, { entrada: '', salida: '', oculto: true }];
+  pintarLista();
+  pintarDetalle(null);
+}
+
+async function cargar(idSeleccionar) {
+  try {
+    const datos = await api('/admin/problemas');
+    estado.problemas = datos.problemas;
+    $('estadisticas').replaceChildren(...[
+      ['Activos en la Arena', datos.resumen.activos],
+      ['Desactivados', datos.resumen.desactivados],
+      ['Casos de prueba', datos.resumen.casos],
+      ['Duelos jugados', datos.resumen.duelos],
+    ].map(([etiqueta, valor]) => h('div', {}, h('p', { clase: 'd-tarjeta-oscura__titulo' }, etiqueta), h('p', { clase: 'd-cifra__valor' }, numero(valor)))));
+    pintarLista();
+    const buscado = idSeleccionar ?? estado.seleccionado?.id;
+    const problema = buscado ? estado.problemas.find((p) => p.id === buscado) : null;
+    if (problema) {
+      await seleccionar(problema);
+    } else if (!estado.nuevo) {
+      estado.seleccionado = null;
+      pintarDetalle(null);
+    }
   } catch (error) {
-    mostrarToast(error.message, 'error');
+    pintarError($('tabla'), error.message, () => cargar());
   }
 }
 
 async function cargarLenguajes() {
   try {
-    const lenguajes = await api('/lenguajes');
-    const opciones = () => lenguajes.map((l) => h('option', { value: l.id }, l.nombre));
-    $('filtro-lenguaje').append(...opciones());
-    $('problema-lenguaje').replaceChildren(...opciones());
+    estado.lenguajes = await api('/lenguajes');
+    $('filtro-lenguaje').append(...estado.lenguajes.map((l) =>
+      h('button', { clase: 'ap-pildora', type: 'button', 'data-valor': String(l.id), 'aria-pressed': 'false' }, l.nombre)));
+    prepararPestanas($('filtro-lenguaje'), (valor) => { estado.lenguaje = valor; pintarLista(); });
   } catch {
     mostrarToast('No se han podido cargar los lenguajes', 'error');
   }
 }
 
 if (sesion) {
-  prepararCierreDialogos();
-  prepararContadores();
-  $('anadir-caso').addEventListener('click', () => {
-    casos.push({ entrada: '', salida: '', oculto: true });
-    pintarCasos();
-    $(`caso-${casos.length - 1}-entrada`).focus();
-  });
-  $('boton-nuevo').addEventListener('click', () => abrirFormulario(null));
-  $('buscar').addEventListener('input', pintarTabla);
-  $('filtro-lenguaje').addEventListener('change', pintarTabla);
-  $('filtro-dificultad').addEventListener('change', pintarTabla);
-  cargarLenguajes();
-  cargar();
+  prepararPestanas($('filtro-estado'), (valor) => { estado.activo = valor; pintarLista(); });
+  $('buscar').addEventListener('input', (evento) => { estado.texto = evento.target.value; pintarLista(); });
+  $('boton-nuevo').addEventListener('click', abrirNuevo);
+  cargarLenguajes().then(() => cargar());
 }

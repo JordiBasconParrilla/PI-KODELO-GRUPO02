@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestión de problemas · KODELO</title>
+  <title>Problemas · KODELO</title>
   <link rel="icon" href="/img/kody.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
-  <link rel="stylesheet" href="/css/admin.css">
-  <link rel="stylesheet" href="/css/admin-consultas.css">
+  <link rel="stylesheet" href="/css/admin-pagina.css">
+  <link rel="stylesheet" href="/css/admin-tienda.css">
+  <link rel="stylesheet" href="/css/admin-problemas.css">
   <script type="module" src="/js/admin-problemas.js"></script>
 </head>
 <body>
@@ -35,107 +36,73 @@
       </nav>
 
       <div class="d-acciones">
-        <span class="rol-actual" id="rol-actual">—</span>
-        <span class="avatar-inicial" id="avatar" aria-hidden="true">?</span>
         <a class="d-boton ac-volver" href="/inicio"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Volver al juego</a>
       </div>
     </header>
 
-    <main class="d-principal">
+    <main class="d-principal" aria-busy="true">
       <div class="d-titulo-fila">
         <h1 class="d-titulo">Problemas</h1>
         <div class="d-saludo">
           <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
-          <p class="d-bocadillo"><span role="status">Los retos de la Arena y sus casos de prueba</span></p>
+          <p class="d-bocadillo"><span role="status">Los retos de la Arena, a punto.</span></p>
         </div>
       </div>
 
-      <section class="estadisticas-admin" id="estadisticas" aria-label="Resumen"></section>
+      <div class="ap-resumen">
+        <section class="d-tarjeta-oscura" aria-label="Resumen de problemas">
+          <div class="d-cifras" id="estadisticas"></div>
+        </section>
+        <section class="d-tarjeta-oscura at-nuevo" aria-labelledby="titulo-nuevo">
+          <div class="at-nuevo__texto">
+            <p class="d-tarjeta-oscura__titulo" id="titulo-nuevo">Nuevo problema</p>
+            <p class="at-nuevo__ayuda">Enunciado, límites y casos de prueba para la Arena.</p>
+            <button class="ap-boton at-nuevo__boton" type="button" id="boton-nuevo">Crear</button>
+          </div>
+          <span class="at-nuevo__mas" aria-hidden="true">+</span>
+        </section>
+      </div>
 
-      <div class="herramientas">
-        <label class="herramientas__buscar">
+      <div class="ap-filtros">
+        <div class="ap-pildoras" role="group" aria-label="Filtrar por lenguaje" id="filtro-lenguaje">
+          <button class="ap-pildora" type="button" data-valor="" aria-pressed="true">Todos</button>
+        </div>
+        <label class="ap-buscar">
           <span class="oculto-accesible">Buscar problema</span>
-          <span class="icono icono--buscar" aria-hidden="true"></span>
-          <input class="campo__entrada" type="search" id="buscar" placeholder="Buscar problema" autocomplete="off">
+          <input class="ap-buscar__campo" type="search" id="buscar" placeholder="Buscar problema" autocomplete="off">
         </label>
-        <label>
-          <span class="oculto-accesible">Filtrar por lenguaje</span>
-          <select class="campo__entrada" id="filtro-lenguaje"><option value="">Todos los lenguajes</option></select>
-        </label>
-        <label>
-          <span class="oculto-accesible">Filtrar por dificultad</span>
-          <select class="campo__entrada" id="filtro-dificultad"><option value="">Todas las dificultades</option><option value="FACIL">Fácil</option><option value="MEDIA">Media</option><option value="DIFICIL">Difícil</option></select>
-        </label>
-        <button class="boton boton--principal boton--pequeno herramientas__nuevo" type="button" id="boton-nuevo"><span class="icono icono--mas" aria-hidden="true"></span>Nuevo problema</button>
       </div>
 
-      <div class="tabla-contenedor" id="tabla" aria-live="polite">
-        <div class="estado-admin estado-admin--carga">Cargando problemas…</div>
-      </div>
+      <section class="d-panel ap-panel" aria-labelledby="titulo-problemas">
+        <div class="d-panel__capa">
+          <div class="d-panel__fila-capa">
+            <span class="d-panel__blanco d-panel__blanco--izq"></span>
+            <div class="d-panel__hueco">
+              <span class="d-panel__curva d-panel__curva--izq" aria-hidden="true"></span>
+              <span class="d-panel__curva d-panel__curva--der" aria-hidden="true"></span>
+              <div class="d-pestanas ap-pestanas" role="group" aria-label="Filtrar por estado" id="filtro-estado">
+                <span class="d-pestanas__activa" aria-hidden="true"></span>
+                <button class="d-pestana" type="button" data-valor="" aria-pressed="true"><span class="d-pestana__texto">Todos</span></button>
+                <button class="d-pestana" type="button" data-valor="1" aria-pressed="false"><span class="d-pestana__texto">Activos</span></button>
+                <button class="d-pestana" type="button" data-valor="0" aria-pressed="false"><span class="d-pestana__texto">Desactivados</span></button>
+              </div>
+            </div>
+            <span class="d-panel__blanco d-panel__blanco--der"></span>
+          </div>
+          <div class="d-panel__base"></div>
+        </div>
+        <header class="d-panel__cabecera">
+          <h2 class="d-panel__titulo" id="titulo-problemas">Problemas</h2>
+          <span class="ap-conteo" id="conteo"></span>
+        </header>
+        <div class="d-panel__cuerpo ap-cuerpo">
+          <div class="ap-lista" id="tabla" aria-live="polite">
+            <p class="ap-vacio">Cargando problemas…</p>
+          </div>
+          <article class="ap-detalle" id="detalle" aria-live="polite"></article>
+        </div>
+      </section>
     </main>
   </div>
-  <dialog class="dialogo dialogo--ancho" id="dialogo-problema" aria-labelledby="dialogo-problema-titulo">
-    <form novalidate>
-      <div class="dialogo__cabecera">
-        <h2 class="dialogo__titulo" id="dialogo-problema-titulo">Nuevo problema</h2>
-      </div>
-      <div class="dialogo__cuerpo">
-        <div class="campo">
-          <label class="campo__etiqueta" for="problema-titulo">Título</label>
-          <input class="campo__entrada" id="problema-titulo" name="problema-titulo" maxlength="120" autocomplete="off" autofocus>
-          <span class="campo__contador" data-contador="problema-titulo">0 / 120</span>
-        </div>
-        <div class="fila-campos">
-          <div class="campo">
-            <label class="campo__etiqueta" for="problema-lenguaje">Lenguaje</label>
-            <select class="campo__entrada" id="problema-lenguaje"></select>
-          </div>
-          <div class="campo">
-            <label class="campo__etiqueta" for="problema-dificultad">Dificultad</label>
-            <select class="campo__entrada" id="problema-dificultad"><option value="FACIL">Fácil</option><option value="MEDIA">Media</option><option value="DIFICIL">Difícil</option></select>
-          </div>
-          <div class="campo">
-            <label class="campo__etiqueta" for="problema-tiempo">Tiempo máx. (ms)</label>
-            <input class="campo__entrada" id="problema-tiempo" type="number" min="100" max="10000" step="100" inputmode="numeric">
-          </div>
-          <div class="campo">
-            <label class="campo__etiqueta" for="problema-memoria">Memoria máx. (MB)</label>
-            <input class="campo__entrada" id="problema-memoria" type="number" min="16" max="1024" step="16" inputmode="numeric">
-          </div>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="problema-enunciado">Enunciado</label>
-          <textarea class="campo__entrada" id="problema-enunciado" name="problema-enunciado" maxlength="5000" rows="3" rows="6"></textarea>
-          <span class="campo__contador" data-contador="problema-enunciado">0 / 5000</span>
-        </div>
-        <label class="interruptor"><input type="checkbox" id="problema-activo"><span class="interruptor__pista" aria-hidden="true"></span>Disponible en la Arena</label>
-        <section class="casos" aria-labelledby="casos-titulo">
-          <div class="casos__cabecera">
-            <h3 class="casos__titulo" id="casos-titulo">Casos de prueba</h3>
-            <button class="boton boton--secundario boton--pequeno" type="button" id="anadir-caso"><span class="icono icono--mas" aria-hidden="true"></span>Añadir caso</button>
-          </div>
-          <p class="campo__ayuda">Los casos visibles se muestran como ejemplo al jugador. Los ocultos solo los usa el juez al corregir.</p>
-          <div class="casos" id="casos"></div>
-        </section>
-        <p class="aviso aviso--error dialogo__error" role="alert" hidden></p>
-      </div>
-      <div class="dialogo__pie">
-        <button class="boton boton--secundario boton--pequeno" type="button" data-cerrar>Cancelar</button>
-        <button class="boton boton--principal boton--pequeno" type="submit">Guardar problema</button>
-      </div>
-    </form>
-  </dialog>
-  <dialog class="dialogo" id="dialogo-confirmar" aria-labelledby="confirmar-titulo">
-    <form method="dialog">
-      <div class="dialogo__cabecera">
-        <h2 class="dialogo__titulo" id="confirmar-titulo"></h2>
-        <p class="dialogo__texto"></p>
-      </div>
-      <div class="dialogo__pie">
-        <button class="boton boton--secundario boton--pequeno" value="no">Cancelar</button>
-        <button class="boton boton--pequeno boton--peligro" type="submit" value="si">Eliminar</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>
