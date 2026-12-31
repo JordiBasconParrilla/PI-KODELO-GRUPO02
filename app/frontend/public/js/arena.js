@@ -295,7 +295,7 @@ function mostrarError(mensaje) {
   const caja = document.createElement('div');
   caja.className = 'arena__error';
   const kody = document.createElement('img');
-  kody.src = '/img/kody.svg';
+  kody.src = '/img/kody-grande.svg';
   kody.width = 88;
   kody.height = 88;
   kody.alt = '';

@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
   <link rel="stylesheet" href="/css/admin-pagina.css">
-  <link rel="stylesheet" href="/css/admin-tienda.css">
   <script type="module" src="/js/admin-tienda.js"></script>
 </head>
 <body>
@@ -35,7 +34,7 @@
       </nav>
 
       <div class="d-acciones">
-        <a class="d-boton ac-volver" href="/inicio"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>Volver al juego</a>
+        <a class="d-boton ac-volver" href="/inicio" aria-label="Volver al juego"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg><span>Volver<span class="ac-volver__resto"> al juego</span></span></a>
       </div>
     </header>
 
@@ -43,22 +42,22 @@
       <div class="d-titulo-fila">
         <h1 class="d-titulo">Tienda</h1>
         <div class="d-saludo">
-          <img class="d-kody" src="/img/kody.svg" width="60" height="60" alt="">
+          <img class="d-kody" src="/img/kody-grande.svg" width="60" height="60" alt="">
           <p class="d-bocadillo"><span role="status">Tú decides qué está a la venta.</span></p>
         </div>
       </div>
 
-      <div class="ap-resumen">
+      <div class="ap-resumen ap-resumen--crear">
         <section class="d-tarjeta-oscura" aria-label="Resumen de la tienda">
           <div class="d-cifras" id="estadisticas"></div>
         </section>
-        <section class="d-tarjeta-oscura at-nuevo" aria-labelledby="titulo-nuevo">
-          <div class="at-nuevo__texto">
-            <p class="d-tarjeta-oscura__titulo" id="titulo-nuevo">Nuevo producto</p>
-            <p class="at-nuevo__ayuda">Se verá en la tienda en cuanto lo pongas a la venta.</p>
-            <button class="ap-boton at-nuevo__boton" type="button" id="boton-nuevo">Crear</button>
+        <section class="d-tarjeta-oscura ap-crear" aria-labelledby="titulo-nuevo">
+          <div class="ap-crear__texto">
+            <h2 class="ap-crear__titulo" id="titulo-nuevo">Nuevo producto</h2>
+            <p class="ap-crear__ayuda">Se verá en la tienda en cuanto lo pongas a la venta.</p>
+            <button class="ap-boton ap-boton--blanco" type="button" id="boton-nuevo">Crear</button>
           </div>
-          <span class="at-nuevo__mas" aria-hidden="true">+</span>
+          <span class="ap-crear__mas" aria-hidden="true"><i><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M10 3v14M3 10h14"></path></svg></i></span>
         </section>
       </div>
 
@@ -72,6 +71,7 @@
         </div>
         <label class="ap-buscar">
           <span class="oculto-accesible">Buscar producto</span>
+          <span class="icono icono--buscar" aria-hidden="true"></span>
           <input class="ap-buscar__campo" type="search" id="buscar" placeholder="Buscar producto" autocomplete="off">
         </label>
       </div>
@@ -98,7 +98,7 @@
           <h2 class="d-panel__titulo" id="titulo-productos">Productos</h2>
           <span class="ap-conteo" id="conteo"></span>
         </header>
-        <div class="d-panel__cuerpo ap-cuerpo">
+        <div class="ap-cuerpo">
           <div class="ap-lista" id="tabla" aria-live="polite">
             <p class="ap-vacio">Cargando productos…</p>
           </div>

@@ -26,18 +26,14 @@ function siglas(nombre) {
   return SIGLAS[nombre.toLowerCase()] ?? nombre.slice(0, 2).toUpperCase();
 }
 
-function nombreLenguaje(id) {
-  return estado.lenguajes.find((l) => l.id === id)?.nombre ?? '';
-}
-
 function chipVigente(activo) {
-  return h('span', { clase: `ap-chip ${activo ? 'ap-chip--ok' : 'at-chip--retirado'}` }, activo ? 'Activo' : 'Desactivado');
+  return h('span', { clase: `ap-chip${activo ? ' ap-chip--ok' : ''}` }, activo ? 'Activo' : 'Desactivado');
 }
 
 function filasFiltradas() {
   const texto = normalizar(estado.texto.trim());
   return estado.problemas.filter((p) =>
-    (!texto || normalizar(p.titulo).includes(texto))
+    (!texto || normalizar(`${p.titulo} ${ETIQUETA_DIFICULTAD[p.dificultad]}`).includes(texto))
     && (!estado.lenguaje || String(p.lenguaje_id) === estado.lenguaje)
     && (!estado.activo || String(Number(p.activo)) === estado.activo)
   );
@@ -53,12 +49,12 @@ function pintarLista() {
   $('tabla').replaceChildren(...visibles.map((problema) => {
     const casos = problema.visibles + problema.ocultos;
     return h('button', {
-      clase: 'ap-fila at-fila',
+      clase: 'ap-fila ap-fila--problema',
       type: 'button',
       'aria-pressed': String(!estado.nuevo && estado.seleccionado?.id === problema.id),
       alClick: () => seleccionar(problema),
     },
-      h('span', { clase: 'ap-fila__inicial', 'aria-hidden': 'true' }, siglas(problema.lenguaje)),
+      h('span', { clase: 'ap-siglas', 'aria-hidden': 'true' }, siglas(problema.lenguaje)),
       h('span', { clase: 'ap-fila__texto' },
         h('span', { clase: 'ap-fila__nombre' }, problema.titulo),
         h('span', { clase: 'ap-fila__dato' }, `${ETIQUETA_DIFICULTAD[problema.dificultad]}, ${casos} ${casos === 1 ? 'caso' : 'casos'}`)),
@@ -76,82 +72,76 @@ function grupoOpciones(nombre, titulo, opciones, marcado) {
         h('span', {}, texto))));
 }
 
-function campoTexto(etiqueta, { multilinea = false, contadorMaximo, ...atributos }) {
-  const contador = h('span', { clase: 'ap-contador' }, `${(atributos.value ?? '').length} / ${contadorMaximo}`);
-  const entrada = multilinea ? h('textarea', { ...atributos, rows: '5' }) : h('input', atributos);
-  entrada.value = atributos.value ?? '';
-  entrada.addEventListener('input', () => { contador.textContent = `${entrada.value.length} / ${contadorMaximo}`; });
-  return h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, etiqueta), entrada, contador);
+function campo(etiqueta, entrada) {
+  return h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, etiqueta), entrada);
 }
 
-function pintarCasos(contenedor, error) {
-  const bloques = estado.casos.map((caso, indice) => {
-    const entrada = h('textarea', { clase: 'at-codigo', name: `entrada-${indice}`, rows: '3', spellcheck: 'false', maxlength: '10000', 'aria-label': `Entrada del caso ${indice + 1}` });
-    entrada.value = caso.entrada;
-    entrada.addEventListener('input', () => { caso.entrada = entrada.value; });
-    const salida = h('textarea', { clase: 'at-codigo', name: `salida-${indice}`, rows: '3', spellcheck: 'false', maxlength: '10000', 'aria-label': `Salida del caso ${indice + 1}` });
-    salida.value = caso.salida;
-    salida.addEventListener('input', () => { caso.salida = salida.value; });
-    const visibilidad = h('button', {
-      clase: `at-visibilidad ${caso.oculto ? 'at-visibilidad--oculto' : ''}`,
+function areaCaso(caso, clave, etiqueta, indice) {
+  const area = h('textarea', { spellcheck: 'false', maxlength: '10000', 'aria-label': `${etiqueta} del caso ${indice + 1}` });
+  area.value = caso[clave];
+  area.addEventListener('input', () => { caso[clave] = area.value; });
+  return campo(etiqueta, area);
+}
+
+function pintarCasos(contenedor, anadir) {
+  anadir.disabled = estado.casos.length >= MAXIMO_CASOS;
+  contenedor.replaceChildren(...estado.casos.map((caso, indice) => {
+    const visible = h('button', {
+      clase: 'ap-caso__visible',
       type: 'button',
       'aria-pressed': String(!caso.oculto),
+      title: 'Los visibles se enseñan al jugador; los ocultos solo los usa el juez',
       alClick: () => {
         caso.oculto = !caso.oculto;
-        pintarCasos(contenedor, error);
+        visible.setAttribute('aria-pressed', String(!caso.oculto));
+        visible.textContent = caso.oculto ? 'Oculto' : 'Visible';
       },
     }, caso.oculto ? 'Oculto' : 'Visible');
     const quitar = h('button', {
-      clase: 'at-quitar',
+      clase: 'ap-caso__quitar',
       type: 'button',
       'aria-label': `Quitar el caso ${indice + 1}`,
-      title: 'Quitar caso',
       disabled: estado.casos.length === 1,
       alClick: () => {
         estado.casos.splice(indice, 1);
-        pintarCasos(contenedor, error);
+        pintarCasos(contenedor, anadir);
       },
-    }, '×');
-    return h('div', { clase: 'at-caso' },
-      h('div', { clase: 'at-caso__cabecera' }, h('span', { clase: 'at-caso__numero' }, `Caso ${indice + 1}`), visibilidad, quitar),
-      h('div', { clase: 'at-caso__campos' },
-        h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Entrada'), entrada),
-        h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Salida'), salida)));
-  });
-  contenedor.replaceChildren(...bloques);
+    }, '✕');
+    return h('div', { clase: 'ap-caso' },
+      h('div', { clase: 'ap-caso__cabecera' }, h('span', { clase: 'ap-caso__numero' }, `Caso ${indice + 1}`), visible, quitar),
+      h('div', { clase: 'ap-caso__campos' }, areaCaso(caso, 'entrada', 'Entrada', indice), areaCaso(caso, 'salida', 'Salida', indice)));
+  }));
 }
 
 function pintarFormulario(detalle) {
   const error = h('p', { clase: 'ap-error', role: 'alert' });
-  const titulo = campoTexto('Título', { name: 'titulo', maxlength: '120', autocomplete: 'off', contadorMaximo: 120, value: detalle?.titulo ?? '' });
-  const lenguajes = grupoOpciones('lenguaje', 'Lenguaje', estado.lenguajes.map((l) => [l.id, l.nombre]), detalle?.lenguaje_id ?? estado.lenguaje ?? estado.lenguajes[0]?.id);
-  const dificultad = grupoOpciones('dificultad', 'Dificultad', DIFICULTADES, detalle?.dificultad ?? 'FACIL');
+  const titulo = h('input', { name: 'titulo', maxlength: '120', autocomplete: 'off', placeholder: 'Nombre del reto', value: detalle?.titulo ?? '' });
   const tiempo = h('input', { name: 'tiempo', type: 'number', min: '100', max: '10000', step: '100', inputmode: 'numeric', value: String(detalle?.limite_tiempo_ms ?? 2000) });
   const memoria = h('input', { name: 'memoria', type: 'number', min: '16', max: '1024', step: '16', inputmode: 'numeric', value: String(detalle?.limite_memoria_mb ?? 256) });
-  const enunciado = campoTexto('Enunciado', { name: 'enunciado', maxlength: '5000', multilinea: true, contadorMaximo: 5000, value: detalle?.enunciado ?? '' });
+  const enunciado = h('textarea', { clase: 'ap-campo__alto', name: 'enunciado', maxlength: '5000', placeholder: 'Qué se recibe y qué hay que escribir' });
+  enunciado.value = detalle?.enunciado ?? '';
   const activo = h('input', { type: 'checkbox', name: 'activo' });
   activo.checked = detalle?.activo ?? true;
-  const casosContenedor = h('div', { clase: 'at-casos' });
+  const casos = h('div', { clase: 'ap-casos__lista' });
   const anadir = h('button', {
-    clase: 'ap-accion',
+    clase: 'ap-boton ap-boton--gris',
     type: 'button',
     alClick: () => {
       estado.casos.push({ entrada: '', salida: '', oculto: true });
-      pintarCasos(casosContenedor, error);
-      casosContenedor.querySelector('.at-caso:last-child textarea')?.focus();
+      pintarCasos(casos, anadir);
+      casos.querySelector('.ap-caso:last-child textarea').focus();
     },
   }, 'Añadir caso');
   const boton = h('button', { clase: 'ap-boton', type: 'submit' }, detalle ? 'Guardar' : 'Crear problema');
-  const acciones = h('div', { clase: 'at-acciones' });
-  if (detalle) {
-    acciones.append(h('button', { clase: 'ap-accion ap-accion--peligro', type: 'button', alClick: () => pedirEliminar(detalle, acciones, error) }, 'Eliminar'));
-  }
-  acciones.append(h('label', { clase: 'at-toggle' }, activo, h('span', { clase: 'at-toggle__pista', 'aria-hidden': 'true' }), h('span', {}, 'En la Arena')), boton);
-
-  pintarCasos(casosContenedor, error);
+  const pie = h('div', { clase: 'ap-pie' },
+    h('label', { clase: 'ap-interruptor' }, activo, h('span', { 'aria-hidden': 'true' }), 'En la Arena'),
+    h('div', { clase: 'ap-pie__botones' },
+      detalle ? h('button', { clase: 'ap-boton ap-boton--texto ap-boton--eliminar', type: 'button', alClick: () => pedirEliminar(detalle, pie, error) }, 'Eliminar') : null,
+      boton));
+  pintarCasos(casos, anadir);
 
   const formulario = h('form', {
-    clase: 'at-form',
+    clase: 'ap-form',
     novalidate: true,
     alSubmit: async (evento) => {
       evento.preventDefault();
@@ -165,44 +155,43 @@ function pintarFormulario(detalle) {
       }
     },
   },
-    titulo,
-    lenguajes,
-    h('div', { clase: 'at-fila-campos' },
-      dificultad,
-      h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Tiempo máx. (ms)'), tiempo),
-      h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Memoria (MB)'), memoria)),
-    enunciado,
-    h('div', { clase: 'at-casos__cabecera' }, h('h3', { clase: 'at-casos__titulo' }, 'Casos de prueba'), anadir),
-    h('p', { clase: 'ap-aviso' }, 'Los casos visibles se muestran como ejemplo al jugador. Los ocultos solo los usa el juez al corregir.'),
-    casosContenedor,
+    campo('Título', titulo),
+    grupoOpciones('lenguaje', 'Lenguaje', estado.lenguajes.map((l) => [l.id, l.nombre]), detalle?.lenguaje_id ?? (estado.lenguaje || estado.lenguajes[0]?.id)),
+    h('div', { clase: 'ap-limites' },
+      grupoOpciones('dificultad', 'Dificultad', DIFICULTADES, detalle?.dificultad ?? 'FACIL'),
+      campo('Tiempo máx. (ms)', tiempo),
+      campo('Memoria (MB)', memoria)),
+    campo('Enunciado', enunciado),
+    h('section', { clase: 'ap-casos', 'aria-label': 'Casos de prueba' },
+      h('div', { clase: 'ap-casos__cabecera' }, h('h4', { clase: 'ap-casos__titulo' }, 'Casos de prueba'), anadir),
+      casos),
     error,
-    acciones
-  );
+    pie);
   return formulario;
 }
 
 function pintarDetalle(detalle) {
-  const contenedor = $('detalle');
   if (!detalle && !estado.nuevo) {
-    contenedor.replaceChildren(h('p', { clase: 'ap-vacio' }, 'Elige un problema de la lista o crea uno nuevo.'));
+    $('detalle').replaceChildren(h('p', { clase: 'ap-vacio' }, 'Elige un problema de la lista o crea uno nuevo.'));
     return;
   }
-  const cabecera = h('header', { clase: 'ap-detalle__cabecera' },
-    h('div', {}, h('h3', { clase: 'ap-detalle__nombre' }, detalle ? 'Editar problema' : 'Nuevo problema')),
-    detalle ? h('span', { clase: 'ap-detalle__dato' }, `${numero(detalle.duelos ?? 0)} ${detalle.duelos === 1 ? 'duelo' : 'duelos'}`) : null
-  );
-  contenedor.replaceChildren(cabecera, pintarFormulario(detalle));
+  $('detalle').replaceChildren(
+    h('header', { clase: 'ap-detalle__cabecera' },
+      h('div', {}, h('h3', { clase: 'ap-detalle__nombre ap-detalle__nombre--editor' }, detalle ? 'Editar problema' : 'Nuevo problema')),
+      detalle ? h('span', { clase: 'ap-detalle__aparte' }, `${numero(detalle.duelos)} ${detalle.duelos === 1 ? 'duelo' : 'duelos'}`) : null),
+    pintarFormulario(detalle));
 }
 
-function pedirEliminar(detalle, acciones, error) {
-  const mensaje = detalle.duelos > 0
-    ? `Ya se ha jugado en ${detalle.duelos === 1 ? '1 duelo' : `${detalle.duelos} duelos`}, así que no se puede borrar sin romper el historial. Desactívalo en su lugar.`
-    : 'Se borrarán también sus casos de prueba. Esta acción no se puede deshacer.';
-  acciones.replaceChildren(
-    h('p', { clase: 'at-confirmar' }, mensaje),
-    h('button', { clase: 'ap-accion', type: 'button', alClick: () => seleccionarId(detalle.id) }, 'Cancelar'),
-    h('button', { clase: 'ap-boton ap-boton--peligro', type: 'button', alClick: () => eliminar(detalle, error) }, 'Eliminar')
-  );
+function pedirEliminar(detalle, pie, error) {
+  if (detalle.duelos > 0) {
+    error.textContent = `Ya se ha jugado en ${detalle.duelos === 1 ? '1 duelo' : `${detalle.duelos} duelos`}, así que no se puede borrar sin romper el historial. Desactívalo en su lugar.`;
+    return;
+  }
+  pie.replaceChildren(
+    h('p', { clase: 'ap-pie__pregunta' }, `¿Eliminar «${detalle.titulo}»? Se borrarán también sus casos de prueba. Esta acción no se puede deshacer.`),
+    h('div', { clase: 'ap-pie__botones' },
+      h('button', { clase: 'ap-boton ap-boton--texto', type: 'button', alClick: () => seleccionar(estado.seleccionado) }, 'Cancelar'),
+      h('button', { clase: 'ap-boton ap-boton--peligro', type: 'button', alClick: () => eliminar(detalle, error) }, 'Eliminar')));
 }
 
 async function guardar(formulario, detalle) {
@@ -239,13 +228,6 @@ async function eliminar(detalle, error) {
   }
 }
 
-async function seleccionarId(id) {
-  const problema = estado.problemas.find((p) => p.id === id);
-  if (problema) {
-    seleccionar(problema);
-  }
-}
-
 async function seleccionar(problema) {
   estado.seleccionado = problema;
   estado.nuevo = false;
@@ -253,8 +235,10 @@ async function seleccionar(problema) {
   $('detalle').replaceChildren(h('p', { clase: 'ap-vacio' }, 'Cargando problema…'));
   try {
     const detalle = await api(`/admin/problemas/${problema.id}`);
-    estado.casos = detalle.casos.map((c) => ({ entrada: c.entrada, salida: c.salida_esperada, oculto: c.oculto }));
-    pintarDetalle(detalle);
+    if (estado.seleccionado?.id === problema.id) {
+      estado.casos = detalle.casos.map((c) => ({ entrada: c.entrada, salida: c.salida_esperada, oculto: c.oculto }));
+      pintarDetalle({ ...detalle, duelos: problema.duelos });
+    }
   } catch (fallo) {
     mostrarToast(fallo.message, 'error');
     pintarDetalle(null);
@@ -267,6 +251,8 @@ function abrirNuevo() {
   estado.casos = [{ entrada: '', salida: '', oculto: false }, { entrada: '', salida: '', oculto: true }];
   pintarLista();
   pintarDetalle(null);
+  $('detalle').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  $('detalle').querySelector('input').focus({ preventScroll: true });
 }
 
 async function cargar(idSeleccionar) {
@@ -274,14 +260,14 @@ async function cargar(idSeleccionar) {
     const datos = await api('/admin/problemas');
     estado.problemas = datos.problemas;
     $('estadisticas').replaceChildren(...[
-      ['Activos en la Arena', datos.resumen.activos],
+      ['Activos', datos.resumen.activos],
       ['Desactivados', datos.resumen.desactivados],
       ['Casos de prueba', datos.resumen.casos],
       ['Duelos jugados', datos.resumen.duelos],
     ].map(([etiqueta, valor]) => h('div', {}, h('p', { clase: 'd-tarjeta-oscura__titulo' }, etiqueta), h('p', { clase: 'd-cifra__valor' }, numero(valor)))));
     pintarLista();
     const buscado = idSeleccionar ?? estado.seleccionado?.id;
-    const problema = buscado ? estado.problemas.find((p) => p.id === buscado) : null;
+    const problema = estado.problemas.find((p) => p.id === buscado) ?? (estado.nuevo ? null : estado.problemas[0]);
     if (problema) {
       await seleccionar(problema);
     } else if (!estado.nuevo) {
@@ -290,6 +276,8 @@ async function cargar(idSeleccionar) {
     }
   } catch (error) {
     pintarError($('tabla'), error.message, () => cargar());
+  } finally {
+    document.querySelector('main').setAttribute('aria-busy', 'false');
   }
 }
 

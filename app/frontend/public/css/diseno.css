@@ -209,7 +209,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 16px;
+  min-height: 64px;
 }
 
 .d-titulo {
@@ -225,6 +226,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
+  margin-left: 8px;
 }
 
 .d-kody {
@@ -752,7 +754,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 46px;
+  min-height: 32px;
   padding: 0 8px;
 }
 
@@ -1167,6 +1169,8 @@
 
   .d-saludo {
     width: 100%;
+    margin-left: 0;
+    gap: 10px;
   }
 
   .d-kody {
@@ -1175,8 +1179,7 @@
   }
 
   .d-bocadillo {
-    flex: 1;
-    font-size: 15px;
+    flex: 0 1 auto;
   }
 
   .d-tarjeta-oscura {

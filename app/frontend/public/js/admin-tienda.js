@@ -1,8 +1,7 @@
 import { api } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import {
-  $, h, icono, prepararAdmin, numero, pintarError, prepararPestanas, prepararCierreDialogos,
-  prepararContadores, normalizar,
+  $, h, prepararAdmin, numero, pintarError, prepararPestanas, normalizar,
 } from './admin-comun.js';
 
 const sesion = prepararAdmin(['ADMIN']);
@@ -26,11 +25,12 @@ const etiquetaRareza = Object.fromEntries(RAREZAS);
 
 const estado = { items: [], tipo: '', venta: '', texto: '', seleccionado: null, nuevo: false, resumen: null };
 
-function miniatura(imagen, tamano = 44) {
-  if (!imagen) {
-    return h('span', { clase: 'at-miniatura at-miniatura--vacia', 'aria-hidden': 'true' }, '?');
-  }
-  return h('img', { clase: 'at-miniatura', src: `/${imagen}`, width: tamano, height: tamano, alt: '' });
+function imagenProducto(imagen) {
+  return imagen ? h('img', { src: `/${imagen}`, alt: '' }) : 'Sin imagen';
+}
+
+function miniatura(imagen) {
+  return h('span', { clase: 'ap-miniatura', 'aria-hidden': 'true' }, imagen ? imagenProducto(imagen) : '?');
 }
 
 function precioTexto(valor) {
@@ -38,7 +38,7 @@ function precioTexto(valor) {
 }
 
 function chipVenta(activo) {
-  return h('span', { clase: `ap-chip ${activo ? 'ap-chip--ok' : 'at-chip--retirado'}` }, activo ? 'A la venta' : 'Retirado');
+  return h('span', { clase: `ap-chip${activo ? ' ap-chip--ok' : ''}` }, activo ? 'A la venta' : 'Retirado');
 }
 
 function filasFiltradas() {
@@ -59,7 +59,7 @@ function pintarLista() {
   }
   $('tabla').replaceChildren(...visibles.map((item) =>
     h('button', {
-      clase: 'ap-fila at-fila',
+      clase: 'ap-fila ap-fila--producto',
       type: 'button',
       'aria-pressed': String(!estado.nuevo && estado.seleccionado?.id === item.id),
       alClick: () => seleccionar(item),
@@ -67,9 +67,10 @@ function pintarLista() {
       miniatura(item.imagen),
       h('span', { clase: 'ap-fila__texto' },
         h('span', { clase: 'ap-fila__nombre' }, item.nombre),
-        h('span', { clase: 'ap-fila__dato' }, `${etiquetaTipo[item.tipo]}, ${etiquetaRareza[item.rareza].toLowerCase()}`)),
+        h('span', { clase: 'ap-fila__dato ap-fila__dato--ancho' }, `${etiquetaTipo[item.tipo]}, ${etiquetaRareza[item.rareza].toLowerCase()}`),
+        h('span', { clase: 'ap-fila__dato ap-fila__dato--movil' }, `${etiquetaTipo[item.tipo]}, ${item.activo ? 'a la venta' : 'retirado'}`)),
       chipVenta(item.activo),
-      h('span', { clase: 'at-precio' }, precioTexto(item.precio))
+      h('span', { clase: 'ap-fila__precio' }, precioTexto(item.precio))
     )
   ));
 }
@@ -83,42 +84,38 @@ function grupoOpciones(nombre, titulo, opciones, marcado) {
         h('span', {}, texto))));
 }
 
-function campoTexto(etiqueta, { multilinea = false, ...atributos }, contadorMaximo) {
-  const contador = h('span', { clase: 'ap-contador' }, `${atributos.value?.length ?? 0} / ${contadorMaximo}`);
-  const entrada = multilinea ? h('textarea', { ...atributos, rows: '3' }) : h('input', atributos);
-  entrada.value = atributos.value ?? '';
-  entrada.addEventListener('input', () => { contador.textContent = `${entrada.value.length} / ${contadorMaximo}`; });
-  return { etiqueta: h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, etiqueta), entrada, contador), entrada, contador };
-}
-
 function selectorImagen(marcada) {
-  const select = h('select', { clase: 'ap-campo at-imagen', name: 'imagen', 'aria-label': 'Cambiar imagen' },
+  const select = h('select', { name: 'imagen', 'aria-label': 'Cambiar imagen' },
     h('option', { value: '' }, 'Sin imagen'),
-    ...IMAGENES.map(([archivo, nombre]) => h('option', { value: `img/tienda/${archivo}.svg` }, nombre)));
+    IMAGENES.map(([archivo, nombre]) => h('option', { value: `img/tienda/${archivo}.svg` }, nombre)));
   select.value = marcada ?? '';
   return select;
 }
 
+function campo(etiqueta, entrada) {
+  return h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, etiqueta), entrada);
+}
+
 function formulario(item) {
-  const nombre = campoTexto('Nombre', { name: 'nombre', maxlength: '60', autocomplete: 'off', value: item?.nombre ?? '' }, 60);
+  const nombre = h('input', { name: 'nombre', maxlength: '60', autocomplete: 'off', placeholder: 'Por ejemplo, Marco lunar', value: item?.nombre ?? '' });
   const precio = h('input', { name: 'precio', type: 'number', min: '0', max: '100000', step: '10', inputmode: 'numeric', value: String(item?.precio ?? 100) });
-  const descripcion = campoTexto('Descripción', { name: 'descripcion', maxlength: '140', multilinea: true, value: item?.descripcion ?? '' }, 140);
-  const tipo = grupoOpciones('tipo', 'Categoría', TIPOS, item?.tipo ?? 'AVATAR');
-  const rareza = grupoOpciones('rareza', 'Rareza', RAREZAS, item?.rareza ?? 'COMUN');
+  const descripcion = h('textarea', { name: 'descripcion', maxlength: '140', placeholder: 'Una frase corta' });
+  descripcion.value = item?.descripcion ?? '';
   const imagen = selectorImagen(item?.imagen);
-  const vista = h('div', { clase: 'at-vista' }, miniatura(imagen.value || null, 128), imagen);
+  const vista = h('div', { clase: 'ap-producto__imagen' }, imagenProducto(imagen.value));
+  imagen.addEventListener('change', () => vista.replaceChildren(imagenProducto(imagen.value)));
   const venta = h('input', { type: 'checkbox', name: 'activo' });
   venta.checked = item?.activo ?? true;
   const error = h('p', { clase: 'ap-error', role: 'alert' });
   const boton = h('button', { clase: 'ap-boton', type: 'submit' }, item ? 'Guardar' : 'Crear producto');
-  const acciones = h('div', { clase: 'at-acciones' });
-  if (item) {
-    acciones.append(h('button', { clase: 'ap-accion ap-accion--peligro', type: 'button', alClick: () => pedirEliminar(item, acciones, error) }, 'Eliminar'));
-  }
-  acciones.append(boton);
+  const pie = h('div', { clase: 'ap-pie' },
+    h('label', { clase: 'ap-interruptor' }, venta, h('span', { 'aria-hidden': 'true' }), 'A la venta'),
+    h('div', { clase: 'ap-pie__botones' },
+      item ? h('button', { clase: 'ap-boton ap-boton--texto ap-boton--eliminar', type: 'button', alClick: () => pedirEliminar(item, pie, error) }, 'Eliminar') : null,
+      boton));
 
   const form = h('form', {
-    clase: 'at-form',
+    clase: 'ap-form',
     novalidate: true,
     alSubmit: async (evento) => {
       evento.preventDefault();
@@ -132,38 +129,31 @@ function formulario(item) {
       }
     },
   },
-    h('div', { clase: 'at-editor' },
-      vista,
-      h('div', { clase: 'at-datos' },
-        nombre.etiqueta,
-        h('div', { clase: 'at-precio-campo' },
-          h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Precio en monedas'), precio),
-          h('span', { clase: 'at-vendidos' }, item ? `${numero(item.vendidos)} vendidos` : 'Nuevo'))
-      )
-    ),
-    tipo,
-    rareza,
-    descripcion.etiqueta,
-    h('label', { clase: 'at-toggle' }, venta, h('span', { clase: 'at-toggle__pista', 'aria-hidden': 'true' }), h('span', {}, 'A la venta')),
+    h('div', { clase: 'ap-producto' },
+      h('div', { clase: 'ap-producto__vista' }, vista, h('label', { clase: 'ap-producto__cambiar' }, 'Cambiar imagen', imagen)),
+      h('div', { clase: 'ap-producto__datos' },
+        campo('Nombre', nombre),
+        h('div', { clase: 'ap-producto__precio' },
+          campo('Precio en monedas', precio),
+          item ? h('span', { clase: 'ap-producto__vendidos' }, `${numero(item.vendidos)} ${item.vendidos === 1 ? 'vendido' : 'vendidos'}`) : null))),
+    grupoOpciones('tipo', 'Categoría', TIPOS, item?.tipo ?? 'AVATAR'),
+    grupoOpciones('rareza', 'Rareza', RAREZAS, item?.rareza ?? 'COMUN'),
+    campo('Descripción', descripcion),
     error,
-    acciones
-  );
-
-  imagen.addEventListener('change', () => {
-    vista.replaceChildren(miniatura(imagen.value || null, 128), imagen);
-  });
+    pie);
   return form;
 }
 
-function pedirEliminar(item, acciones, error) {
-  const mensaje = item.vendidos > 0
-    ? `${item.vendidos === 1 ? 'Lo tiene 1 jugador' : `Lo tienen ${item.vendidos} jugadores`}, así que no se puede borrar. Retíralo de la venta en su lugar.`
-    : 'Desaparecerá de la tienda para siempre. Si solo quieres ocultarlo, retíralo de la venta.';
-  acciones.replaceChildren(
-    h('p', { clase: 'at-confirmar' }, mensaje),
-    h('button', { clase: 'ap-accion', type: 'button', alClick: () => pintarDetalle(item) }, 'Cancelar'),
-    h('button', { clase: 'ap-boton ap-boton--peligro', type: 'button', alClick: () => eliminar(item, error) }, 'Eliminar')
-  );
+function pedirEliminar(item, pie, error) {
+  if (item.vendidos > 0) {
+    error.textContent = `${item.vendidos === 1 ? 'Lo tiene 1 jugador' : `Lo tienen ${item.vendidos} jugadores`}, así que no se puede borrar. Retíralo de la venta en su lugar.`;
+    return;
+  }
+  pie.replaceChildren(
+    h('p', { clase: 'ap-pie__pregunta' }, `¿Eliminar «${item.nombre}»? Desaparecerá de la tienda para siempre. Si solo quieres ocultarlo, retíralo de la venta.`),
+    h('div', { clase: 'ap-pie__botones' },
+      h('button', { clase: 'ap-boton ap-boton--texto', type: 'button', alClick: () => pintarDetalle(item) }, 'Cancelar'),
+      h('button', { clase: 'ap-boton ap-boton--peligro', type: 'button', alClick: () => eliminar(item, error) }, 'Eliminar')));
 }
 
 async function guardar(form, item) {
@@ -200,21 +190,13 @@ async function eliminar(item, error) {
 }
 
 function pintarDetalle(item) {
-  const detalle = $('detalle');
   if (!item && !estado.nuevo) {
-    detalle.replaceChildren(h('p', { clase: 'ap-vacio' }, 'Elige un producto de la lista o crea uno nuevo.'));
+    $('detalle').replaceChildren(h('p', { clase: 'ap-vacio' }, 'Elige un producto de la lista o crea uno nuevo.'));
     return;
   }
-  if (!item) {
-    detalle.replaceChildren(h('header', { clase: 'ap-detalle__cabecera' }, h('div', {}, h('h3', { clase: 'ap-detalle__nombre' }, 'Nuevo producto'))), formulario(null));
-    return;
-  }
-  const cabecera = h('header', { clase: 'ap-detalle__cabecera' },
-    h('div', {},
-      h('h3', { clase: 'ap-detalle__nombre' }, item ? 'Editar producto' : 'Nuevo producto')),
-    item ? chipVenta(item.activo) : null
-  );
-  detalle.replaceChildren(cabecera, formulario(item));
+  $('detalle').replaceChildren(
+    h('h3', { clase: 'ap-detalle__nombre ap-detalle__nombre--editor' }, item ? 'Editar producto' : 'Nuevo producto'),
+    formulario(item));
 }
 
 function seleccionar(item) {
@@ -242,24 +224,20 @@ async function cargar(idSeleccionar) {
     estado.items = datos.items;
     pintarResumen(datos.resumen);
     const buscado = idSeleccionar ?? estado.seleccionado?.id;
-    estado.seleccionado = buscado ? estado.items.find((item) => item.id === buscado) ?? null : null;
+    estado.seleccionado = estado.items.find((item) => item.id === buscado) ?? (estado.nuevo ? null : estado.items[0] ?? null);
     if (estado.seleccionado) {
       estado.nuevo = false;
     }
     pintarLista();
-    if (estado.nuevo) {
-      pintarDetalle(null);
-    } else {
-      pintarDetalle(estado.seleccionado);
-    }
+    pintarDetalle(estado.seleccionado);
   } catch (error) {
     pintarError($('tabla'), error.message, () => cargar());
+  } finally {
+    document.querySelector('main').setAttribute('aria-busy', 'false');
   }
 }
 
 if (sesion) {
-  prepararCierreDialogos();
-  prepararContadores();
   prepararPestanas($('filtro-tipo'), (valor) => { estado.tipo = valor; pintarLista(); });
   prepararPestanas($('filtro-estado'), (valor) => { estado.venta = valor; pintarLista(); });
   $('buscar').addEventListener('input', (evento) => { estado.texto = evento.target.value; pintarLista(); });
@@ -268,6 +246,8 @@ if (sesion) {
     estado.seleccionado = null;
     pintarLista();
     pintarDetalle(null);
+    $('detalle').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('detalle').querySelector('input').focus({ preventScroll: true });
   });
   cargar();
 }

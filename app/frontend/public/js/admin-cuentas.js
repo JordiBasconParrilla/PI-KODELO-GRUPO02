@@ -12,9 +12,14 @@ const DURACIONES = [['24h', '24 horas'], ['7d', '7 días'], ['30d', '30 días'],
 const estado = { rol: '', estadoFiltro: '', buscar: '', cuentas: [], seleccionada: null, pestana: 'BLOQUEAR' };
 let temporizador;
 
+function tono(cuenta) {
+  const indice = cuenta.id % 5;
+  return indice ? ` ap-inicial--${indice}` : '';
+}
+
 function chip(clave) {
-  const [texto, tono] = ESTADOS[clave];
-  return h('span', { clase: `ap-chip ap-chip--${tono}` }, texto);
+  const [texto, color] = ESTADOS[clave];
+  return h('span', { clase: `ap-chip ap-chip--${color}` }, texto);
 }
 
 function parametros() {
@@ -34,16 +39,18 @@ function pintarLista() {
   }
   contenedor.replaceChildren(...estado.cuentas.map((cuenta) =>
     h('button', {
-      clase: 'ap-fila',
+      clase: 'ap-fila ap-fila--cuenta',
       type: 'button',
       'aria-pressed': String(estado.seleccionada?.id === cuenta.id),
       alClick: () => seleccionar(cuenta.id),
     },
-      h('span', { clase: 'ap-fila__inicial', 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
+      h('span', { clase: `ap-inicial${tono(cuenta)}`, 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
       h('span', { clase: 'ap-fila__texto' },
         h('span', { clase: 'ap-fila__nombre' }, cuenta.nick, cuenta.id === sesion.usuario.id ? ' · Tú' : ''),
-        h('span', { clase: 'ap-fila__dato' }, `${ROLES[cuenta.rol]}, ${cuenta.email}`)),
-      chip(cuenta.estado)
+        h('span', { clase: 'ap-fila__dato ap-fila__dato--ancho' }, `${ROLES[cuenta.rol]}, ${cuenta.email}`),
+        h('span', { clase: 'ap-fila__dato ap-fila__dato--movil' }, cuenta.estado === 'ACTIVO' ? ROLES[cuenta.rol] : `${ROLES[cuenta.rol]}, ${ESTADOS[cuenta.estado][0].toLowerCase()}`)),
+      chip(cuenta.estado),
+      h('span', { clase: 'ap-fila__flecha', 'aria-hidden': 'true' }, '›')
     )
   ));
 }
@@ -56,7 +63,7 @@ function formularioAccion({ hijos, texto, peligro = false, alEnviar }) {
   const error = h('p', { clase: 'ap-error', role: 'alert' });
   const boton = h('button', { clase: `ap-boton${peligro ? ' ap-boton--peligro' : ''}`, type: 'submit' }, texto);
   const formulario = h('form', {
-    clase: 'ap-panel-accion',
+    clase: 'ap-form',
     novalidate: true,
     alSubmit: async (evento) => {
       evento.preventDefault();
@@ -83,15 +90,16 @@ function grupoRadios(nombre, titulo, opciones, marcado) {
 }
 
 function campoMotivo(maximo) {
-  const contador = h('span', { clase: 'ap-contador' }, `0 / ${maximo}`);
-  const area = h('textarea', {
-    name: 'motivo',
-    maxlength: String(maximo),
-    rows: '3',
-    placeholder: 'Por qué se bloquea',
-    alInput: () => { contador.textContent = `${area.value.length} / ${maximo}`; },
-  });
-  return h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Motivo'), area, contador);
+  return h('label', { clase: 'ap-campo' }, h('span', { clase: 'ap-etiqueta' }, 'Motivo'),
+    h('input', { name: 'motivo', maxlength: String(maximo), autocomplete: 'off', placeholder: 'Por qué se bloquea' }));
+}
+
+function exigirMotivo(formulario, minimo) {
+  const boton = formulario.querySelector('button[type="submit"]');
+  const revisar = () => { boton.disabled = formulario.motivo.value.trim().length < minimo; };
+  formulario.motivo.addEventListener('input', revisar);
+  revisar();
+  return formulario;
 }
 
 function panelBloqueo(cuenta) {
@@ -106,11 +114,10 @@ function panelBloqueo(cuenta) {
       },
     });
   }
-  return formularioAccion({
+  return exigirMotivo(formularioAccion({
     hijos: [
       grupoRadios('duracion', 'Duración', DURACIONES, '7d'),
       campoMotivo(200),
-      h('p', { clase: 'ap-aviso' }, 'El jugador lo verá al intentar iniciar sesión.'),
     ],
     texto: 'Bloquear cuenta',
     peligro: true,
@@ -123,7 +130,7 @@ function panelBloqueo(cuenta) {
         ? `${cuenta.nick} bloqueado hasta el ${fechaHora(resultado.bloqueadoHasta)}`
         : `${cuenta.nick} bloqueado de forma permanente`);
     },
-  });
+  }), 5);
 }
 
 function panelRol(cuenta) {
@@ -189,7 +196,7 @@ function pintarDetalle() {
     return;
   }
   const cabecera = h('header', { clase: 'ap-detalle__cabecera' },
-    h('span', { clase: 'ap-detalle__inicial', 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
+    h('span', { clase: `ap-inicial ap-inicial--grande${tono(cuenta)}`, 'aria-hidden': 'true' }, cuenta.nick.charAt(0).toUpperCase()),
     h('div', {},
       h('p', { clase: 'ap-detalle__dato' }, `${ROLES[cuenta.rol]}, desde el ${fechaLarga(cuenta.fecha_registro)}`),
       h('h3', { clase: 'ap-detalle__nombre' }, cuenta.nick)),
@@ -206,12 +213,12 @@ function pintarDetalle() {
   } else {
     const pestanas = [{ clave: 'BLOQUEAR', texto: 'Bloquear' }];
     if (soyAdmin) {
-      pestanas.push({ clave: 'ROL', texto: 'Rol' }, { clave: 'MONEDAS', texto: 'Monedas' }, { clave: 'ELIMINAR', texto: 'Eliminar', peligro: true });
+      pestanas.push({ clave: 'ROL', texto: 'Rol' }, { clave: 'MONEDAS', texto: 'Monedas' }, { clave: 'ELIMINAR', texto: 'Eliminar' });
     }
     if (!pestanas.some((p) => p.clave === estado.pestana)) estado.pestana = 'BLOQUEAR';
     cuerpo.push(h('div', { clase: 'ap-acciones', role: 'group', 'aria-label': 'Acciones de la cuenta' },
       pestanas.map((p) => h('button', {
-        clase: `ap-accion${p.peligro ? ' ap-accion--peligro' : ''}`,
+        clase: 'ap-accion',
         type: 'button',
         'aria-pressed': String(estado.pestana === p.clave),
         alClick: () => { estado.pestana = p.clave; pintarDetalle(); },
@@ -238,7 +245,7 @@ async function cargarCuentas() {
     $('cifra-equipo').textContent = numero(resumen.equipo);
     estado.cuentas = cuentas;
     $('conteo').textContent = `${cuentas.length} ${cuentas.length === 1 ? 'cuenta' : 'cuentas'}`;
-    estado.seleccionada = cuentas.find((c) => c.id === estado.seleccionada?.id) ?? cuentas[0] ?? null;
+    estado.seleccionada = cuentas.find((c) => c.id === estado.seleccionada?.id) ?? cuentas.find((c) => c.id !== sesion.usuario.id) ?? cuentas[0] ?? null;
     pintarLista();
     pintarDetalle();
   } catch (error) {
