@@ -961,3 +961,9 @@
     animation: none;
   }
 }
+
+@media (min-width: 600px) and (max-width: 819px) {
+  .ayudas__titulo {
+    white-space: normal;
+  }
+}
