@@ -1096,12 +1096,12 @@
 }
 
 @media (max-width: 1099px) {
-  .d-panel__cuerpo {
-    grid-template-columns: 1fr;
+  .d-panel {
+    padding-top: 70px;
   }
 
-  .d-detalle__cifras {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .d-panel__cuerpo {
+    grid-template-columns: 1fr;
   }
 
 }
@@ -1287,8 +1287,12 @@
     padding: 0 12px;
   }
 
+  .d-detalle__cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .d-panel {
-    padding: 68px 14px 16px;
+    padding: 70px 10px 10px;
   }
 
   .d-pestana {
@@ -1315,6 +1319,10 @@
 
   .d-lista__resultado-movil {
     display: inline;
+  }
+
+  .d-lista__texto-ancho {
+    display: none;
   }
 
   .d-lista__cambio {

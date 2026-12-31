@@ -12,13 +12,12 @@
 </head>
 <body class="d-pagina arena">
   <header class="arena__cabecera">
-    <div class="arena__marca">
-      <span class="marca__logo marca__logo--pequeno" aria-hidden="true">&lt;/&gt;</span>
-      <span class="arena__duelo-texto">
-        <span class="sigla" id="sigla-lenguaje">—</span>
-        <span class="arena__nombre-duelo" id="nombre-duelo">Cargando duelo…</span>
-      </span>
-    </div>
+    <a class="d-marca arena__marca" href="/inicio" aria-label="KODELO, ir a Inicio">
+      <svg viewBox="636 302 632 812" aria-hidden="true"><path fill="#8E88FF" d="M832 304H890C922 304 942 330 936 368L878 676C870 712 890 739 920 739C948 739 966 718 982 688L1018 616C1040 572 1076 548 1130 548H1236C1262 548 1274 572 1262 600L1214 696C1192 742 1162 766 1112 766H1060C1042 766 1036 780 1046 796L1140 944C1152 964 1168 974 1190 976C1210 980 1217 1000 1212 1030C1204 1086 1176 1112 1116 1112C1050 1112 1008 1084 990 1026C972 972 948 908 930 858C918 820 876 816 852 856C846 866 843 874 841 886L812 1046C804 1088 782 1109 748 1109H684C650 1109 634 1082 638 1046L766 362C774 324 798 304 832 304Z"></path></svg>
+      <span>KODELO</span>
+    </a>
+
+    <p class="arena__nombre-duelo" id="nombre-duelo">Cargando…</p>
 
     <div class="arena__marcador">
       <div class="jugador">
@@ -44,18 +43,15 @@
   <main class="arena__cuerpo" aria-busy="true">
     <section class="panel--problema" aria-labelledby="titulo-problema">
       <div class="problema tarjeta-arena">
-        <div class="problema__etiquetas">
-          <span class="dificultad" id="dificultad">—</span>
-        </div>
+        <div class="problema__etiquetas" id="limites"></div>
         <h1 class="problema__titulo" id="titulo-problema">Cargando problema…</h1>
         <p class="problema__enunciado" id="enunciado"></p>
-        <div class="problema__limites" id="limites"></div>
         <div id="ejemplos"></div>
       </div>
 
       <aside class="ayudas tarjeta-arena" aria-labelledby="titulo-ayudas">
         <div class="ayudas__cabecera">
-          <div class="ayudas__kody" id="kody-ayudas" aria-hidden="true"></div>
+          <img class="ayudas__kody" id="kody-ayudas" src="/img/kody-grande.svg" width="60" height="60" alt="">
           <div class="ayudas__titulo-bloque">
             <h2 class="ayudas__titulo" id="titulo-ayudas">Ayudas de KODY</h2>
             <div class="ayudas__puntos" id="puntos-ayudas" aria-hidden="true">
@@ -64,11 +60,11 @@
               <span class="ayudas__punto ayudas__punto--libre"></span>
             </div>
           </div>
-          <span class="ayudas__contador" id="contador-ayudas">tú 0/3</span>
+          <span class="ayudas__contador" id="contador-ayudas">Quedan 3</span>
         </div>
         <p class="ayudas__mensaje" id="mensaje-kody" aria-live="polite">Tienes 3 ayudas para este duelo. Úsalas bien: puedo revisar tu código o darte una pista.</p>
         <div class="ayudas__botones">
-          <button class="boton boton--secundario" type="button" data-ayuda="revisar">Revisar mi código</button>
+          <button class="boton boton--secundario" type="button" data-ayuda="revisar">Revisar</button>
           <button class="boton boton--claro" type="button" data-ayuda="pista">Dame una pista</button>
         </div>
       </aside>
@@ -120,16 +116,14 @@
           <div class="progreso">
             <div class="progreso__fila"><span class="progreso__nombre">Rival</span><span>—</span></div>
             <div class="progreso__barra"></div>
-            <p class="progreso__nota">El progreso del rival llega cuando el emparejamiento esté conectado.</p>
           </div>
         </section>
 
-        <section class="tarjeta-arena tarjeta-estado" aria-labelledby="titulo-en-juego">
+        <section class="tarjeta-arena tarjeta-estado tarjeta-estado--juego" aria-labelledby="titulo-en-juego">
           <h2 class="estado__titulo" id="titulo-en-juego">En juego</h2>
           <dl class="en-juego">
             <div><dt>Si ganas</dt><dd class="en-juego__sube" id="si-ganas">—</dd></div>
             <div><dt>Si pierdes</dt><dd class="en-juego__baja" id="si-pierdes">—</dd></div>
-            <div><dt>Ayudas de KODY</dt><dd id="ayudas-resumen">tú 0/3</dd></div>
           </dl>
           <p class="en-juego__nota">Calculado con la fórmula ELO frente a un rival de tu mismo nivel en este lenguaje.</p>
         </section>
@@ -141,7 +135,7 @@
         <dl class="en-juego">
           <div><dt>Intentos</dt><dd id="intentos">0</dd></div>
           <div><dt>Tiempo</dt><dd>Sin límite</dd></div>
-          <div><dt id="recompensa-titulo">Recompensa (1.ª vez)</dt><dd class="en-juego__monedas" id="recompensa">+10 monedas</dd></div>
+          <div><dt>Monedas</dt><dd class="en-juego__monedas" id="recompensa">+10</dd></div>
         </dl>
         <div class="estado-practica__acciones">
           <a class="boton boton--secundario" id="siguiente-problema" href="/practica" hidden>Siguiente problema →</a>

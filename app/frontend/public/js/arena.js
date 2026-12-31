@@ -1,6 +1,6 @@
 import { api, exigirSesion } from './api.js';
-import { KODY } from './kody.js';
-import { DIFICULTADES, sigla } from './lenguajes.js';
+import { formatoNumero } from './formato.js';
+import { DIFICULTADES } from './lenguajes.js';
 
 const DURACION_MS = 10 * 60 * 1000;
 const CLAVE_PARTIDA = 'kodelo.arena';
@@ -18,7 +18,12 @@ const PLANTILLAS = {
 
 const $ = (id) => document.getElementById(id);
 
-let kody = null;
+function animarKody() {
+  const kody = $('kody-ayudas');
+  kody.classList.remove('ayudas__kody--salta');
+  void kody.offsetWidth;
+  kody.classList.add('ayudas__kody--salta');
+}
 
 function cambioElo(propio, rival, resultado) {
   const esperado = 1 / (1 + 10 ** ((rival - propio) / 400));
@@ -76,16 +81,13 @@ function crearEjemplo({ entrada, salida_esperada: salida }, indice, total) {
 }
 
 function pintarProblema(problema) {
-  const [texto, clase] = DIFICULTADES[problema.dificultad] ?? [problema.dificultad, ''];
-  $('dificultad').textContent = texto;
-  $('dificultad').className = `dificultad ${clase}`;
   $('titulo-problema').textContent = problema.titulo;
   $('enunciado').textContent = problema.enunciado;
   document.title = `${problema.titulo} · Arena · KODELO`;
 
   const limites = $('limites');
   limites.replaceChildren(
-    ...[`${problema.lenguaje}`, `${problema.limite_tiempo_ms / 1000} s por test`, `${problema.limite_memoria_mb} MB`].map((t) => {
+    ...[DIFICULTADES[problema.dificultad]?.[0] ?? problema.dificultad, `${formatoNumero(problema.limite_tiempo_ms / 1000)} s`, `${problema.limite_memoria_mb} MB`].map((t) => {
       const etiqueta = document.createElement('span');
       etiqueta.textContent = t;
       return etiqueta;
@@ -97,19 +99,18 @@ function pintarProblema(problema) {
   const total = problema.ejemplos.length + problema.casosOcultos;
   const lista = $('lista-tests');
   lista.replaceChildren();
-  problema.ejemplos.forEach((_, i) => {
+  for (let i = 0; i < total; i += 1) {
+    const oculto = i >= problema.ejemplos.length;
     const item = document.createElement('li');
     item.className = 'prueba';
-    item.textContent = `Ejemplo ${i + 1}`;
-    lista.append(item);
-  });
-  for (let i = 0; i < problema.casosOcultos; i += 1) {
-    const item = document.createElement('li');
-    item.className = 'prueba prueba--oculta';
-    item.textContent = `Oculto ${i + 1}`;
+    item.title = oculto ? 'Caso oculto' : `El ejemplo ${i + 1} del enunciado`;
+    const palabra = document.createElement('span');
+    palabra.className = 'prueba__palabra';
+    palabra.textContent = 'Test ';
+    item.append(palabra, String(i + 1));
     lista.append(item);
   }
-  $('contador-tests').textContent = `0 / ${total} superados`;
+  $('contador-tests').textContent = `0 de ${total} superados`;
   $('progreso-propio-texto').textContent = `0/${total}`;
 }
 
@@ -117,9 +118,9 @@ function pintarJugador(perfil, lenguaje) {
   const eloLenguaje = perfil.lenguajes.find((l) => l.lenguaje === lenguaje)?.elo ?? perfil.elo;
   $('avatar-propio').textContent = perfil.nick.charAt(0).toUpperCase();
   $('nick-propio').textContent = perfil.nick;
-  $('elo-propio').textContent = eloLenguaje;
-  $('si-ganas').textContent = `+${cambioElo(eloLenguaje, eloLenguaje, 1)} ELO`;
-  $('si-pierdes').textContent = `−${Math.abs(cambioElo(eloLenguaje, eloLenguaje, 0))} ELO`;
+  $('elo-propio').textContent = formatoNumero(eloLenguaje);
+  $('si-ganas').textContent = `+${cambioElo(eloLenguaje, eloLenguaje, 1)}`;
+  $('si-pierdes').textContent = `−${Math.abs(cambioElo(eloLenguaje, eloLenguaje, 0))}`;
 }
 
 function iniciarEditor(problema) {
@@ -200,14 +201,14 @@ function codigoVacio() {
 
 function iniciarAyudas(practica) {
   if (practica) {
-    $('contador-ayudas').textContent = 'ilimitadas';
+    $('contador-ayudas').textContent = 'Ilimitadas';
     $('puntos-ayudas').hidden = true;
     $('mensaje-kody').textContent = 'En práctica no hay límite de ayudas. Pídeme una pista o que revise tu código cuando quieras.';
   }
   document.querySelectorAll('[data-ayuda]').forEach((boton) => {
     boton.addEventListener('click', () => {
       const pista = boton.dataset.ayuda === 'pista';
-      kody?.hacer(pista ? 'idea' : 'programar');
+      animarKody();
       $('mensaje-kody').textContent = pista
         ? 'Las pistas con IA llegan en la siguiente revisión. De momento: vuelve a leer el ejemplo y piensa en los casos límite.'
         : 'La revisión de código con IA llega en la siguiente revisión. De momento: comprueba que lees la entrada y escribes la salida exactamente como en el ejemplo.';
@@ -221,7 +222,7 @@ function iniciarAcciones() {
       avisar(`Escribe tu solución antes de ${accion}la.`);
       return;
     }
-    kody?.hacer('programar');
+    animarKody();
     avisar('Tu código está guardado. El juez que ejecuta las soluciones en un entorno aislado llega en la siguiente revisión: entonces aquí verás qué tests superas.');
   };
   $('boton-ejecutar').addEventListener('click', () => comprobar('ejecutar'));
@@ -260,7 +261,7 @@ function iniciarAccionesPractica(problema) {
       avisar('Escribe tu solución antes de ejecutarla.');
       return;
     }
-    kody?.hacer('programar');
+    animarKody();
     avisar('Tu código está guardado. Cuando llegue el juez, «Ejecutar» probará tu solución con los ejemplos.');
   });
   $('boton-enviar').addEventListener('click', () => {
@@ -271,7 +272,7 @@ function iniciarAccionesPractica(problema) {
     intentos += 1;
     guardarIntentos(problema.id, intentos);
     $('intentos').textContent = intentos;
-    kody?.hacer('programar');
+    animarKody();
     $('correccion').textContent = `Intento ${intentos} guardado. El juez que corrige las soluciones llega en la siguiente revisión: entonces verás aquí qué tests superas y, si los pasas todos, ganarás tus monedas.`;
     avisar('Tu código está guardado.');
   });
@@ -320,25 +321,13 @@ function mostrarErrorPractica(mensaje) {
   $('nombre-duelo').textContent = 'Práctica';
 }
 
-function montarKody() {
-  kody = KODY.montar($('kody-ayudas'), {
-    modo: 'tranquilo',
-    escala: 0.5,
-    mudo: true,
-    perseguir: false,
-    esArena: true,
-    id: 'Arena',
-  });
-}
-
 function pintarPractica(problema, perfil, practica) {
   document.body.classList.add('arena--practica');
   document.title = `${problema.titulo} · Práctica · KODELO`;
   $('nombre-duelo').textContent = `Práctica de ${problema.lenguaje}`;
-  $('sigla-lenguaje').textContent = sigla(problema.lenguaje);
   $('avatar-propio').textContent = perfil.nick.charAt(0).toUpperCase();
   $('nick-propio').textContent = perfil.nick;
-  $('elo-propio').textContent = 'Sin ELO en juego';
+  $('elo-propio').textContent = `Práctica de ${problema.lenguaje}`;
 
   const reloj = $('reloj');
   reloj.textContent = 'Sin límite';
@@ -347,15 +336,15 @@ function pintarPractica(problema, perfil, practica) {
   reloj.setAttribute('aria-label', 'Práctica sin límite de tiempo');
 
   $('panel-estado').setAttribute('aria-label', 'Estado de la práctica');
+  $('jugador-rival').remove();
   $('estado-duelo').hidden = true;
   $('estado-practica').hidden = false;
 
   const actual = practica.problemas.find((p) => p.id === problema.id);
   if (actual?.resuelto) {
-    $('recompensa-titulo').textContent = 'Recompensa';
-    $('recompensa').textContent = 'Ya conseguida';
+    $('recompensa').textContent = 'Conseguidas';
   } else {
-    $('recompensa').textContent = `+${practica.resumen.monedasPorProblema} monedas`;
+    $('recompensa').textContent = `+${practica.resumen.monedasPorProblema}`;
   }
 
   const pendientes = practica.problemas.filter((p) => !p.resuelto && p.id !== problema.id);
@@ -391,8 +380,7 @@ async function cargarDuelo(lenguaje) {
     mostrarError('Elige un lenguaje en inicio para entrar a la Arena');
     return;
   }
-  $('sigla-lenguaje').textContent = sigla(lenguaje);
-  $('nombre-duelo').textContent = `Duelo de ${lenguaje}`;
+  $('nombre-duelo').textContent = `Duelo en ${lenguaje}`;
 
   try {
     const [perfil, { problema, inicio }] = await Promise.all([api('/usuarios/yo'), obtenerProblema(lenguaje)]);
@@ -408,7 +396,6 @@ async function cargarDuelo(lenguaje) {
 
 function cargar() {
   const parametros = new URLSearchParams(location.search);
-  montarKody();
   return parametros.has('practica') ? cargarPractica(parametros.get('practica')) : cargarDuelo(parametros.get('lenguaje'));
 }
 

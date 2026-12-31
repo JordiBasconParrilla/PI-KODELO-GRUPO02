@@ -19,37 +19,12 @@
 }
 
 .arena__marca {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.arena__duelo-texto {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  color: var(--d-tinta-suave);
-  font-size: 15px;
+  justify-self: start;
 }
 
 .arena__nombre-duelo {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sigla {
-  height: 28px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 14px;
-  background: #2f3d57;
-  color: var(--d-tinta);
-  font-size: 13px;
-  font-weight: 600;
+  display: none;
+  margin: 0;
 }
 
 .arena__marcador {
@@ -187,6 +162,19 @@
 .problema__etiquetas {
   display: flex;
   gap: 8px;
+  min-height: 32px;
+}
+
+.problema__etiquetas span {
+  height: 32px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  border-radius: 16px;
+  background: #344054;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .problema__titulo {
@@ -202,49 +190,6 @@
   font-size: 16px;
   line-height: 1.5;
   white-space: pre-line;
-}
-
-.problema__limites {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.problema__limites > span {
-  height: 32px;
-  padding: 0 14px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 16px;
-  background: #344054;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.dificultad {
-  height: 32px;
-  padding: 0 14px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 16px;
-  background: #344054;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.dificultad--facil {
-  background: #dcfae6;
-  color: #067647;
-}
-
-.dificultad--media {
-  background: #fef0c7;
-  color: #93370d;
-}
-
-.dificultad--dificil {
-  background: #fee4e2;
-  color: #b42318;
 }
 
 #ejemplos {
@@ -306,6 +251,14 @@
   flex: none;
 }
 
+.ayudas__kody--salta {
+  animation: ayudas-salta 0.6s var(--d-curva);
+}
+
+@keyframes ayudas-salta {
+  40% { transform: translateY(-10px); }
+}
+
 .ayudas__titulo-bloque {
   flex: 1 1 0;
   display: flex;
@@ -318,6 +271,7 @@
   margin: 0;
   font-size: 17px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .ayudas__puntos {
@@ -333,7 +287,7 @@
 }
 
 .ayudas__punto--libre {
-  background: #475467;
+  background: #f79009;
 }
 
 .ayudas__contador {
@@ -373,7 +327,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 64px 0 18px;
+  padding: 64px 0 16px;
   color: var(--d-sobre-blanco);
 }
 
@@ -453,7 +407,7 @@
 
 .editor-contenido {
   position: relative;
-  margin: 0 20px;
+  margin: 0 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -543,19 +497,16 @@
 }
 
 .prueba {
-  height: 46px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
+  white-space: pre;
   border-radius: 23px;
   background: #f2f4f7;
   color: var(--d-sobre-suave);
   font-size: 15px;
   font-weight: 600;
-}
-
-.prueba--oculta {
-  color: var(--d-sobre-suave);
 }
 
 .pruebas__aviso {
@@ -604,6 +555,16 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.tarjeta-estado--juego {
+  flex: 1;
+}
+
+.tarjeta-estado--juego .en-juego__nota {
+  margin-top: auto;
 }
 
 .estado-duelo[hidden] {
@@ -619,7 +580,7 @@
 .estado__titulo {
   margin: 0;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .progreso {
@@ -635,8 +596,8 @@
 }
 
 .progreso__barra {
-  height: 8px;
-  border-radius: 4px;
+  height: 10px;
+  border-radius: 5px;
   background: #475467;
   overflow: hidden;
 }
@@ -679,8 +640,9 @@
 
 .en-juego dd {
   margin: 0;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 500;
+  white-space: nowrap;
   text-align: right;
 }
 
@@ -732,6 +694,10 @@
 
 .arena__error .problema__titulo {
   font-size: 30px;
+}
+
+.arena--practica .arena__marcador {
+  gap: 20px;
 }
 
 .boton {
@@ -809,40 +775,35 @@
     overflow: visible;
   }
 
-  .arena__cuerpo {
-    flex: none;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+  .arena__marca span {
+    display: none;
   }
 
-  .panel--problema {
+  .arena__cuerpo {
+    flex: none;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .panel--problema,
+  .panel--estado,
+  .estado-duelo:not([hidden]) {
     display: contents;
   }
 
-  .problema {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
+  .problema,
   .panel--editor {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: auto;
   }
 
-  .ayudas {
-    grid-column: 1;
-    grid-row: 3;
-    flex: none;
-  }
+  .problema { order: 1; }
+  .panel--editor { order: 2; }
+  .ayudas { order: 3; }
+  .tarjeta-estado { order: 4; }
 
-  .panel--estado {
-    grid-column: 2;
-    grid-row: 3;
-  }
-
-  .estado-duelo {
-    display: flex;
-    flex-direction: column;
+  .estado-practica {
+    grid-column: 2 / -1;
   }
 
   .panel--editor,
@@ -852,7 +813,15 @@
   }
 
   .editor {
-    min-height: 360px;
+    height: 360px;
+  }
+
+  .ayudas {
+    padding: 20px;
+  }
+
+  .tarjeta-estado--juego .en-juego__nota {
+    display: none;
   }
 }
 
@@ -862,8 +831,10 @@
   }
 
   .arena__cabecera {
-    grid-template-columns: 1fr auto;
-    grid-template-areas: 'marca rendirse' 'marcador marcador';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'marca nombre rendirse'
+      'marcador marcador marcador';
     gap: 12px;
   }
 
@@ -871,64 +842,64 @@
     grid-area: marca;
   }
 
-  .arena__marcador {
-    grid-area: marcador;
-    justify-content: space-between;
-    padding: 8px 10px;
-    gap: 6px;
+  .arena__nombre-duelo {
+    grid-area: nombre;
+    display: block;
+    font-weight: 600;
+    text-align: center;
   }
 
   .arena__rendirse {
     grid-area: rendirse;
   }
 
-  .arena__cuerpo {
-    flex: none;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    gap: 16px;
+  .arena__marcador {
+    grid-area: marcador;
+    justify-content: space-between;
+    gap: 6px;
   }
 
-  .panel--problema {
-    display: contents;
+  .arena__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .problema,
   .panel--editor,
-  .ayudas,
-  .panel--estado {
+  .estado-practica {
     grid-column: 1;
-    grid-row: auto;
-    flex: none;
-  }
-
-  .problema__titulo {
-    font-size: 28px;
   }
 
   .tarjeta-arena {
     padding: 20px;
-    border-radius: 28px;
   }
 
-  .panel--editor,
-  .editor-contenido,
-  .editor {
-    flex: none;
+  .panel--editor {
+    padding-bottom: 10px;
+  }
+
+  .editor-contenido {
+    margin: 0 10px;
   }
 
   .editor {
-    min-height: 280px;
+    height: 300px;
+    min-height: 0;
   }
 
   .editor__numeros {
     width: 44px;
-    padding-left: 14px;
+    padding: 18px 12px 18px 10px;
+    font-size: 13px;
   }
 
   .editor__codigo {
-    font-size: 14px;
-    padding-right: 14px;
+    padding: 18px 14px 18px 4px;
+    font-size: 13px;
+  }
+
+  .jugador {
+    flex: 1 1 0;
+    gap: 7px;
   }
 
   .jugador__nick {
@@ -937,36 +908,39 @@
 
   .jugador__elo {
     font-size: 12px;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.2;
   }
 
   .jugador__avatar {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .reloj {
-    padding: 0 16px;
-    font-size: 20px;
+    min-width: 0;
     height: 44px;
+    padding: 0 12px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .reloj--libre {
+    font-size: 15px;
+  }
+
+  .prueba__palabra {
+    display: none;
   }
 
   .pruebas__lista {
-    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
-  }
-
-  .pruebas__botones {
-    justify-content: stretch;
+    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+    gap: 6px;
   }
 
   .pruebas__botones .boton {
     flex: 1 1 0;
     min-width: 0;
-  }
-
-  .estado-duelo {
-    display: flex;
-    flex-direction: column;
   }
 }
 
@@ -974,26 +948,8 @@
   .progreso__relleno {
     transition: none;
   }
-}
 
-@media (max-width: 599px) {
-  .reloj {
-    white-space: nowrap;
-    min-width: 0;
-    padding: 0 12px;
-  }
-
-  .reloj--libre {
-    font-size: 13px;
-  }
-
-  .jugador--rival,
-  .jugador {
-    min-width: 0;
-  }
-
-  .jugador__elo {
-    white-space: normal;
-    line-height: 1.2;
+  .ayudas__kody--salta {
+    animation: none;
   }
 }

@@ -3,6 +3,7 @@ import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
 import { sigla as siglaDe } from './lenguajes.js';
 import { formatoNumero } from './formato.js';
+import { RESULTADOS, conSigno, duracion, fechaRelativa, mayuscula } from './duelo-comun.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
 const DUELOS_CARGADOS = 50;
@@ -11,7 +12,6 @@ const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', '
 const DESPLAZAMIENTOS = [-2, -1, 0, 1];
 
 const $ = (id) => document.getElementById(id);
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const COLORES_RIVAL = 4;
 
 const estado = {
@@ -24,21 +24,10 @@ const estado = {
   duelo: null,
 };
 
-function conSigno(numero) {
-  if (numero > 0) return `+${numero}`;
-  if (numero < 0) return `−${Math.abs(numero)}`;
-  return '0';
-}
-
 function claseTendencia(numero, base) {
   if (numero > 0) return `${base}--sube`;
   if (numero < 0) return `${base}--baja`;
   return '';
-}
-
-function duracion(segundos) {
-  const minutos = Math.floor(segundos / 60);
-  return `${minutos}:${String(segundos % 60).padStart(2, '0')}`;
 }
 
 function fechaDeDuelo(texto) {
@@ -65,11 +54,6 @@ function pintarMonedas({ monedas, monedasIlimitadas }) {
 function claseRival(nick) {
   const suma = [...nick].reduce((total, letra) => total + letra.charCodeAt(0), 0);
   return `d-inicial--color-${(suma % COLORES_RIVAL) + 1}`;
-}
-
-function fechaCorta(texto) {
-  const fecha = fechaDeDuelo(texto);
-  return `${fecha.getDate()} ${MESES[fecha.getMonth()]}`;
 }
 
 function pintarCabecera() {
@@ -345,15 +329,19 @@ function pintarLista() {
     const titulo = document.createElement('b');
     titulo.textContent = duelo.problema;
     const detalle = document.createElement('span');
-    const resultadoMovil = document.createElement('span');
-    resultadoMovil.className = 'd-lista__resultado-movil';
-    resultadoMovil.textContent = `${duelo.resultado === 'victoria' ? 'Victoria' : duelo.resultado === 'derrota' ? 'Derrota' : 'Empate'}, `;
-    detalle.append(resultadoMovil, `${fechaCorta(duelo.fechaFin)}, ${duelo.lenguaje}`);
+    const fecha = fechaRelativa(duelo.fechaFin);
+    const ancho = document.createElement('span');
+    ancho.className = 'd-lista__texto-ancho';
+    ancho.textContent = `${mayuscula(fecha)}, ${duelo.lenguaje}`;
+    const movil = document.createElement('span');
+    movil.className = 'd-lista__resultado-movil';
+    movil.textContent = `${RESULTADOS[duelo.resultado]}, ${fecha}, ${duelo.lenguaje}`;
+    detalle.append(ancho, movil);
     texto.append(titulo, detalle);
 
     const insignia = document.createElement('span');
     insignia.className = `d-insignia${duelo.resultado === 'victoria' ? ' d-insignia--gana' : ''}`;
-    insignia.textContent = duelo.resultado === 'victoria' ? 'Victoria' : duelo.resultado === 'derrota' ? 'Derrota' : 'Empate';
+    insignia.textContent = RESULTADOS[duelo.resultado];
 
     const cambio = document.createElement('span');
     cambio.className = 'd-lista__cambio';
@@ -408,7 +396,7 @@ function pintarDetalle(duelo) {
   const nick = document.createElement('b');
   nick.textContent = duelo.rival.nick;
   const elo = document.createElement('span');
-  elo.textContent = `ELO actual: ${formatoNumero(duelo.rival.elo)}`;
+  elo.textContent = `${formatoNumero(duelo.rival.elo)} ELO`;
   nombre.append(nick, elo);
   rival.append(inicial, nombre);
   cabecera.append(titulos, rival);
@@ -416,7 +404,7 @@ function pintarDetalle(duelo) {
   const cifras = document.createElement('div');
   cifras.className = 'd-detalle__cifras';
   cifras.append(
-    celda(duelo.duracionSegundos ? duracion(duelo.duracionSegundos) : '—', 'Tu tiempo'),
+    celda(duelo.segundos === null ? '—' : duracion(duelo.segundos), 'Tu tiempo'),
     celda(duelo.mejorPorcentaje === null ? '—' : `${duelo.mejorPorcentaje} %`, 'Tests'),
     celda(String(duelo.envios), 'Envíos')
   );

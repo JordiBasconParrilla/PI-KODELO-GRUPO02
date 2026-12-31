@@ -166,9 +166,9 @@ export async function duelosFinalizados(id) {
             (SELECT e.porcentaje_tests FROM entrega e
               WHERE e.duelo_id = d.id AND e.usuario_id = ?
               ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC LIMIT 1) AS mejorPorcentaje,
-            (SELECT e.tiempo_ms FROM entrega e
+            (SELECT TIMESTAMPDIFF(SECOND, d.fecha_inicio, e.fecha_envio) FROM entrega e
               WHERE e.duelo_id = d.id AND e.usuario_id = ?
-              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC LIMIT 1) AS tiempoMs
+              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC LIMIT 1) AS segundos
        FROM duelo d
        JOIN problema p ON p.id = d.problema_id
        JOIN lenguaje l ON l.id = p.lenguaje_id
@@ -189,21 +189,20 @@ export async function duelosFinalizados(id) {
     duracionSegundos: Number(fila.duracionSegundos ?? 0),
     envios: Number(fila.envios),
     mejorPorcentaje: fila.mejorPorcentaje === null ? null : Number(fila.mejorPorcentaje),
-    tiempoMs: fila.tiempoMs === null ? null : Number(fila.tiempoMs),
+    segundos: fila.segundos === null ? null : Number(fila.segundos),
   }));
 }
 
-export async function entregaPropia(dueloId, usuarioId) {
+export async function codigoPropio(dueloId, usuarioId) {
   const [filas] = await pool.query(
-    `SELECT e.codigo, TIMESTAMPDIFF(SECOND, d.fecha_inicio, e.fecha_envio) AS segundos
+    `SELECT e.codigo
        FROM entrega e
-       JOIN duelo d ON d.id = e.duelo_id
       WHERE e.duelo_id = ? AND e.usuario_id = ?
       ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC
       LIMIT 1`,
     [dueloId, usuarioId]
   );
-  return filas[0] ?? { codigo: null, segundos: null };
+  return filas[0]?.codigo ?? null;
 }
 
 export async function marcaDelRival(dueloId, usuarioId) {

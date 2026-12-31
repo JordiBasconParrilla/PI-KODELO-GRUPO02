@@ -176,9 +176,9 @@ export async function dueloPropio(usuarioId, dueloId) {
   if (!duelo) {
     throw new HttpError(404, 'Ese duelo no está en tu historial');
   }
-  const [entrega, marca] = await Promise.all([
-    usuarios.entregaPropia(dueloId, usuarioId),
+  const [codigo, marca] = await Promise.all([
+    usuarios.codigoPropio(dueloId, usuarioId),
     usuarios.marcaDelRival(dueloId, usuarioId),
   ]);
-  return { ...duelo, ...entrega, rival: { ...duelo.rival, ...marca } };
+  return { ...duelo, codigo, rival: { ...duelo.rival, ...marca } };
 }
