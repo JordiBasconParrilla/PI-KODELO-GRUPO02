@@ -77,8 +77,8 @@ Para abrir la web desde el ordenador anfitrión, añade en VirtualBox una regla 
 | Carpeta de `app/` | Contenido |
 | --- | --- |
 | `docker-compose.yml`, `docker-compose.dev.yml` y `docker-compose.prod.yml` | Los 4 contenedores (web, api, db y juez) y lo propio de desarrollo y de producción |
-| `kodelo.sh` | Atajos: instalar, dev, prod, parar, logs, estado, bd, copia, restaurar, reset-bd, test y telegram. Producción: [`docs/despliegue/publicar.md`](docs/despliegue/publicar.md) |
-| `db/init/` | Esquema, datos base y datos de ejemplo (solo desarrollo) |
+| `kodelo.sh` | Atajos: instalar, dev, prod, parar, logs, estado, bd, copia, restaurar, problemas, reset-bd, test y telegram. Producción: [`docs/despliegue/publicar.md`](docs/despliegue/publicar.md) |
+| `db/init/` | Esquema, datos base, problemas y datos de ejemplo (solo desarrollo) |
 | `backend/` | API REST y WebSockets (Node.js 24, Express 5 y ws), por capas: rutas, controladores, servicios y modelos |
 | `backend/test/` | Pruebas unitarias con node:test |
 | `frontend/` | Nginx y la web: Login, Inicio, Arena, Tienda y el panel de administración |

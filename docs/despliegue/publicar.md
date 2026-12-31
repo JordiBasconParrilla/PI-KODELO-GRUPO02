@@ -1,5 +1,7 @@
 # Publicar KODELO: qué falta antes de salir a internet
 
+> **Decisión del 31/12/2026:** KODELO no se publica. Se queda en el Linux Mint y se presenta en modo desarrollo (`./kodelo.sh dev`). Este documento se conserva por si se retoma más adelante.
+
 Estado a 31/12/2026. No se ha publicado nada ni se ha creado ninguna cuenta en Vercel ni en TiDB Cloud. La forma recomendada es un servidor propio con Docker (apartado 2). El desarrollo en Linux Mint sigue igual.
 
 ## 1. ¿Puede KODELO funcionar en Vercel con TiDB Cloud Starter?
@@ -116,7 +118,6 @@ Límites conocidos:
 1. Repetir el arranque de producción en el Linux Mint, con las imágenes oficiales.
 2. Contratar el servidor y el dominio, y poner el HTTPS.
 3. Programar copias diarias que se guarden fuera del servidor.
-4. Añadir más problemas: ahora hay 6, y Java, JavaScript, PHP y SQL tienen uno cada uno.
-5. Preparar el aviso legal y la política de privacidad, porque se guardan correos.
+4. Preparar el aviso legal y la política de privacidad, porque se guardan correos.
 
 Si se elige Vercel con TiDB en lugar de un servidor propio, vale el apartado 1: el juez y los duelos necesitan de todas formas un servidor en marcha continua.
