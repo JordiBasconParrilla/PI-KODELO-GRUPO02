@@ -96,7 +96,7 @@ function pintarDetalle() {
       celda(formatoNumero(jugador.racha), 'Racha actual')),
     h('footer', { clase: 'rk-pie' },
       h('div', {}, h('span', {}, 'Duelo clasificatorio'), h('b', {}, motivoSinPartida(lenguaje) ?? lenguaje)),
-      motivoSinPartida(lenguaje) ? '' : h('a', { clase: 'd-boton d-boton--principal', href: `/arena?lenguaje=${encodeURIComponent(lenguaje)}` }, 'Jugar')));
+      motivoSinPartida(lenguaje) ? '' : h('a', { clase: 'd-boton d-boton--principal', href: `/arena?buscar=${encodeURIComponent(lenguaje)}` }, 'Jugar')));
 }
 
 async function cargar() {

@@ -8,10 +8,14 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/diseno.css">
   <link rel="stylesheet" href="/css/arena.css">
+  <link rel="stylesheet" href="/css/duelo.css">
   <script type="module" src="/js/arena.js"></script>
 </head>
-<body class="d-pagina arena">
-  <header class="arena__cabecera">
+<body class="d-pagina">
+  <div class="duelo" id="flujo"></div>
+  <div class="duelo-avisos" id="avisos-duelo"></div>
+
+  <header class="arena__cabecera" id="arena-cabecera" hidden>
     <a class="d-marca arena__marca" href="/inicio" aria-label="KODELO, ir a Inicio">
       <svg viewBox="636 302 632 812" aria-hidden="true"><path fill="#8E88FF" d="M832 304H890C922 304 942 330 936 368L878 676C870 712 890 739 920 739C948 739 966 718 982 688L1018 616C1040 572 1076 548 1130 548H1236C1262 548 1274 572 1262 600L1214 696C1192 742 1162 766 1112 766H1060C1042 766 1036 780 1046 796L1140 944C1152 964 1168 974 1190 976C1210 980 1217 1000 1212 1030C1204 1086 1176 1112 1116 1112C1050 1112 1008 1084 990 1026C972 972 948 908 930 858C918 820 876 816 852 856C846 866 843 874 841 886L812 1046C804 1088 782 1109 748 1109H684C650 1109 634 1082 638 1046L766 362C774 324 798 304 832 304Z"></path></svg>
       <span>KODELO</span>
@@ -30,17 +34,17 @@
       <div class="reloj" id="reloj" role="timer" aria-live="off" aria-label="Tiempo restante">10:00</div>
       <div class="jugador jugador--rival" id="jugador-rival">
         <span class="jugador__datos">
-          <span class="jugador__nick">Rival</span>
-          <span class="jugador__elo">Sin emparejar</span>
+          <span class="jugador__nick" id="nick-rival">Rival</span>
+          <span class="jugador__elo" id="elo-rival">—</span>
         </span>
-        <span class="jugador__avatar jugador__avatar--rival" aria-hidden="true">?</span>
+        <span class="jugador__avatar" id="avatar-rival" aria-hidden="true">?</span>
       </div>
     </div>
 
     <button class="arena__rendirse" type="button" id="boton-rendirse">Rendirse</button>
   </header>
 
-  <main class="arena__cuerpo" aria-busy="true">
+  <main class="arena__cuerpo" id="arena-cuerpo" aria-busy="true" hidden>
     <section class="panel--problema" aria-labelledby="titulo-problema">
       <div class="problema tarjeta-arena">
         <div class="problema__etiquetas" id="limites"></div>
@@ -51,7 +55,7 @@
 
       <aside class="ayudas tarjeta-arena" aria-labelledby="titulo-ayudas">
         <div class="ayudas__cabecera">
-          <img class="ayudas__kody" id="kody-ayudas" src="/img/kody-grande.svg" width="60" height="60" alt="">
+          <span class="ayudas__kody" id="kody-ayudas" data-kody="feliz"></span>
           <div class="ayudas__titulo-bloque">
             <h2 class="ayudas__titulo" id="titulo-ayudas">Ayudas de KODY</h2>
             <div class="ayudas__puntos" id="puntos-ayudas" aria-hidden="true">
@@ -114,22 +118,23 @@
         <section class="tarjeta-arena tarjeta-estado" aria-labelledby="titulo-progreso">
           <h2 class="estado__titulo" id="titulo-progreso">Progreso</h2>
           <div class="progreso">
-            <div class="progreso__fila"><span class="progreso__nombre">Tú</span><span id="progreso-propio-texto">0/0</span></div>
+            <div class="progreso__fila"><span class="progreso__nombre">Tú</span><span id="progreso-propio-texto">0 %</span></div>
             <div class="progreso__barra"><span class="progreso__relleno" id="progreso-propio"></span></div>
           </div>
           <div class="progreso">
-            <div class="progreso__fila"><span class="progreso__nombre">Rival</span><span>—</span></div>
-            <div class="progreso__barra"></div>
+            <div class="progreso__fila"><span class="progreso__nombre" id="progreso-rival-nombre">Rival</span><span id="progreso-rival-texto">0 %</span></div>
+            <div class="progreso__barra"><span class="progreso__relleno progreso__relleno--rival" id="progreso-rival"></span></div>
           </div>
         </section>
 
         <section class="tarjeta-arena tarjeta-estado tarjeta-estado--juego" aria-labelledby="titulo-en-juego">
           <h2 class="estado__titulo" id="titulo-en-juego">En juego</h2>
-          <dl class="en-juego">
+          <dl class="en-juego" id="en-juego">
             <div><dt>Si ganas</dt><dd class="en-juego__sube" id="si-ganas">—</dd></div>
             <div><dt>Si pierdes</dt><dd class="en-juego__baja" id="si-pierdes">—</dd></div>
+            <div><dt>Monedas</dt><dd class="en-juego__monedas" id="en-juego-monedas">—</dd></div>
           </dl>
-          <p class="en-juego__nota">Calculado con la fórmula ELO frente a un rival de tu mismo nivel en este lenguaje.</p>
+          <p class="en-juego__nota" id="en-juego-nota"></p>
         </section>
       </div>
 

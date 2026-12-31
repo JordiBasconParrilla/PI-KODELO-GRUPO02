@@ -196,7 +196,7 @@ export class GestorDuelos {
 
   verBusqueda({ lenguaje, jugador }) {
     const ahora = this.ahora();
-    return { lenguaje, elo: jugador.elo, rango: this.colas.get(lenguaje).rango(jugador, ahora), esperaMs: Math.round(ahora - jugador.desde) };
+    return { lenguaje, elo: jugador.elo, rango: this.colas.get(lenguaje).rango(jugador, ahora), esperaMs: Math.round(ahora - jugador.desde), ampliaCadaMs: this.opciones.rangoCadaMs, duracionMs: this.opciones.duracionMs, monedas: this.opciones.premio };
   }
 
   contarBusqueda(situacion) {
@@ -264,7 +264,7 @@ export class GestorDuelos {
   }
 
   verSala(sala) {
-    return { codigo: sala.codigo, lenguaje: sala.lenguaje, caducaEnMs: Math.max(0, Math.round(sala.caduca - this.ahora())) };
+    return { codigo: sala.codigo, lenguaje: sala.lenguaje, caducaEnMs: Math.max(0, Math.round(sala.caduca - this.ahora())), duracionMs: this.opciones.duracionMs };
   }
 
   retirarSala(sala) {

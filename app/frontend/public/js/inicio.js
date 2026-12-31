@@ -1,9 +1,12 @@
 import { api, exigirSesion } from './api.js';
+import { mostrarAviso, recogerAviso } from './aviso-duelo.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
+import { conectarDuelo } from './conexion-duelo.js';
 import { bajarAlDetalle } from './dom.js';
 import { motivoSinPartida, sigla as siglaDe } from './lenguajes.js';
 import { formatoNumero } from './formato.js';
+import { KODY } from './kody.js';
 import { RESULTADOS, claseColor, claseInsignia, conSigno, contexto, duracion, fechaRelativa, mayuscula } from './duelo-comun.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
@@ -105,7 +108,7 @@ function pintarSeleccion() {
   const datos = datosDe(nombre);
   const sinPartida = motivoSinPartida(nombre);
   const hayProblemas = datos.problemas > 0 && !sinPartida;
-  const enlace = `/arena?lenguaje=${encodeURIComponent(nombre)}`;
+  const enlace = `/arena?buscar=${encodeURIComponent(nombre)}`;
 
   $('titulo-elo').textContent = `ELO en ${nombre}`;
   $('titulo-elo-corto').textContent = `ELO ${siglaDe(nombre)}`;
@@ -447,6 +450,7 @@ function pintarDetalle(duelo) {
   revancha.className = 'd-boton d-boton--principal';
   revancha.setAttribute('aria-disabled', 'true');
   revancha.dataset.seccion = 'La revancha';
+  revancha.dataset.aviso = 'La revancha se pide al terminar el duelo';
   revancha.textContent = 'Revancha';
   pie.append(datos, revancha);
 
@@ -454,7 +458,7 @@ function pintarDetalle(duelo) {
   detalle.querySelectorAll('[data-seccion]').forEach((elemento) => {
     elemento.addEventListener('click', (evento) => {
       evento.preventDefault();
-      mostrarToast(`${elemento.dataset.seccion} llegará en una próxima versión de KODELO`);
+      mostrarToast(elemento.dataset.aviso ?? `${elemento.dataset.seccion} llegará en una próxima versión de KODELO`);
     });
   });
 }
@@ -471,22 +475,55 @@ function iniciarPestanas() {
   document.fonts?.ready.then(pintarPestanas);
 }
 
+function avisoDeCodigo() {
+  mostrarAviso('sala', { cara: 'duda', titulo: 'Ese código no existe o ha caducado', texto: 'Pídele uno nuevo a tu rival.', duraMs: 8000 });
+}
+
+function entrarEnSala(codigo, boton) {
+  boton.disabled = true;
+  const terminar = (conexion) => {
+    boton.disabled = false;
+    conexion.cerrar();
+  };
+  const conexion = conectarDuelo((mensaje) => {
+    if (mensaje.tipo === 'bienvenida' && mensaje.situacion === 'LIBRE') {
+      conexion.enviar('entrar_sala', { codigo });
+    } else if (mensaje.tipo === 'error') {
+      terminar(conexion);
+      if (mensaje.codigo === 'SALA_NO_EXISTE') avisoDeCodigo();
+      else mostrarAviso('sala', { cara: 'duda', titulo: 'No se puede entrar en la sala', texto: mensaje.mensaje, duraMs: 8000 });
+    } else if (mensaje.tipo === 'duelo_no_empieza') {
+      terminar(conexion);
+      mostrarAviso('sala', { cara: 'mareado', titulo: 'No se ha podido empezar', texto: 'Prueba otra vez dentro de un momento.', duraMs: 8000 });
+    } else if (['conexion_perdida', 'sin_conexion'].includes(mensaje.tipo)) {
+      terminar(conexion);
+      mostrarAviso('sala', { cara: 'mareado', titulo: 'Sin conexión', texto: 'No se ha podido entrar en la sala. Prueba otra vez.', duraMs: 8000 });
+    } else {
+      window.location.assign('/arena');
+    }
+  });
+}
+
 function iniciarSala() {
   $('boton-crear-sala').addEventListener('click', () => {
-    mostrarToast('Las salas privadas llegarán en la próxima versión de KODELO');
+    const motivo = motivoSinPartida(estado.seleccionado);
+    if (motivo) mostrarToast(motivo, 'error');
+    else if (estado.seleccionado) window.location.assign(`/arena?sala=${encodeURIComponent(estado.seleccionado)}`);
   });
   $('formulario-sala').addEventListener('submit', (evento) => {
     evento.preventDefault();
-    const campo = $('codigo-sala');
-    const codigo = campo.value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(codigo)) {
-      campo.setAttribute('aria-invalid', 'true');
-      mostrarToast('El código de sala tiene 6 letras o números', 'error');
-      return;
-    }
-    campo.removeAttribute('aria-invalid');
-    mostrarToast('Las salas privadas llegarán en la próxima versión de KODELO');
+    const codigo = $('codigo-sala').value.trim().toUpperCase();
+    if (codigo.length !== 6) avisoDeCodigo();
+    else entrarEnSala(codigo, evento.submitter ?? evento.target.querySelector('[type="submit"]'));
   });
+}
+
+function mostrarAvisoPendiente() {
+  const aviso = recogerAviso();
+  if (!aviso) return;
+  const acciones = aviso.buscar ? [{ rotulo: 'Buscar otro', clase: 'negro', al: () => window.location.assign(`/arena?buscar=${encodeURIComponent(aviso.buscar)}`) }] : [];
+  mostrarAviso('duelo', { ...aviso, acciones, duraMs: acciones.length ? null : 10_000 });
+  if (aviso.cara === 'mareado') KODY.momento($('kody-titulo'), 'mareado');
 }
 
 async function cargar() {
@@ -513,6 +550,7 @@ if (exigirSesion()) {
   iniciarCabecera();
   iniciarPestanas();
   iniciarSala();
+  mostrarAvisoPendiente();
   cargar()
     .catch((error) => mostrarToast(error.message, 'error'))
     .finally(() => document.querySelector('.d-principal').removeAttribute('aria-busy'));

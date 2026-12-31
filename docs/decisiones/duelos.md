@@ -60,8 +60,8 @@ Llega después de `entrar` y dice en qué está el jugador. `situacion` puede se
 
 ```json
 {"tipo":"bienvenida","usuarioId":1021,"situacion":"LIBRE","ultimoFin":null,"ultimoDuelo":{"dueloId":657,"amistoso":false,"resultado":"cancelado","eloCambio":null}}
-{"tipo":"bienvenida","usuarioId":1021,"situacion":"BUSCANDO","busqueda":{"lenguaje":"Python","elo":1000,"rango":200,"esperaMs":12400},"ultimoDuelo":null}
-{"tipo":"bienvenida","usuarioId":1021,"situacion":"SALA","sala":{"codigo":"A7AG7B","lenguaje":"Python","caducaEnMs":512000},"ultimoDuelo":null}
+{"tipo":"bienvenida","usuarioId":1021,"situacion":"BUSCANDO","busqueda":{"lenguaje":"Python","elo":1000,"rango":200,"esperaMs":12400,"ampliaCadaMs":10000,"duracionMs":600000,"monedas":25},"ultimoDuelo":null}
+{"tipo":"bienvenida","usuarioId":1021,"situacion":"SALA","sala":{"codigo":"A7AG7B","lenguaje":"Python","caducaEnMs":512000,"duracionMs":600000},"ultimoDuelo":null}
 {"tipo":"bienvenida","usuarioId":1021,"situacion":"ENCONTRADO","encuentro":{"empiezaEnMs":1850,"…":"el resto, como en rival_encontrado"},"ultimoDuelo":null}
 {"tipo":"bienvenida","usuarioId":1022,"situacion":"DUELO","duelo":{"dueloId":657,"restanteMs":599765,"…":"el resto, como en duelo_empieza"},"ultimoDuelo":null}
 ```
@@ -77,7 +77,7 @@ Llega después de `entrar` y dice en qué está el jugador. `situacion` puede se
 Al entrar en la cola y cada vez que se amplía el rango.
 
 ```json
-{"tipo":"buscando","lenguaje":"Python","elo":1000,"rango":100,"esperaMs":0}
+{"tipo":"buscando","lenguaje":"Python","elo":1000,"rango":100,"esperaMs":0,"ampliaCadaMs":10000,"duracionMs":600000,"monedas":25}
 ```
 
 ### `busqueda_cancelada`
@@ -89,7 +89,7 @@ Al entrar en la cola y cada vez que se amplía el rango.
 ### `sala_creada`
 
 ```json
-{"tipo":"sala_creada","codigo":"A7AG7B","lenguaje":"Python","caducaEnMs":600000}
+{"tipo":"sala_creada","codigo":"A7AG7B","lenguaje":"Python","caducaEnMs":600000,"duracionMs":600000}
 ```
 
 ### `sala_cerrada`

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/diseno.css">
   <link rel="stylesheet" href="/css/inicio.css">
+  <link rel="stylesheet" href="/css/duelo.css">
   <script type="module" src="/js/inicio.js"></script>
 </head>
 <body>
@@ -41,11 +42,13 @@
       </div>
     </header>
 
+    <div class="duelo-avisos" id="avisos-duelo"></div>
+
     <main class="d-principal" aria-busy="true">
       <div class="d-titulo-fila">
         <h1 class="d-titulo">Inicio</h1>
         <div class="d-saludo">
-          <img class="d-kody" src="/img/kody-grande.svg" width="60" height="60" alt="">
+          <span class="d-kody" id="kody-titulo" data-kody="feliz"></span>
           <p class="d-bocadillo"><span id="saludo">Hola. ¿Listo para el siguiente duelo?</span></p>
         </div>
         <span class="d-monedero d-monedero--titulo" aria-live="polite"><span class="d-monedero__punto" aria-hidden="true"></span><span class="js-monedas">—</span><span class="d-monedero__unidad">monedas</span></span>

@@ -1,0 +1,1374 @@
+.duelo,
+.duelo-avisos {
+  line-height: normal;
+}
+
+.duelo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+body:has(.duelo:not([hidden])) {
+  --d-fondo: radial-gradient(70% 420px at 50% -60px, #33406a 0%, #0e1117 100%) #0e1117;
+}
+
+.d-pagina:has(> .duelo:not([hidden])) {
+  gap: 0;
+  overflow-x: hidden;
+}
+
+.duelo h1,
+.duelo h2,
+.duelo h3,
+.duelo p,
+.duelo ul {
+  margin: 0;
+}
+
+.duelo__cabecera {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.duelo__cabecera .d-marca {
+  justify-self: start;
+}
+
+.duelo__estado {
+  height: 56px;
+  padding: 0 28px;
+  border-radius: 28px;
+  background: #ffffff;
+  color: var(--d-sobre-blanco);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.duelo__estado:has(span) {
+  padding: 0 8px 0 24px;
+}
+
+.duelo__reloj,
+.aviso-duelo__reloj {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: var(--d-acento);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: var(--fuente-codigo);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.duelo__lenguaje,
+.duelo__minutos,
+.duelo-etiquetas span {
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 17px;
+  background: var(--d-acento);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.duelo__lenguaje {
+  margin-right: 3px;
+}
+
+.duelo__minutos {
+  display: none;
+  background: var(--d-panel);
+}
+
+.duelo__salida {
+  justify-self: end;
+}
+
+.duelo__salir {
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--d-pista);
+  border-radius: 24px;
+  background: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.duelo__salir--peligro {
+  border-color: #fda29b;
+  color: #fda29b;
+}
+
+.duelo__cuerpo {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+}
+
+.duelo__cuerpo--columna {
+  flex-direction: column;
+  gap: 20px;
+}
+
+.duelo-boton {
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.duelo-boton--acento { background: var(--d-acento); color: #ffffff; }
+.duelo-boton--blanco { background: #ffffff; color: var(--d-sobre-blanco); }
+.duelo-boton--gris { background: var(--d-borde); color: #ffffff; }
+.duelo-boton--negro { background: #101828; color: #ffffff; }
+.duelo-boton--claro { background: #eef0ff; color: #3730a3; }
+
+.duelo-inicial {
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.duelo-incognita {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.duelo-incognita i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid #8e88ff;
+  border-radius: 50%;
+  animation: duelo-onda 2.4s ease-out infinite backwards;
+}
+
+.duelo-incognita i:nth-child(2) { animation-delay: 0.8s; }
+.duelo-incognita i:nth-child(3) { animation-delay: 1.6s; }
+
+.duelo-incognita b {
+  width: 100%;
+  height: 100%;
+  border: 3px dashed #667085;
+  border-radius: 50%;
+  background: #101828;
+  color: var(--d-tinta-suave);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+
+.duelo-busca,
+.duelo-jugadores,
+.duelo-juego,
+.duelo-lado--rival {
+  background: var(--d-tarjeta);
+}
+
+.duelo-busca {
+  flex: 1;
+  min-width: 0;
+  padding: 44px 48px;
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  animation: duelo-desde-izq 0.55s var(--d-curva) backwards;
+}
+
+.duelo-busca > * {
+  width: 100%;
+  max-width: 760px;
+}
+
+.duelo-busca__titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.duelo-busca__saludo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.duelo-busca__kody {
+  width: 92px;
+  height: 92px;
+  flex: none;
+  animation: duelo-flota 3s ease-in-out infinite;
+}
+
+.duelo-busca__kody svg {
+  width: 100%;
+  height: 100%;
+}
+
+.duelo-busca h1 {
+  margin-bottom: 8px;
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.duelo-busca__saludo p {
+  color: var(--d-tinta-suave);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.duelo-busca__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.duelo-busca__pareja {
+  --lado: 168px;
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+}
+
+.duelo-busca__jugador {
+  width: calc(var(--lado) + 14px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.duelo-busca__jugador > span:last-child {
+  max-width: 100%;
+  color: var(--d-tinta-suave);
+  font-size: 16px;
+}
+
+.duelo-busca__jugador > span:last-child b {
+  display: block;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.duelo-inicial--busca,
+.duelo-incognita--busca {
+  width: var(--lado);
+  height: var(--lado);
+  font-size: calc(var(--lado) * 0.4);
+}
+
+.duelo-busca__linea {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  margin-top: calc(var(--lado) / 2 - 2px);
+  border-radius: 2px;
+  background: var(--d-borde);
+}
+
+.duelo-busca__linea i {
+  position: absolute;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 6px;
+  background: var(--d-acento-claro);
+  animation: duelo-viaja 2.4s linear infinite backwards;
+}
+
+.duelo-busca__linea i:nth-child(2) { animation-delay: 0.6s; }
+.duelo-busca__linea i:nth-child(3) { animation-delay: 1.2s; }
+.duelo-busca__linea i:nth-child(4) { animation-delay: 1.8s; }
+
+.duelo-rango {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.duelo-rango__texto {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--d-tinta-suave);
+}
+
+.duelo-rango__texto b {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.duelo-rango__barra {
+  position: relative;
+  height: 16px;
+  border-radius: 8px;
+  background: #101828;
+}
+
+.duelo-rango__relleno {
+  position: absolute;
+  top: 0;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #4f46e5, #a5a0ff);
+}
+
+.duelo-rango__barra i {
+  position: absolute;
+  left: calc(50% - 13px);
+  top: -5px;
+  width: 26px;
+  height: 26px;
+  border: 6px solid var(--d-acento);
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.duelo-panel {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 28px 28px 24px;
+  color: var(--d-sobre-blanco);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.duelo-panel__pestana {
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 23px;
+  background: var(--d-acento);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.duelo-panel .d-panel__blanco {
+  height: 84px;
+}
+
+.duelo-panel__cabecera {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.duelo-panel__titulo {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.duelo-panel__nota {
+  color: var(--d-sobre-suave);
+}
+
+.duelo-panel--reglas {
+  width: 420px;
+  flex: none;
+  padding-top: 72px;
+  animation: duelo-desde-der 0.55s var(--d-curva) 0.08s backwards;
+}
+
+.duelo-panel--reglas .duelo-panel__titulo {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.duelo-reglas {
+  flex: 1;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.duelo-reglas li {
+  flex: 1;
+  min-height: 60px;
+  padding: 0 20px 0 10px;
+  border-radius: 30px;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.duelo-reglas b {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 21px;
+  background: var(--d-acento);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.duelo-lados {
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: 12px;
+}
+
+.duelo-lado {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 48px;
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.duelo-lado--tuyo {
+  background: linear-gradient(150deg, #6a62f0, #4338ca);
+  animation: duelo-entra-izq 0.7s var(--d-curva) backwards;
+}
+
+.duelo-lado--rival {
+  align-items: flex-end;
+  text-align: right;
+  animation: duelo-entra-der 0.7s var(--d-curva) backwards;
+}
+
+.duelo-inicial--lado {
+  width: 176px;
+  height: 176px;
+  font-size: 70px;
+}
+
+.duelo-lado__datos {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 26px;
+}
+
+.duelo-lado h2 {
+  max-width: 100%;
+  font-size: 56px;
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.duelo-lado__cifras {
+  display: flex;
+  gap: 36px;
+  color: var(--d-tinta-suave);
+}
+
+.duelo-lado--tuyo .duelo-lado__cifras {
+  color: #e0e0ff;
+}
+
+.duelo-lado__cifras > span > span,
+.duelo-lado__cifras b {
+  display: block;
+}
+
+.duelo-lado__cifras b {
+  margin-top: 4px;
+  color: #ffffff;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.duelo-cuenta {
+  --diametro: 208px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--diametro);
+  height: var(--diametro);
+  margin: calc(var(--diametro) / -2) 0 0 calc(var(--diametro) / -2);
+  border: 16px solid #0e1117;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--d-sobre-blanco);
+  display: grid;
+  place-items: center;
+}
+
+.duelo-cuenta b {
+  font-size: calc(var(--diametro) / 2);
+  line-height: 1;
+  font-weight: 600;
+}
+
+.duelo-cuenta .duelo-cuenta__ya {
+  font-size: calc(var(--diametro) * 0.3);
+}
+
+.duelo-cuenta b span {
+  display: inline-block;
+  animation: duelo-pop-giro 0.45s var(--d-curva);
+}
+
+.duelo-juego {
+  padding: 26px 32px;
+  border-radius: 28px;
+  display: flex;
+  gap: 18px 24px;
+  animation: duelo-sube 0.55s var(--d-curva) 0.35s backwards;
+}
+
+.duelo-juego div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.duelo-juego span {
+  display: block;
+  color: var(--d-tinta-suave);
+}
+
+.duelo-juego b {
+  display: block;
+  margin-top: 6px;
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.duelo-juego .duelo-juego__sube { color: #6ce9a6; }
+.duelo-juego .duelo-juego__baja { color: #fec84b; }
+
+.duelo-kody {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.duelo-kody--centro {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.duelo-kody__cara {
+  flex: none;
+  line-height: 0;
+}
+
+.duelo-kody__texto {
+  padding: 12px 18px;
+  border-radius: 6px 22px 22px;
+  background: var(--d-burbuja);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.duelo-panel--sala {
+  flex: 1;
+  animation: duelo-desde-izq 0.55s var(--d-curva) backwards;
+}
+
+.duelo-sala {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  text-align: center;
+}
+
+.duelo-sala p {
+  max-width: 460px;
+  color: #475467;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.duelo-sala__codigo {
+  display: flex;
+  gap: 12px;
+}
+
+.duelo-sala__codigo span {
+  width: 104px;
+  height: 132px;
+  border-radius: 26px;
+  background: #eef0ff;
+  color: #3730a3;
+  display: grid;
+  place-items: center;
+  font-family: var(--fuente-codigo);
+  font-size: 64px;
+  font-weight: 600;
+  animation: duelo-pop 0.45s var(--d-curva) backwards;
+}
+
+.duelo-sala__codigo span:nth-child(even) { background: #e0e2ff; }
+.duelo-sala__codigo span:nth-child(2) { animation-delay: 0.07s; }
+.duelo-sala__codigo span:nth-child(3) { animation-delay: 0.14s; }
+.duelo-sala__codigo span:nth-child(4) { animation-delay: 0.21s; }
+.duelo-sala__codigo span:nth-child(5) { animation-delay: 0.28s; }
+.duelo-sala__codigo span:nth-child(6) { animation-delay: 0.35s; }
+
+.duelo-sala__copiar {
+  height: 54px;
+  min-width: 220px;
+  border-radius: 27px;
+  font-size: 17px;
+}
+
+.duelo-jugadores {
+  width: 420px;
+  flex: none;
+  padding: 28px;
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  animation: duelo-desde-der 0.55s var(--d-curva) 0.08s backwards;
+}
+
+.duelo-jugadores__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.duelo-jugadores h2 {
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.duelo-jugador {
+  padding: 14px 18px 14px 14px;
+  border-radius: 44px;
+  background: #101828;
+  color: var(--d-tinta-suave);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.duelo-jugador--tuyo {
+  background: var(--d-acento);
+  color: #e0e0ff;
+}
+
+.duelo-jugador > span:last-child {
+  min-width: 0;
+}
+
+.duelo-jugador > span:last-child b {
+  display: block;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.duelo-inicial--sala,
+.duelo-incognita--sala {
+  width: 60px;
+  height: 60px;
+  font-size: 24px;
+}
+
+.duelo-jugadores__pie {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.duelo-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.duelo-etiquetas span {
+  background: var(--d-borde);
+}
+
+.duelo-final {
+  flex: 1.05 1 0;
+  min-width: 0;
+  padding: 44px 40px 36px;
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 34px;
+  animation: duelo-desde-izq 0.55s var(--d-curva) backwards;
+}
+
+.duelo--victoria .duelo-final { background: linear-gradient(150deg, #6a62f0, #4338ca); }
+.duelo--derrota .duelo-final { background: linear-gradient(150deg, #475467, #1d2939); }
+.duelo--empate .duelo-final { background: linear-gradient(150deg, #5b6b8c, #263349); }
+
+.duelo--victoria .duelo-final .kc-cuerpo {
+  fill: var(--kody-cuerpo-oscuro, #312e81);
+}
+
+.duelo-final h1 {
+  font-size: 112px;
+  line-height: 0.95;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  transform-origin: 0 50%;
+  animation: duelo-pop 0.5s var(--d-curva) 0.15s backwards;
+}
+
+.duelo-final h1 + p {
+  max-width: 460px;
+  margin-top: 22px;
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.duelo-final__saludo {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.duelo-final__kody {
+  width: 190px;
+  height: 190px;
+  flex: none;
+  animation: duelo-flota 3s ease-in-out infinite;
+}
+
+.duelo-final__kody svg {
+  width: 100%;
+  height: 100%;
+}
+
+.duelo-final__saludo p {
+  min-width: 0;
+  margin-bottom: 70px;
+  padding: 12px 18px;
+  border-radius: 6px 22px 22px;
+  background: #ffffff;
+  color: var(--d-sobre-blanco);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.duelo-final__cifras {
+  display: flex;
+  gap: 12px;
+}
+
+.duelo-final__cifras > div,
+.duelo-final__amistoso {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: rgb(14 17 23 / 0.34);
+}
+
+.duelo-final__amistoso {
+  flex: none;
+  font-size: 21px;
+}
+
+.duelo-final__cifras span {
+  display: block;
+  color: #e0e0ff;
+}
+
+.duelo-final__cifras b {
+  display: block;
+  margin: 8px 0 10px;
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.duelo-panel--resumen {
+  flex: 1 1 0;
+  animation: duelo-desde-der 0.55s var(--d-curva) 0.08s backwards;
+}
+
+.duelo-resumen__problema {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.duelo-resumen__problema > span:first-child {
+  flex: 1;
+  min-width: 0;
+  color: var(--d-sobre-suave);
+}
+
+.duelo-resumen__problema > span:first-child b {
+  display: block;
+  color: var(--d-sobre-blanco);
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 500;
+}
+
+.duelo-resumen__rival {
+  max-width: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duelo-resumen__rival > span {
+  min-width: 0;
+  color: var(--d-sobre-suave);
+  font-size: 14px;
+}
+
+.duelo-resumen__rival > span b {
+  display: block;
+  color: var(--d-sobre-blanco);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.duelo-inicial--resumen {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+}
+
+.duelo-resumen__marcas {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.duelo-resumen__marcas > div {
+  padding: 22px;
+  border-radius: 24px;
+  background: #f2f4f7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.duelo-resumen h3,
+.duelo-resumen__marcas h3,
+.duelo-resumen__envios b {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.duelo-barra {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.duelo-barra__texto {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.duelo-barra__texto b {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.duelo-barra__texto span {
+  white-space: nowrap;
+}
+
+.duelo-barra__fondo {
+  height: 18px;
+  border-radius: 9px;
+  background: #d5dae3;
+  overflow: hidden;
+}
+
+.duelo-barra__relleno {
+  height: 100%;
+  border-radius: 9px;
+  background: #12b76a;
+  transform-origin: 0 50%;
+  animation: duelo-crece 0.8s var(--d-curva) 0.3s backwards;
+}
+
+.duelo-barra__relleno--tuyo {
+  background: repeating-linear-gradient(135deg, #8e88ff 0 6px, #6a62f0 6px 9px);
+}
+
+.duelo-resumen__envios {
+  padding: 18px 22px;
+  border-radius: 24px;
+  background: #f2f4f7;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.duelo-resumen__envios span {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.duelo-resumen__botones,
+.duelo-resumen__botones > div {
+  display: flex;
+  gap: 10px;
+}
+
+.duelo-resumen__botones {
+  flex-direction: column;
+}
+
+.duelo-resumen__botones > div > * {
+  flex: 1 1 0;
+  padding: 0 12px;
+}
+
+.duelo-resumen__botones .duelo-boton--negro {
+  flex-grow: 1.3;
+}
+
+.duelo-final__revancha {
+  height: 54px;
+  border-radius: 27px;
+  font-size: 17px;
+  transition: background 0.3s;
+}
+
+.duelo-final__revancha:disabled {
+  background: #e4e7ec;
+  color: #475467;
+  cursor: default;
+}
+
+.duelo-final__revancha--espera:disabled {
+  background: var(--d-borde);
+  color: #ffffff;
+}
+
+.duelo-avisos {
+  width: 100%;
+  max-width: 786px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duelo-avisos:empty {
+  display: none;
+}
+
+.aviso-duelo {
+  padding: 12px 14px 12px 12px;
+  border-radius: 34px;
+  background: #ffffff;
+  color: var(--d-sobre-blanco);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 18px 50px rgb(5 8 15 / 0.5);
+  animation: duelo-sube 0.55s var(--d-curva) backwards;
+}
+
+.aviso-duelo__inicial,
+.aviso-duelo__kody {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.aviso-duelo__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.aviso-duelo__texto b,
+.aviso-duelo__texto span {
+  display: block;
+}
+
+.aviso-duelo__texto b {
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.aviso-duelo__texto span {
+  color: var(--d-sobre-suave);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.aviso-duelo__reloj--alerta {
+  background: #b54708;
+}
+
+.aviso-duelo__botones {
+  display: flex;
+  gap: 16px;
+}
+
+.aviso-duelo .duelo-boton {
+  padding: 0 20px;
+}
+
+.progreso__relleno--rival {
+  background: #a5f3c4;
+}
+
+@media (min-width: 1100px) {
+  .arena .aviso-duelo[data-aviso='progreso'] {
+    position: fixed;
+    right: 32px;
+    bottom: 32px;
+    z-index: 40;
+    width: 246px;
+  }
+}
+
+@keyframes duelo-onda { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.22); } }
+@keyframes duelo-viaja { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes duelo-flota { 50% { transform: translateY(-10px); } }
+@keyframes duelo-desde-izq { from { opacity: 0; transform: translateX(-56px); } }
+@keyframes duelo-desde-der { from { opacity: 0; transform: translateX(56px); } }
+@keyframes duelo-entra-izq { from { opacity: 0; transform: translateX(-90px); } }
+@keyframes duelo-entra-der { from { opacity: 0; transform: translateX(90px); } }
+@keyframes duelo-sube { from { opacity: 0; transform: translateY(16px); } }
+@keyframes duelo-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes duelo-pop-giro { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
+@keyframes duelo-crece { from { transform: scaleX(0); } }
+
+@media (max-width: 1099px) {
+  .duelo-avisos {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 40;
+    width: calc(100vw - 48px);
+    transform: translateX(-50%);
+  }
+
+  .duelo__cabecera .d-marca span {
+    display: none;
+  }
+
+  .duelo__cuerpo {
+    flex-direction: column;
+  }
+
+  .duelo-busca__pareja { --lado: 150px; }
+
+  .duelo-panel,
+  .duelo-panel--reglas {
+    padding: 72px 28px 26px;
+  }
+
+  .duelo-panel--reglas,
+  .duelo-jugadores {
+    width: auto;
+  }
+
+  .duelo-lado {
+    padding: 34px;
+  }
+
+  .duelo-lado h2 {
+    font-size: 44px;
+  }
+
+  .duelo-inicial--lado {
+    width: 150px;
+    height: 150px;
+    font-size: 60px;
+  }
+
+  .duelo-cuenta { --diametro: 176px; }
+
+  .duelo-juego b {
+    font-size: 25px;
+  }
+
+  .duelo-sala__codigo span {
+    width: 108px;
+    height: 136px;
+    font-size: 66px;
+  }
+
+  .duelo-final,
+  .duelo-panel--resumen {
+    flex: none;
+  }
+
+  .duelo-final h1 {
+    font-size: 100px;
+  }
+
+  .duelo-barra__fondo {
+    height: 10px;
+  }
+}
+
+@media (max-width: 599px) {
+  .duelo {
+    gap: 16px;
+  }
+
+  .duelo__cabecera {
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+  }
+
+  .duelo__estado {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .duelo__minutos {
+    display: flex;
+  }
+
+  .duelo__cuerpo--columna {
+    gap: 16px;
+  }
+
+  .duelo-busca {
+    padding: 24px 20px;
+    gap: 34px;
+  }
+
+  .duelo-busca__saludo { gap: 12px; }
+
+  .duelo-busca__kody {
+    width: 64px;
+    height: 64px;
+  }
+
+  .duelo-busca h1 { font-size: 30px; }
+  .duelo-busca__saludo p { font-size: 16px; }
+
+  .duelo-busca__pareja {
+    --lado: 96px;
+    gap: 10px;
+  }
+
+  .duelo-busca__jugador > span:last-child b { font-size: 18px; }
+
+  .duelo-panel,
+  .duelo-panel--reglas {
+    padding: 70px 18px 18px;
+  }
+
+  .duelo-panel--sala { flex: none; }
+
+  .duelo-lados {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .duelo-lado {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 24px 20px 60px;
+    border-radius: 28px;
+  }
+
+  .duelo-lado--rival {
+    padding: 60px 20px 24px;
+    text-align: left;
+  }
+
+  .duelo-lado__datos {
+    align-items: flex-start;
+    min-width: 0;
+    gap: 16px;
+  }
+
+  .duelo-lado h2 { font-size: 32px; }
+  .duelo-lado__cifras { gap: 22px; }
+  .duelo-lado__cifras b { font-size: 24px; }
+
+  .duelo-inicial--lado {
+    width: 92px;
+    height: 92px;
+    font-size: 36px;
+  }
+
+  .duelo-cuenta {
+    --diametro: 132px;
+    border-width: 12px;
+  }
+
+  .duelo-juego {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .duelo-juego b { font-size: 21px; }
+
+  .duelo-kody--centro .duelo-kody__cara svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .duelo-sala {
+    flex: none;
+    padding: 14px 0;
+    gap: 24px;
+  }
+
+  .duelo-sala p { font-size: 17px; }
+  .duelo-sala__codigo { gap: 6px; }
+
+  .duelo-sala__codigo span {
+    width: clamp(40px, 12.3vw, 48px);
+    height: 62px;
+    border-radius: 14px;
+    font-size: 28px;
+  }
+
+  .duelo-jugadores { padding: 24px 18px; }
+
+  .duelo-final {
+    padding: 24px 18px 18px;
+    gap: 26px;
+  }
+
+  .duelo-final h1 { font-size: 58px; }
+
+  .duelo-final h1 + p {
+    margin-top: 14px;
+    font-size: 17px;
+  }
+
+  .duelo-final__saludo { gap: 8px; }
+
+  .duelo-final__kody {
+    width: 104px;
+    height: 104px;
+  }
+
+  .duelo-final__saludo p {
+    margin-bottom: 40px;
+    font-size: 16px;
+  }
+
+  .duelo-final__cifras { gap: 8px; }
+  .duelo-final__cifras > div { padding: 16px; }
+  .duelo-final__cifras b { font-size: 34px; }
+  .duelo-panel--resumen .duelo-panel__nota { display: none; }
+  .duelo-resumen__problema > span:first-child b { font-size: 24px; }
+  .duelo-resumen__marcas { grid-template-columns: minmax(0, 1fr); }
+  .duelo-resumen__marcas > div { padding: 18px; }
+
+  .duelo-avisos {
+    bottom: 14px;
+    width: calc(100vw - 32px);
+  }
+
+  .aviso-duelo {
+    flex-wrap: wrap;
+    border-radius: 30px;
+  }
+
+  .aviso-duelo__texto {
+    flex-basis: 0;
+  }
+
+  .aviso-duelo__botones {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .aviso-duelo__botones .duelo-boton {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duelo *,
+  .aviso-duelo {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .duelo-incognita i {
+    display: none;
+  }
+}

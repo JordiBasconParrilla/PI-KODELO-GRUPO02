@@ -38,16 +38,16 @@ En ambos casos la base es TiDB Cloud Starter tras comprobar la collation y el TL
 
 ## 3. ¿Funcionan de verdad los duelos entre dos jugadores reales?
 
-**En el servidor, sí. En la web, todavía no.**
+**Sí, en las pruebas con dos navegadores. Falta comprobarlo con el proyecto entero en Docker.**
 
 - **Existe:** búsqueda por lenguaje y ELO, salas con código, duelo con reloj del servidor, envíos, desconexiones, resultado, ELO, monedas y revancha. Ver [`../decisiones/duelos.md`](../decisiones/duelos.md).
-- **Falta:** las pantallas de buscar rival, rival encontrado, sala y resultado, y conectar la Arena al WebSocket. Hasta entonces, «Buscar partida» abre la Arena sin rival, donde solo funciona «Ejecutar».
+- **En la web:** Buscando rival, Rival encontrado, Sala privada, Arena con el rival en directo, avisos y resultado, conectados al WebSocket. Probado con dos navegadores a la vez, no con Nginx ni detrás de HTTPS.
 - **Condición para publicar:** una sola copia de la API en marcha, porque los duelos en curso viven en su memoria. Al reiniciarla se cancelan.
 
 ## 4. Orden sugerido
 
 1. ~~Implementar el juez en un contenedor aislado.~~ Hecho.
-2. ~~Duelos en el servidor.~~ Hecho. Falta diseñar y conectar sus pantallas.
+2. ~~Duelos en el servidor.~~ Hecho, con sus pantallas.
 3. Limitar intentos de login y retirar datos de ejemplo.
 4. Probar TiDB Cloud (collation, TLS, migraciones) con una base de pruebas.
 5. Desplegar el backend en un servicio con proceso continuo y el frontend en Vercel.
