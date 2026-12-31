@@ -96,6 +96,8 @@ case "${1:-ayuda}" in
   test)      comprobar_docker test
              docker run --rm -v "$(pwd)/backend":/app -w /app node:24-alpine \
                node --test --test-reporter=spec --experimental-test-coverage --test-coverage-include='src/**' ;;
+  probar-juez) comprobar_docker probar-juez
+             docker compose $DEV exec -T juez python3 - < juez/pruebas/probar.py ;;
   telegram)  probar_telegram ;;
   reset-bd)  read -rp "Esto BORRA la base de datos y la recrea con db/init. ¿Seguro? (s/N) " r
              [ "$r" = "s" ] || exit 0
@@ -111,6 +113,7 @@ KODELO — comandos:
   ./kodelo.sh bd         Abre una consola MySQL
   ./kodelo.sh reset-bd   Borra y recrea la BD con los scripts de db/init
   ./kodelo.sh test       Ejecuta las pruebas unitarias (backend/test)
+  ./kodelo.sh probar-juez  Prueba el juez: lenguajes, límites y ataques (tarda un minuto)
   ./kodelo.sh telegram   Envía un mensaje de prueba al canal de avisos de Telegram
 EOF
   ;;

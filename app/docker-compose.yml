@@ -39,6 +39,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      JUEZ_URL: http://juez:4000
     depends_on:
       db:
         condition: service_healthy
@@ -48,7 +49,7 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
-    networks: [backend, frontend]
+    networks: [backend, frontend, juez]
 
   web:
     build: ./frontend
@@ -60,9 +61,36 @@ services:
       - "${WEB_PORT:-8080}:80"
     networks: [frontend]
 
+  juez:
+    build: ./juez
+    restart: unless-stopped
+    init: true
+    environment:
+      JUEZ_SIMULTANEAS: 2
+      JUEZ_MEMORIA_MB: 1300
+    user: "10777:10777"
+    read_only: true
+    tmpfs:
+      - /trabajo:rw,noexec,nosuid,nodev,size=96m,mode=0700,uid=10777,gid=10777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    cpus: 2
+    mem_limit: 1700m
+    memswap_limit: 1700m
+    ipc: private
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "2"
+    networks: [juez]
+
 volumes:
   db_data:
 
 networks:
   frontend:
   backend:
+  juez:
+    internal: true

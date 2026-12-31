@@ -1,6 +1,7 @@
 import * as catalogo from '../models/catalog-model.js';
 import * as problemas from '../models/problem-model.js';
 import { HttpError } from '../utils/http-error.js';
+import { motivoSinJuez } from '../utils/lenguajes-juez.js';
 
 async function conEjemplos(problema) {
   const [ejemplos, ocultos] = await Promise.all([
@@ -14,6 +15,10 @@ export async function aleatorio(lenguaje) {
   const lenguajes = await catalogo.listarLenguajes();
   if (!lenguajes.some((l) => l.nombre === lenguaje)) {
     throw new HttpError(400, 'Ese lenguaje no existe en KODELO');
+  }
+  const motivo = motivoSinJuez(lenguaje);
+  if (motivo) {
+    throw new HttpError(409, motivo);
   }
   const problema = await problemas.buscarAleatorio(lenguaje);
   if (!problema) {

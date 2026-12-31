@@ -1,7 +1,10 @@
 import { enTransaccion } from '../db/pool.js';
 import * as problemas from '../models/admin-problem-model.js';
 import * as auditoria from '../models/audit-model.js';
+import * as catalogo from '../models/catalog-model.js';
 import { HttpError } from '../utils/http-error.js';
+import { motivoSinJuez } from '../utils/lenguajes-juez.js';
+import { crearTablaDeEntrada } from '../utils/sql-entrada.js';
 
 const DIFICULTADES = ['FACIL', 'MEDIA', 'DIFICIL'];
 
@@ -49,6 +52,21 @@ function validar(datos) {
   return { titulo, enunciado, dificultad: datos.dificultad, lenguajeId, limiteTiempoMs, limiteMemoriaMb, activo: datos.activo !== false, casos };
 }
 
+async function comprobarLenguaje(p) {
+  const lenguaje = (await catalogo.listarLenguajes()).find((l) => l.id === p.lenguajeId)?.nombre;
+  if (!lenguaje) {
+    throw new HttpError(400, 'Ese lenguaje no existe');
+  }
+  const motivo = motivoSinJuez(lenguaje);
+  if (motivo) {
+    throw new HttpError(400, motivo);
+  }
+  const malo = lenguaje === 'SQL' ? p.casos.findIndex((c) => crearTablaDeEntrada(p.enunciado, c.entrada) === null) : -1;
+  if (malo >= 0) {
+    throw new HttpError(400, `El caso ${malo + 1} no se puede convertir en una tabla. Escribe la tabla en el enunciado, por ejemplo jugador(nick, elo), y una fila por línea en la entrada`);
+  }
+}
+
 function traducir(error) {
   if (error.code === 'ER_DUP_ENTRY') {
     return new HttpError(409, 'Ya hay un problema con ese título en ese lenguaje');
@@ -80,6 +98,7 @@ export async function detalle(id) {
 
 export async function crear(actor, datos) {
   const p = validar(datos);
+  await comprobarLenguaje(p);
   try {
     return await enTransaccion(async (conexion) => {
       const id = await problemas.crear(conexion, p);
@@ -94,6 +113,7 @@ export async function crear(actor, datos) {
 
 export async function actualizar(actor, id, datos) {
   const p = validar(datos);
+  await comprobarLenguaje(p);
   try {
     return await enTransaccion(async (conexion) => {
       if (!(await problemas.buscar(conexion, id))) {

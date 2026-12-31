@@ -32,7 +32,7 @@ En ambos casos la base es TiDB Cloud Starter tras comprobar la collation y el TL
 | Contraseñas | Se guardan con hash en el registro (`auth-service`). | Revisar la longitud y la complejidad mínimas antes de abrir el registro. |
 | Secretos | `JWT_SECRET` tiene valor de prueba en local. | Generar un secreto largo y aleatorio por entorno, guardado solo en la plataforma de despliegue. |
 | Intentos de login | **No hay límite de intentos.** Solo existen bloqueos manuales de cuenta por el equipo (`auth-service.js`). | Añadir límite por IP y por usuario (con espera creciente) antes de exponer el login. |
-| Ejecución del código de los jugadores | **No existe.** El juez no está implementado: las pruebas de la Arena muestran un estado neutro y no ejecutan nada. | Antes de ejecutar código ajeno hace falta un entorno aislado (contenedor sin red, con límites de CPU, memoria y tiempo). Ejecutarlo en el mismo proceso del servidor sería un riesgo grave. |
+| Ejecución del código de los jugadores | El servicio `juez` ejecuta el código en un contenedor sin red, sin secretos y con límites. Ver [`../decisiones/juez.md`](../decisiones/juez.md). | Desplegarlo en un servidor propio con Docker y pasar `./kodelo.sh probar-juez` en ese servidor antes de abrir. No sirve una plataforma que no permita redes internas ni contenedores de solo lectura. |
 | Datos del rival en duelos | La respuesta de duelo no devuelve código ni correo del rival (regla del proyecto). | Mantener esa regla en cualquier endpoint nuevo y probarla. |
 | Frontend | Sin errores de consola en las pantallas revisadas. | Cabeceras de seguridad (CSP, HSTS) en el proxy o la plataforma. |
 
@@ -47,14 +47,14 @@ Lo que existe y lo que falta:
   1. **Emparejamiento.** No hay cola ni búsqueda de rival. La Arena muestra «Sin emparejar» y el progreso del rival como «—».
   2. **Salas.** «Crear sala» y «Unirse» muestran un aviso de que llegan en una próxima versión. No hay código de sala en el servidor.
   3. **Mensajes de duelo en el socket.** Solo está implementado `ping`. No hay inicio de duelo, envío de soluciones ni difusión del progreso.
-  4. **Juez.** No hay ejecución de soluciones (ver sección 2), así que no se pueden contar tests superados.
+  4. **Juez en el duelo.** El juez ya corrige soluciones, pero su resultado todavía no se guarda como entrega de un duelo ni se envía al rival.
   5. **Cierre de duelo.** La lógica de quién gana y el registro de ELO solo puede activarse cuando existan los pasos anteriores.
 
 Hasta que existan esos cinco puntos, el duelo funciona solo en modo práctica, sin rival.
 
 ## 4. Orden sugerido
 
-1. Implementar el juez en un contenedor aislado.
+1. ~~Implementar el juez en un contenedor aislado.~~ Hecho.
 2. Añadir mensajes de duelo al socket, con el estado del duelo guardado fuera del proceso, y el emparejamiento sencillo.
 3. Limitar intentos de login y retirar datos de ejemplo.
 4. Probar TiDB Cloud (collation, TLS, migraciones) con una base de pruebas.

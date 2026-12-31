@@ -2,7 +2,7 @@ import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
 import { bajarAlDetalle } from './dom.js';
-import { sigla as siglaDe } from './lenguajes.js';
+import { motivoSinPartida, sigla as siglaDe } from './lenguajes.js';
 import { formatoNumero } from './formato.js';
 import { RESULTADOS, claseColor, conSigno, duracion, fechaRelativa, mayuscula } from './duelo-comun.js';
 
@@ -103,7 +103,8 @@ function pintarBarrasLenguajes() {
 function pintarSeleccion() {
   const nombre = estado.seleccionado;
   const datos = datosDe(nombre);
-  const hayProblemas = datos.problemas > 0;
+  const sinPartida = motivoSinPartida(nombre);
+  const hayProblemas = datos.problemas > 0 && !sinPartida;
   const enlace = `/arena?lenguaje=${encodeURIComponent(nombre)}`;
 
   $('titulo-elo').textContent = `ELO en ${nombre}`;
@@ -125,11 +126,11 @@ function pintarSeleccion() {
   } else {
     boton.removeAttribute('href');
     boton.setAttribute('aria-disabled', 'true');
-    boton.textContent = 'Sin problemas todavía';
+    boton.textContent = sinPartida ? 'Sin partidas' : 'Sin problemas todavía';
   }
   $('estado-duelo').textContent = hayProblemas
     ? `${datos.problemas} ${datos.problemas === 1 ? 'problema disponible' : 'problemas disponibles'} en ${nombre}`
-    : `Todavía no hay problemas de ${nombre}`;
+    : sinPartida ?? `Todavía no hay problemas de ${nombre}`;
 
   pintarBarrasLenguajes();
   document.querySelectorAll('.lenguaje').forEach((pastilla) => {

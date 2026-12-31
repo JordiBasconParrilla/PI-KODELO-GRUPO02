@@ -28,9 +28,12 @@ rutas.patch('/usuarios/yo', requiereSesion, usuarios.editarPerfil);
 rutas.get('/ranking', requiereSesion, ranking.ranking);
 
 rutas.get('/practica', requiereSesion, practica.listar);
+rutas.post('/practica/:id/enviar', requiereSesion, practica.enviar);
 
 rutas.get('/problemas/aleatorio', requiereSesion, problemas.aleatorio);
 rutas.get('/problemas/:id', requiereSesion, problemas.porId);
+rutas.post('/problemas/:id/ejecutar', requiereSesion, problemas.ejecutar);
+rutas.post('/problemas/:id/enviar', requiereSesion, problemas.enviar);
 
 rutas.get('/tienda', requiereSesion, tienda.listar);
 rutas.post('/tienda/:id/comprar', requiereSesion, tienda.comprar);

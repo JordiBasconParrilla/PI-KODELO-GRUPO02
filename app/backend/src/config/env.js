@@ -20,6 +20,9 @@ export const config = {
     secreto: process.env.JWT_SECRET,
     duracion: '8h',
   },
+  juez: {
+    url: process.env.JUEZ_URL ?? '',
+  },
   telegram: {
     token: process.env.TELEGRAM_BOT_TOKEN ?? '',
     chatId: process.env.TELEGRAM_CHAT_ID ?? '',

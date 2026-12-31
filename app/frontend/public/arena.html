@@ -88,7 +88,10 @@
         <div class="editor">
           <pre class="editor__numeros" id="numeros" aria-hidden="true">1</pre>
           <label class="oculto-accesible" for="codigo">Tu solución</label>
-          <textarea class="editor__codigo" id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+          <div class="editor__capa">
+            <pre class="editor__pintado" aria-hidden="true"><code id="codigo-pintado"></code></pre>
+            <textarea class="editor__codigo" id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+          </div>
         </div>
         <div class="pruebas">
           <div class="pruebas__barra">
@@ -96,6 +99,7 @@
             <span class="pruebas__contador" id="contador-tests">0 / 0 superados</span>
           </div>
           <ul class="pruebas__lista" id="lista-tests"></ul>
+          <section class="resultado" id="resultado" aria-label="Resultado" hidden></section>
           <p class="pruebas__aviso" id="aviso-tests" aria-live="polite"></p>
           <div class="pruebas__botones">
             <button class="boton pruebas__ejecutar" type="button" id="boton-ejecutar">Ejecutar</button>
@@ -131,7 +135,7 @@
 
       <section class="tarjeta-arena tarjeta-estado estado-practica" id="estado-practica" hidden>
         <h2 class="estado__titulo">Corrección</h2>
-        <p class="correccion" id="correccion" aria-live="polite">Escribe tu solución y pulsa Enviar. Aquí verás qué tests superas cuando llegue el juez.</p>
+        <p class="correccion" id="correccion" aria-live="polite">Escribe tu solución y pulsa Enviar. Aquí verás qué tests superas.</p>
         <dl class="en-juego">
           <div><dt>Intentos</dt><dd id="intentos">0</dd></div>
           <div><dt>Tiempo</dt><dd>Sin límite</dd></div>

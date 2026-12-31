@@ -45,3 +45,14 @@ export async function contarCasosOcultos(problemaId) {
   );
   return fila.total;
 }
+
+export async function casosParaCorregir(problemaId, soloEjemplos) {
+  const [filas] = await pool.query(
+    `SELECT entrada, salida_esperada, oculto
+       FROM caso_prueba
+      WHERE problema_id = ? AND (? = FALSE OR oculto = FALSE)
+      ORDER BY oculto, id`,
+    [problemaId, soloEjemplos]
+  );
+  return filas.map((fila) => ({ ...fila, oculto: Boolean(fila.oculto) }));
+}

@@ -17,6 +17,8 @@
 
 Cada ejecución, sin red, con sistema de archivos de solo lectura, usuario no root, límites de CPU, memoria y procesos, y *timeout* estricto.
 
+> **Actualización (31/12/2026):** el juez corrige Python, JavaScript, Java, PHP y SQL en un solo servicio. HTML y CSS se quedan sin partidas. Ver [`juez.md`](juez.md).
+
 ## Alcance recomendado
 
 Siete lenguajes con tres jueces es mucho más trabajo que uno. **MVP: Python y SQL** (un juez sencillo de cada tipo). El resto, como ampliación: la interfaz del prototipo ya los soporta todos.

@@ -9,3 +9,9 @@ export const DIFICULTADES = {
 export function sigla(lenguaje) {
   return SIGLAS[lenguaje] ?? lenguaje.slice(0, 4).toUpperCase();
 }
+
+const SIN_JUEZ = ['HTML', 'CSS'];
+
+export function motivoSinPartida(lenguaje) {
+  return SIN_JUEZ.includes(lenguaje) ? `${lenguaje} no da un resultado que se pueda corregir con tests` : null;
+}

@@ -1,4 +1,6 @@
+import { enTransaccion } from '../db/pool.js';
 import * as practica from '../models/practice-model.js';
+import * as juez from './judge-service.js';
 
 export const MONEDAS_POR_PROBLEMA = 10;
 
@@ -15,4 +17,23 @@ export async function listar(usuarioId) {
     },
     problemas,
   };
+}
+
+export function premiar(usuarioId, problemaId) {
+  return enTransaccion(async (conexion) => {
+    await practica.bloquearUsuario(conexion, usuarioId);
+    const primeraVez = await practica.guardarResuelta(conexion, usuarioId, problemaId);
+    if (primeraVez) {
+      await practica.sumarMonedas(conexion, usuarioId, MONEDAS_POR_PROBLEMA);
+    }
+    return { monedasGanadas: primeraVez ? MONEDAS_POR_PROBLEMA : 0, monedas: await practica.monedasDe(conexion, usuarioId) };
+  });
+}
+
+export async function enviar(usuarioId, problemaId, codigo) {
+  const veredicto = await juez.corregir(usuarioId, problemaId, codigo, { soloEjemplos: false });
+  if (veredicto.estado !== 'CORRECTO') {
+    return { ...veredicto, monedasGanadas: 0 };
+  }
+  return { ...veredicto, ...(await premiar(usuarioId, problemaId)) };
 }

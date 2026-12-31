@@ -4,6 +4,7 @@ import { iniciarCabecera } from './cabecera.js';
 import { $, bajarAlDetalle, h, prepararPestanas } from './dom.js';
 import { inicial } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
+import { motivoSinPartida } from './lenguajes.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
 const LIMITE = 10;
@@ -94,8 +95,8 @@ function pintarDetalle() {
       celda(formatoNumero(jugador.duelos), 'Duelos'),
       celda(formatoNumero(jugador.racha), 'Racha actual')),
     h('footer', { clase: 'rk-pie' },
-      h('div', {}, h('span', {}, 'Duelo clasificatorio'), h('b', {}, lenguaje)),
-      h('a', { clase: 'd-boton d-boton--principal', href: `/arena?lenguaje=${encodeURIComponent(lenguaje)}` }, 'Jugar')));
+      h('div', {}, h('span', {}, 'Duelo clasificatorio'), h('b', {}, motivoSinPartida(lenguaje) ?? lenguaje)),
+      motivoSinPartida(lenguaje) ? '' : h('a', { clase: 'd-boton d-boton--principal', href: `/arena?lenguaje=${encodeURIComponent(lenguaje)}` }, 'Jugar')));
 }
 
 async function cargar() {

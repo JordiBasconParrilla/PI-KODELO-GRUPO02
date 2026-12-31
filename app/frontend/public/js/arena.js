@@ -2,6 +2,8 @@ import { api, exigirSesion } from './api.js';
 import { claseColor } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
 import { DIFICULTADES } from './lenguajes.js';
+import { resaltar } from './resaltado.js';
+import { limpiarTests, mostrarVeredicto, nombreDe, prepararTests } from './resultados.js';
 
 const DURACION_MS = 10 * 60 * 1000;
 const CLAVE_PARTIDA = 'kodelo.arena';
@@ -98,20 +100,7 @@ function pintarProblema(problema) {
   $('ejemplos').replaceChildren(...problema.ejemplos.map((e, i) => crearEjemplo(e, i, problema.ejemplos.length)));
 
   const total = problema.ejemplos.length + problema.casosOcultos;
-  const lista = $('lista-tests');
-  lista.replaceChildren();
-  for (let i = 0; i < total; i += 1) {
-    const oculto = i >= problema.ejemplos.length;
-    const item = document.createElement('li');
-    item.className = 'prueba';
-    item.title = oculto ? 'Caso oculto' : `El ejemplo ${i + 1} del enunciado`;
-    const palabra = document.createElement('span');
-    palabra.className = 'prueba__palabra';
-    palabra.textContent = 'Test ';
-    item.append(palabra, String(i + 1));
-    lista.append(item);
-  }
-  $('contador-tests').textContent = `0 de ${total} superados`;
+  prepararTests(problema);
   $('progreso-propio-texto').textContent = `0/${total}`;
 }
 
@@ -140,6 +129,16 @@ function iniciarEditor(problema) {
     const lineas = editor.value.split('\n').length;
     numeros.textContent = Array.from({ length: lineas }, (_, i) => i + 1).join('\n');
   };
+  const pintado = $('codigo-pintado');
+  const mover = () => {
+    pintado.style.transform = `translate(${-editor.scrollLeft}px, ${-editor.scrollTop}px)`;
+    numeros.scrollTop = editor.scrollTop;
+  };
+  const pintar = () => {
+    actualizarNumeros();
+    pintado.replaceChildren(...resaltar(editor.value, problema.lenguaje));
+    mover();
+  };
   const guardar = () => {
     try {
       localStorage.setItem(claveBorrador, editor.value);
@@ -147,12 +146,10 @@ function iniciarEditor(problema) {
   };
 
   editor.addEventListener('input', () => {
-    actualizarNumeros();
+    pintar();
     guardar();
   });
-  editor.addEventListener('scroll', () => {
-    numeros.scrollTop = editor.scrollTop;
-  });
+  editor.addEventListener('scroll', mover);
   editor.addEventListener('keydown', (evento) => {
     const { selectionStart: inicio, selectionEnd: fin, value } = editor;
     if (evento.key === 'Tab') {
@@ -167,11 +164,11 @@ function iniciarEditor(problema) {
     } else {
       return;
     }
-    actualizarNumeros();
+    pintar();
     guardar();
   });
 
-  actualizarNumeros();
+  pintar();
   editor.focus();
   editor.setSelectionRange(editor.value.length, editor.value.length);
 }
@@ -218,17 +215,62 @@ function iniciarAyudas(practica) {
   });
 }
 
-function iniciarAcciones() {
-  const comprobar = (accion) => {
-    if (codigoVacio()) {
-      avisar(`Escribe tu solución antes de ${accion}la.`);
-      return;
-    }
+function superadosDe({ superados, total }, soloEjemplos) {
+  const que = soloEjemplos ? 'ejemplo' : 'test';
+  return total === 1 ? `${superados} de 1 ${que}` : `${superados} de ${total} ${que}s`;
+}
+
+async function corregir({ boton, ruta, soloEjemplos, alTerminar }) {
+  if (codigoVacio()) {
+    avisar(`Escribe tu solución antes de ${soloEjemplos ? 'ejecutarla' : 'enviarla'}.`);
+    return;
+  }
+  const botones = [$('boton-ejecutar'), $('boton-enviar')];
+  const rotulo = boton.textContent;
+  botones.forEach((b) => { b.disabled = true; });
+  boton.textContent = soloEjemplos ? 'Ejecutando…' : 'Corrigiendo…';
+  limpiarTests();
+  const espera = soloEjemplos ? 'Probando tu código con los ejemplos…' : 'Probando tu código con todos los tests…';
+  avisar(espera);
+  $('correccion').textContent = espera;
+  try {
+    const veredicto = await api(ruta, { metodo: 'POST', datos: { codigo: $('codigo').value } });
+    mostrarVeredicto(veredicto, soloEjemplos);
+    avisar('');
+    $('correccion').textContent = `${nombreDe(veredicto.estado)}. Superas ${superadosDe(veredicto, soloEjemplos)}.`;
     animarKody();
-    avisar('Tu código está guardado. El juez que ejecuta las soluciones en un entorno aislado llega en la siguiente revisión: entonces aquí verás qué tests superas.');
-  };
-  $('boton-ejecutar').addEventListener('click', () => comprobar('ejecutar'));
-  $('boton-enviar').addEventListener('click', () => comprobar('enviar'));
+    alTerminar?.(veredicto);
+  } catch (error) {
+    avisar(error.message);
+    $('correccion').textContent = error.message;
+  } finally {
+    boton.textContent = rotulo;
+    botones.forEach((b) => { b.disabled = $('codigo').readOnly; });
+  }
+}
+
+function iniciarEjecutar(problema) {
+  const boton = $('boton-ejecutar');
+  boton.addEventListener('click', () => corregir({ boton, ruta: `/problemas/${problema.id}/ejecutar`, soloEjemplos: true }));
+}
+
+function iniciarAcciones(problema) {
+  iniciarEjecutar(problema);
+  const enviar = $('boton-enviar');
+  let mejor = 0;
+  enviar.addEventListener('click', () => corregir({
+    boton: enviar,
+    ruta: `/problemas/${problema.id}/enviar`,
+    soloEjemplos: false,
+    alTerminar: ({ estado, superados, total }) => {
+      mejor = Math.max(mejor, superados);
+      $('progreso-propio-texto').textContent = `${mejor}/${total}`;
+      $('progreso-propio').style.width = `${(mejor / total) * 100}%`;
+      if (estado === 'CORRECTO') {
+        avisar('Has superado todos los tests. Esta partida no tiene rival, así que tu ELO no cambia.');
+      }
+    },
+  }));
   iniciarAyudas(false);
 
   const dialogo = $('dialogo-rendirse');
@@ -258,26 +300,24 @@ function iniciarAccionesPractica(problema) {
   let intentos = leerIntentos(problema.id);
   $('intentos').textContent = intentos;
 
-  $('boton-ejecutar').addEventListener('click', () => {
-    if (codigoVacio()) {
-      avisar('Escribe tu solución antes de ejecutarla.');
-      return;
-    }
-    animarKody();
-    avisar('Tu código está guardado. Cuando llegue el juez, «Ejecutar» probará tu solución con los ejemplos.');
-  });
-  $('boton-enviar').addEventListener('click', () => {
-    if (codigoVacio()) {
-      avisar('Escribe tu solución antes de enviarla.');
-      return;
-    }
-    intentos += 1;
-    guardarIntentos(problema.id, intentos);
-    $('intentos').textContent = intentos;
-    animarKody();
-    $('correccion').textContent = `Intento ${intentos} guardado. El juez que corrige las soluciones llega en la siguiente revisión: entonces verás aquí qué tests superas y, si los pasas todos, ganarás tus monedas.`;
-    avisar('Tu código está guardado.');
-  });
+  iniciarEjecutar(problema);
+  const enviar = $('boton-enviar');
+  enviar.addEventListener('click', () => corregir({
+    boton: enviar,
+    ruta: `/practica/${problema.id}/enviar`,
+    soloEjemplos: false,
+    alTerminar: ({ estado, total, monedasGanadas }) => {
+      intentos += 1;
+      guardarIntentos(problema.id, intentos);
+      $('intentos').textContent = intentos;
+      if (estado !== 'CORRECTO') return;
+      $('recompensa').textContent = 'Conseguidas';
+      const todos = total === 1 ? 'el único test' : `los ${total} tests`;
+      $('correccion').textContent = monedasGanadas
+        ? `¡Correcto! Superas ${todos} y ganas ${monedasGanadas} monedas.`
+        : `¡Correcto! Superas ${todos}. Ya tenías las monedas de este problema.`;
+    },
+  }));
   iniciarAyudas(true);
 
   const salir = $('boton-rendirse');
@@ -390,7 +430,7 @@ async function cargarDuelo(lenguaje) {
     pintarJugador(perfil, problema.lenguaje);
     pintarProblema(problema);
     iniciarEditor(problema);
-    iniciarAcciones();
+    iniciarAcciones(problema);
     iniciarReloj(inicio, terminarTiempo);
   } catch (error) {
     mostrarError(error.message);
