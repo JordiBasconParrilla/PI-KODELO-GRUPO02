@@ -5,7 +5,7 @@ Primero, mirar la guía o rúbrica del proyecto intermodular del centro: esa man
 ## Entregables
 
 1. **Memoria final (PDF):** evolución del anteproyecto (introducción, requisitos, diseño E-R y arquitectura, implementación, pruebas, despliegue, conclusiones, bibliografía). Anexos:
-   - **Manual de instalación y despliegue:** con Docker son tres comandos (`git clone`, `./kodelo.sh instalar`, `./kodelo.sh prod`).
+   - **Manual de instalación y despliegue:** con Docker son tres comandos (`git clone`, `./kodelo.sh instalar`, `./kodelo.sh dev`).
    - **Manual de usuario:** capturas y usuarios de prueba.
    - Para la memoria en Word, la fuente Kodelo Grotesk está en [`diseno/fuente-kodelo-grotesk/escritorio/`](../../diseno/fuente-kodelo-grotesk/escritorio/COMO_INSTALAR.txt). Si se envía el `.docx`, activar «Incrustar fuentes»; mejor entregar el PDF.
 2. **Código fuente:** acceso al repositorio (*Settings → Collaborators*) o un zip, marcando la versión entregada con una etiqueta (`v1.0-entrega`).
@@ -20,7 +20,7 @@ El tutor pidió enviar algo de Docker. Tres posibilidades:
 
 | Opción | Qué es | Cuándo |
 | --- | --- | --- |
-| 1. Archivos de configuración | `docker-compose.yml`, `Dockerfile`s, `db/init/`, `.env.example` + código: el tutor ejecuta `docker compose up` | **Siempre** (ya está en `app/`) |
+| 1. Archivos de configuración | `docker-compose.yml`, `Dockerfile`s, `db/init/`, `.env.example` + código: el tutor ejecuta `./kodelo.sh dev` | **Siempre** (ya está en `app/`) |
 | 2. Imágenes en Docker Hub | El tutor solo necesita el `docker-compose.yml` | Si lo pide (forma profesional) |
 | 3. Imágenes en `.tar` | `docker save` / `docker load`, sin internet, pesa cientos de MB | Solo si lo pide expresamente |
 

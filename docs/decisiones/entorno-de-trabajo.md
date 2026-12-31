@@ -16,6 +16,6 @@
 
 - **Docker Engine** se instala dentro de Mint con `./kodelo.sh instalar`; en Windows solo hace falta VirtualBox (WSL y Docker Desktop sobran y pueden ralentizar la máquina virtual).
 - **GitHub es la copia de seguridad**: `git push` al terminar cada día. Además, instantáneas de VirtualBox antes de cambios grandes y exportación `.ova` antes de la defensa.
-- Para la defensa: `./kodelo.sh prod` y la máquina virtual en pantalla completa. Si el tribunal quiere entrar desde otro dispositivo, red en *Adaptador puente*.
+- Para la defensa: `./kodelo.sh dev`, que tiene las cuentas y los duelos de ejemplo (`prod` empieza vacío), y la máquina virtual en pantalla completa. Si el tribunal quiere entrar desde otro dispositivo, red en *Adaptador puente*.
 
 Guía completa: [`EMPEZAR_AQUI.txt`](../../EMPEZAR_AQUI.txt) · Resumen técnico: [`app/DESPLIEGUE.md`](../../app/DESPLIEGUE.md) · Montaje real de la máquina: [`despliegue/bitacora-maquina-virtual.md`](../despliegue/bitacora-maquina-virtual.md)
