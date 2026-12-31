@@ -20,7 +20,21 @@
 
 ## Resumen
 
-**KODELO** es una plataforma web de competición de programación en tiempo real. Dos programadores reciben el mismo problema y se enfrentan en un duelo 1v1: gana quien lo resuelva antes y mejor. Las partidas ajustan la puntuación ELO de cada jugador (una por lenguaje) y dan monedas para canjear en una tienda de cosméticos (avatares, marcos, fondos). La mascota **KODY** acompaña al jugador: frase del día, chat de dudas y hasta 3 ayudas por duelo.
+**KODELO** es una plataforma web de competición de programación en tiempo real. Dos programadores reciben el mismo problema y se enfrentan en un duelo 1v1: gana quien lo resuelva antes y mejor. Las partidas ajustan la puntuación ELO de cada jugador (una por lenguaje) y dan monedas para canjear en una tienda de cosméticos (avatares, marcos, fondos). La mascota **KODY** acompaña al jugador con sus 25 caras y una frase del día.
+
+## Qué incluye
+
+| Parte | Qué hace |
+| --- | --- |
+| Duelos 1v1 | Buscar rival por ELO, sala privada con código, revancha y rendición. Duran 10 minutos y el servidor lleva el reloj y decide el resultado |
+| Arena | Editor, ejemplos, tests ocultos y progreso del rival en directo |
+| Juez | Ejecuta el código de los jugadores aislado, en Python, JavaScript, Java, PHP y SQL |
+| Problemas | 25, cinco por lenguaje. También se resuelven sin rival en Práctica |
+| Jugador | Perfil, historial, ranking por lenguaje y Tienda de cosméticos |
+| Ayuda | Consultas al equipo, con aviso opcional por Telegram |
+| Administración | Cuentas, problemas, Tienda, frases de KODY y consultas |
+
+Se adapta a ordenador, tablet y móvil. **Pendiente:** las respuestas de KODY con IA (chat y pistas); hoy los botones de ayuda de la Arena solo muestran un mensaje fijo.
 
 ## Estructura del repositorio
 
@@ -42,33 +56,39 @@ Cada carpeta tiene su propio `README.md` que explica qué contiene.
 │   ├── analisis/             Revisiones del proyecto
 │   ├── cambios/              Registro de todos los cambios, un archivo por día
 │   ├── decisiones/           Decisiones técnicas, incluido el modelo de datos
-│   ├── despliegue/           Bitácora de la máquina virtual
+│   ├── despliegue/           Bitácora de la máquina virtual y guía para publicar
 │   ├── prototipo-antiguo/    Primer prototipo (KODELO-Ejemplo), para el antes y después
 │   └── recursos/             Banner, imágenes de KODY, logos y diagramas (ER y MER conceptual)
 ├── bitacora/                 Trabajo con IA                                → bitacora/README.md
 │   ├── prompts/              Una ficha por sesión con cada prompt
 │   └── CHANGELOG.md          Historial de versiones
-├── instalar-kodelo.sh       Instalador completo: Docker, el proyecto y el arranque, en un solo archivo
+├── instalar-kodelo.sh       Instalador antiguo: lleva dentro la versión del 17/11/2026
 └── INSTRUCCIONES_IA.md       Reglas para que cualquier IA continúe la bitácora
 ```
 
 ## Puesta en marcha
 
-Todo se hace en la Terminal de Linux Mint, dentro de la máquina virtual. La forma más rápida es el instalador, que instala Docker, copia el proyecto en `~/KODELO/kodelo` y lo arranca:
+Todo se hace en la Terminal de Linux Mint, dentro de la máquina virtual.
 
 ```bash
-bash instalar-kodelo.sh
-```
-
-Si ya tienes Docker, también se puede arrancar a mano:
-
-```bash
-cd app
-chmod +x kodelo.sh
-./kodelo.sh instalar   # solo la primera vez; después, cerrar sesión y volver a entrar
+git clone https://github.com/JordiBasconParrilla/PI-KODELO-GRUPO02.git
+cd PI-KODELO-GRUPO02/app
+./kodelo.sh instalar   # solo si no tienes Docker; después, cerrar sesión y volver a entrar
 ./kodelo.sh dev        # web en http://localhost:8080
-./kodelo.sh test       # pruebas unitarias con la cobertura
 ```
+
+La primera vez tarda unos minutos. Las contraseñas se crean solas en `app/.env`, que no se sube al repositorio.
+
+| Comando | Para qué |
+| --- | --- |
+| `./kodelo.sh parar` | Detener KODELO sin perder los datos |
+| `./kodelo.sh estado` y `./kodelo.sh logs api` | Ver si todo está en marcha y qué dice la API |
+| `./kodelo.sh copia` | Guardar una copia de la base de datos en `app/copias/` |
+| `./kodelo.sh problemas` | Añadir los problemas nuevos a una base que ya existía |
+| `./kodelo.sh test` | Pasar las pruebas unitarias |
+| `./kodelo.sh reset-bd` | **Borra** la base de datos y la crea de nuevo con los datos de ejemplo |
+
+`instalar-kodelo.sh` instala una versión antigua, sin duelos ni juez: no lo uses para la versión actual.
 
 Usuarios de prueba (contraseña `kodelo123`): `usuario@prueba.com` (jugador), `admin@prueba.com` (administrador) y `moderador@prueba.com` (moderador).
 
@@ -80,15 +100,13 @@ Para abrir la web desde el ordenador anfitrión, añade en VirtualBox una regla 
 | `kodelo.sh` | Atajos: instalar, dev, prod, parar, logs, estado, bd, copia, restaurar, problemas, reset-bd, test y telegram. Producción: [`docs/despliegue/publicar.md`](docs/despliegue/publicar.md) |
 | `db/init/` | Esquema, datos base, problemas y datos de ejemplo (solo desarrollo) |
 | `backend/` | API REST y WebSockets (Node.js 24, Express 5 y ws), por capas: rutas, controladores, servicios y modelos |
-| `backend/test/` | Pruebas unitarias con node:test |
-| `frontend/` | Nginx y la web: Login, Inicio, Arena, Tienda y el panel de administración |
+| `backend/test/` | Pruebas unitarias y de integración con node:test |
+| `juez/` | Contenedor aislado que ejecuta y corrige el código |
+| `frontend/` | Nginx y la web, en ordenador, tablet y móvil |
 
 ## Ver el prototipo
 
-El prototipo es un único archivo autocontenido: [`diseno/prototipo/kodelo-prototipo.html`](diseno/prototipo/kodelo-prototipo.html).
-
-- **Rápido:** descárgalo y ábrelo con doble clic en Firefox o Chrome.
-- **Con Docker** (como en la defensa): pendiente, mientras se restaura la carpeta `app/`.
+Es el diseño inicial, anterior a la aplicación. Un único archivo autocontenido que se abre con doble clic: [`diseno/prototipo/kodelo-prototipo.html`](diseno/prototipo/kodelo-prototipo.html).
 
 Recorrido: Login (entra con cualquier dato) → Inicio → elegir lenguaje → Buscar rival → Arena → Resultado. El resto de pantallas, desde el menú lateral. Detalle en [`diseno/prototipo/README.md`](diseno/prototipo/README.md).
 
@@ -127,9 +145,10 @@ Archivos, instalación y licencia: [`diseno/fuente-kodelo-grotesk/`](diseno/fuen
 
 | Capa | Tecnología |
 | --- | --- |
-| Frontend | HTML5, CSS3, JavaScript sin framework · editor Monaco · fuente propia Kodelo Grotesk |
+| Frontend | HTML5, CSS3, JavaScript sin framework · editor de código propio · fuente propia Kodelo Grotesk |
 | Backend | Node.js 24 + Express, WebSockets (`ws`) |
 | Base de datos | MySQL 8.4 |
+| Juez | Python, en un contenedor sin red |
 | IA de KODY (previsto) | API compatible con OpenAI: Gemini Flash (desarrollo), Groq u OpenRouter |
 | Entorno | Linux Mint 22 en VirtualBox (portátil) |
 | Despliegue | Docker + Docker Compose, Nginx |
@@ -139,13 +158,14 @@ Archivos, instalación y licencia: [`diseno/fuente-kodelo-grotesk/`](diseno/fuen
 - [x] Análisis de requisitos y estudio de viabilidad (anteproyecto).
 - [x] Anteproyecto reorganizado según el enunciado, con el modelo de datos nuevo.
 - [x] Diseño de la base de datos: MER conceptual y lógico (`docs/recursos/`, `docs/decisiones/modelo-datos.md`).
-- [ ] Entorno de despliegue con Docker (carpeta `app/` pendiente de terminar).
 - [x] Prototipo navegable de todas las pantallas (usuario y administración).
 - [x] Identidad visual: fuente propia Kodelo Grotesk.
-- [ ] Separar el prototipo en archivos (`css/`, `js/`, una vista por pantalla).
-- [ ] Autenticación (registro e inicio de sesión con bcrypt + JWT).
-- [ ] Duelos 1v1 en tiempo real (WebSockets, servidor autoritativo).
-- [ ] Juez de código en sandbox.
-- [ ] Tienda, inventario y administración contra la API.
+- [x] Entorno con Docker Compose en Linux Mint.
+- [x] Registro e inicio de sesión con bcrypt y JWT, con límite de intentos.
+- [x] Duelos 1v1 en tiempo real, con el servidor como única autoridad.
+- [x] Juez de código aislado, con cinco lenguajes.
+- [x] Tienda, inventario, ranking, historial, práctica y administración.
+- [x] Rediseño de la interfaz para ordenador, tablet y móvil.
 - [ ] KODY con IA (chat y ayudas en el duelo).
-- [ ] Despliegue final con HTTPS y pruebas de rendimiento.
+
+KODELO se presenta en el Linux Mint, en modo desarrollo. No está publicado en internet.
