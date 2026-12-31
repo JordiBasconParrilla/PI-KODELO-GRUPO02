@@ -84,7 +84,7 @@ export async function perfilCompleto(usuarioId) {
     };
   });
 
-  const victorias = duelos.filter((d) => d.ganado);
+  const victorias = duelos.filter((d) => d.resultado === 'victoria');
   const masJugado = [...porLenguaje].sort((a, b) => b.duelos - a.duelos || b.elo - a.elo)[0];
   const mejorElo = Math.max(...porLenguaje.map((l) => l.elo));
 
@@ -102,7 +102,8 @@ export async function perfilCompleto(usuarioId) {
     lenguajeFavoritoElegido: perfil.lenguajeFavorito,
     duelos: duelos.length,
     victorias: victorias.length,
-    derrotas: duelos.filter((d) => !d.ganado).length,
+    derrotas: duelos.filter((d) => d.resultado === 'derrota').length,
+    empates: duelos.filter((d) => d.resultado === 'empate').length,
     tiempoMedioVictorias: victorias.length
       ? Math.round(victorias.reduce((total, d) => total + d.segundos, 0) / victorias.length)
       : null,
@@ -155,7 +156,8 @@ export async function duelosPropios(usuarioId, { resultado = null, limite = 5 } 
       todos: todos.length,
       victorias: todos.filter((d) => d.resultado === 'victoria').length,
       derrotas: todos.filter((d) => d.resultado === 'derrota').length,
-      mejorRacha: mejorRacha(todos.map((d) => d.resultado)),
+      empates: todos.filter((d) => d.resultado === 'empate').length,
+      mejorRacha: mejorRacha(todos.filter((d) => !d.amistoso).map((d) => d.resultado)),
     },
     duelos: filtrados.slice(0, limite),
   };

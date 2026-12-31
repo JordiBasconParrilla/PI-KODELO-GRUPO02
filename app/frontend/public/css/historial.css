@@ -35,11 +35,6 @@
   display: none;
 }
 
-.d-insignia--empate {
-  background: #e4e7ec;
-  color: #344054;
-}
-
 .hi-cabecera {
   display: flex;
   flex-wrap: wrap;

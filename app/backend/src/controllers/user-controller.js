@@ -1,7 +1,7 @@
 import * as usuarios from '../services/user-service.js';
 import { HttpError } from '../utils/http-error.js';
 
-const RESULTADOS = ['victoria', 'derrota'];
+const RESULTADOS = ['victoria', 'derrota', 'empate'];
 const LIMITE_MAXIMO = 50;
 
 export async function yo(req, res) {
@@ -19,7 +19,7 @@ export async function editarPerfil(req, res) {
 export async function duelos(req, res) {
   const resultado = req.query.resultado ?? null;
   if (resultado !== null && !RESULTADOS.includes(resultado)) {
-    throw new HttpError(400, 'El resultado debe ser victoria o derrota');
+    throw new HttpError(400, 'El resultado debe ser victoria, derrota o empate');
   }
   const limite = req.query.limite === undefined ? 5 : Number(req.query.limite);
   if (!Number.isInteger(limite) || limite < 1 || limite > LIMITE_MAXIMO) {

@@ -7,7 +7,7 @@ const DIA_MS = 86_400_000;
 
 function victoriasDeLaSemana(duelos) {
   const limite = Date.now() - 7 * DIA_MS;
-  const recientes = duelos.filter((d) => new Date(d.fechaFin.replace(' ', 'T')).getTime() >= limite);
+  const recientes = duelos.filter((d) => !d.amistoso && new Date(d.fechaFin.replace(' ', 'T')).getTime() >= limite);
   return [recientes.filter((d) => d.resultado === 'victoria').length, recientes.length];
 }
 

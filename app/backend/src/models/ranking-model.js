@@ -59,7 +59,7 @@ export async function resultadosEnLenguaje(lenguajeId, usuarioIds) {
        FROM usuario u
        JOIN duelo d ON u.id IN (d.jugador1_id, d.jugador2_id)
        JOIN problema p ON p.id = d.problema_id
-      WHERE u.id IN (?) AND d.estado = 'FINALIZADO' AND p.lenguaje_id = ?
+      WHERE u.id IN (?) AND d.estado = 'FINALIZADO' AND d.codigo_sala IS NULL AND p.lenguaje_id = ?
       ORDER BY d.fecha_fin DESC, d.id DESC`,
     [usuarioIds, lenguajeId]
   );

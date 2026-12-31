@@ -156,7 +156,7 @@ if (process.env.KODELO_TEST_DB !== '1') {
 
   test('el historial calcula la mejor racha con los duelos guardados', async () => {
     const { datos } = await pedir('/usuarios/yo/duelos', 'yo');
-    assert.deepEqual(datos.conteo, { todos: 4, victorias: 3, derrotas: 1, mejorRacha: 2 });
+    assert.deepEqual(datos.conteo, { todos: 4, victorias: 3, derrotas: 1, empates: 0, mejorRacha: 2 });
   });
 
   test('el detalle trae tu mejor código y la marca del rival, nunca su código ni su correo', async () => {

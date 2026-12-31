@@ -2,7 +2,7 @@ import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera } from './cabecera.js';
 import { $, bajarAlDetalle, h, prepararPestanas } from './dom.js';
-import { RESULTADOS, conSigno, duracion, fechaRelativa, inicial, mayuscula } from './duelo-comun.js';
+import { RESULTADOS, claseInsignia, conSigno, contexto, duracion, fechaRelativa, inicial, mayuscula } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
 
 const LIMITE = 50;
@@ -31,9 +31,9 @@ function pintarLista() {
       inicial(duelo.rival.nick),
       h('span', { clase: 'd-lista__texto' },
         h('b', {}, duelo.problema),
-        h('span', { clase: 'hi-solo-ancho' }, `${mayuscula(fecha)}, ${duelo.lenguaje}`),
-        h('span', { clase: 'hi-solo-movil' }, `${RESULTADOS[duelo.resultado]}, ${fecha}, ${duelo.lenguaje}`)),
-      h('span', { clase: `d-insignia${duelo.resultado === 'victoria' ? ' d-insignia--gana' : ''}${duelo.resultado === 'empate' ? ' d-insignia--empate' : ''}` }, RESULTADOS[duelo.resultado]),
+        h('span', { clase: 'hi-solo-ancho' }, contexto(mayuscula(fecha), duelo)),
+        h('span', { clase: 'hi-solo-movil' }, contexto(`${RESULTADOS[duelo.resultado]}, ${fecha}`, duelo))),
+      h('span', { clase: claseInsignia(duelo.resultado) }, RESULTADOS[duelo.resultado]),
       h('span', { clase: 'd-lista__cambio' }, conSigno(duelo.cambio)));
   }));
 }
@@ -61,7 +61,7 @@ function pintarDetalle(duelo, detalle) {
   $('detalle').replaceChildren(
     h('header', { clase: 'hi-cabecera' },
       h('div', {},
-        h('p', { clase: 'd-detalle__antetitulo' }, `${mayuscula(fechaRelativa(duelo.fechaFin))}, ${duelo.lenguaje}`),
+        h('p', { clase: 'd-detalle__antetitulo' }, contexto(mayuscula(fechaRelativa(duelo.fechaFin)), duelo)),
         h('h3', { clase: 'd-detalle__titulo' }, duelo.problema)),
       h('div', { clase: 'd-rival' },
         inicial(nick),
@@ -75,7 +75,7 @@ function pintarDetalle(duelo, detalle) {
         detalle.codigo ? h('pre', {}, h('code', {}, detalle.codigo)) : h('p', { clase: 'hi-codigo__vacio' }, 'No entregaste código en este duelo.')),
     ] : [h('p', { clase: 'hi-cargando' }, 'Cargando el duelo…')]),
     h('footer', { clase: 'hi-pie' },
-      h('div', {}, h('span', {}, 'ELO'), h('b', {}, `${formatoNumero(duelo.eloAntes)} → ${formatoNumero(duelo.eloDespues)}`)),
+      h('div', {}, h('span', {}, 'ELO'), h('b', {}, duelo.amistoso ? 'No cambia' : `${formatoNumero(duelo.eloAntes)} → ${formatoNumero(duelo.eloDespues)}`)),
       h('button', {
         clase: 'd-boton d-boton--principal',
         type: 'button',

@@ -47,7 +47,7 @@ INSERT INTO duelo (id, problema_id, jugador1_id, jugador2_id, ganador_id, estado
   (1, 1, 3, 4, 3,    'FINALIZADO', 16,  -16,  NULL,     '2026-11-10 18:00:00', '2026-11-10 18:07:42'),
   (2, 3, 3, 5, 5,    'FINALIZADO', -14, 14,   NULL,     '2026-11-10 18:20:00', '2026-11-10 18:24:15'),
   (3, 2, 4, 6, NULL, 'CANCELADO',  NULL, NULL, NULL,    '2026-11-11 19:00:00', '2026-11-11 19:00:40'),
-  (4, 4, 3, 6, 3,    'FINALIZADO', 12,  -12,  'K7Q2ZP', '2026-11-11 21:10:00', '2026-11-11 21:16:05');
+  (4, 4, 3, 6, 3,    'FINALIZADO', 12,  -12,  NULL,     '2026-11-11 21:10:00', '2026-11-11 21:16:05');
 
 INSERT INTO entrega (duelo_id, usuario_id, codigo, tiempo_ms, memoria_kb, porcentaje_tests, fecha_envio) VALUES
   (1, 3, 'nums = list(map(int, input().split()))\nobjetivo = int(input())\nprint(0, 1)', 31, 9200, 33, '2026-11-10 18:04:10'),

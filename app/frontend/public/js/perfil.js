@@ -85,7 +85,7 @@ function pintarCosmeticos() {
 }
 
 function pintarCabecera() {
-  const { nick, bio, rango, lenguajeFavorito, fechaRegistro: alta, duelos, victorias, derrotas, tiempoMedioVictorias } = estado.perfil;
+  const { nick, bio, rango, lenguajeFavorito, fechaRegistro: alta, duelos, victorias, derrotas, empates, tiempoMedioVictorias } = estado.perfil;
   document.title = `${nick} · Perfil · KODELO`;
   $('perfil-frase').textContent = FRASE;
   pintarAvatar();
@@ -101,7 +101,7 @@ function pintarCabecera() {
   $('perfil-meta').textContent = partes.join(' · ');
 
   $('valor-duelos').textContent = formatoNumero(duelos);
-  $('detalle-duelos').textContent = duelos ? `${victorias} V · ${derrotas} D` : 'Aún no has jugado ninguno';
+  $('detalle-duelos').textContent = duelos ? `${victorias} V · ${empates ? `${empates} E · ` : ''}${derrotas} D` : 'Aún no has jugado ninguno';
   $('valor-tiempo').textContent = duracion(tiempoMedioVictorias);
   $('detalle-tiempo').textContent = tiempoMedioVictorias === null ? 'Sin victorias todavía' : 'en victorias';
 }

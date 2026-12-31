@@ -7,6 +7,14 @@ const COLORES = 5;
 
 export const RESULTADOS = { victoria: 'Victoria', derrota: 'Derrota', empate: 'Empate' };
 
+export function contexto(fecha, duelo) {
+  return `${fecha}, ${duelo.lenguaje}${duelo.amistoso ? ', amistoso' : ''}`;
+}
+
+export function claseInsignia(resultado) {
+  return `d-insignia${{ victoria: ' d-insignia--gana', empate: ' d-insignia--empate' }[resultado] ?? ''}`;
+}
+
 export function conSigno(numero) {
   if (numero > 0) return `+${numero}`;
   if (numero < 0) return `−${Math.abs(numero)}`;

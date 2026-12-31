@@ -857,6 +857,11 @@
   color: var(--d-ok);
 }
 
+.d-insignia--empate {
+  background: #e4e7ec;
+  color: #344054;
+}
+
 .d-lista__fila[aria-pressed='true'] .d-insignia--gana {
   background: #ffffff;
   color: var(--d-sobre-blanco);

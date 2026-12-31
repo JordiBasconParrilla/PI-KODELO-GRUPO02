@@ -968,6 +968,10 @@ button.prueba {
 }
 
 @media (max-width: 599px) {
+  .arena--practica .jugador__elo {
+    display: none;
+  }
+
   .arena {
     gap: 16px;
   }

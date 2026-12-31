@@ -63,9 +63,9 @@ export async function buscarPerfil(id) {
               WHERE inv.usuario_id = u.id AND inv.equipado = TRUE AND i.tipo = 'AVATAR'
               LIMIT 1) AS avatar,
             (SELECT COUNT(*) FROM duelo d
-              WHERE d.estado = 'FINALIZADO' AND u.id IN (d.jugador1_id, d.jugador2_id)) AS duelos,
+              WHERE d.estado = 'FINALIZADO' AND d.codigo_sala IS NULL AND u.id IN (d.jugador1_id, d.jugador2_id)) AS duelos,
             (SELECT COUNT(*) FROM duelo d
-              WHERE d.estado = 'FINALIZADO' AND d.ganador_id = u.id) AS victorias
+              WHERE d.estado = 'FINALIZADO' AND d.codigo_sala IS NULL AND d.ganador_id = u.id) AS victorias
        FROM usuario u
       WHERE u.id = ?`,
     [id]
@@ -90,6 +90,7 @@ export async function estadisticasPorLenguaje(id) {
                JOIN problema p ON p.id = d.problema_id
               WHERE p.lenguaje_id = ul.lenguaje_id
                 AND d.estado = 'FINALIZADO'
+                AND d.codigo_sala IS NULL
                 AND ul.usuario_id IN (d.jugador1_id, d.jugador2_id)
                 AND d.fecha_fin >= NOW() - INTERVAL 7 DAY) AS eloSemana
        FROM usuario_lenguaje ul
@@ -105,19 +106,19 @@ export async function duelosPorLenguaje(id) {
   const [filas] = await pool.query(
     `SELECT l.nombre AS lenguaje,
             IF(d.jugador1_id = ?, d.elo_cambio_jugador1, d.elo_cambio_jugador2) AS cambio,
-            (d.ganador_id = ?) AS ganado,
+            IF(d.ganador_id IS NULL, 'empate', IF(d.ganador_id = ?, 'victoria', 'derrota')) AS resultado,
             TIMESTAMPDIFF(SECOND, d.fecha_inicio, d.fecha_fin) AS segundos
        FROM duelo d
        JOIN problema p ON p.id = d.problema_id
        JOIN lenguaje l ON l.id = p.lenguaje_id
-      WHERE d.estado = 'FINALIZADO' AND ? IN (d.jugador1_id, d.jugador2_id)
+      WHERE d.estado = 'FINALIZADO' AND d.codigo_sala IS NULL AND ? IN (d.jugador1_id, d.jugador2_id)
       ORDER BY d.fecha_fin DESC, d.id DESC`,
     [id, id, id]
   );
   return filas.map((fila) => ({
     lenguaje: fila.lenguaje,
     cambio: Number(fila.cambio ?? 0),
-    ganado: Boolean(fila.ganado),
+    resultado: fila.resultado,
     segundos: Number(fila.segundos ?? 0),
   }));
 }
@@ -143,8 +144,8 @@ export async function ultimosGanadores(id, limite = 20) {
   const [filas] = await pool.query(
     `SELECT ganador_id AS ganadorId
        FROM duelo
-      WHERE estado = 'FINALIZADO' AND ? IN (jugador1_id, jugador2_id)
-      ORDER BY fecha_fin DESC
+      WHERE estado = 'FINALIZADO' AND codigo_sala IS NULL AND ? IN (jugador1_id, jugador2_id)
+      ORDER BY fecha_fin DESC, id DESC
       LIMIT ?`,
     [id, limite]
   );
@@ -160,15 +161,16 @@ export async function duelosFinalizados(id) {
             rul.elo AS rivalElo,
             IF(d.jugador1_id = ?, d.elo_cambio_jugador1, d.elo_cambio_jugador2) AS cambio,
             IF(d.ganador_id IS NULL, 'empate', IF(d.ganador_id = ?, 'victoria', 'derrota')) AS resultado,
+            (d.codigo_sala IS NOT NULL) AS amistoso,
             d.fecha_fin AS fechaFin,
             TIMESTAMPDIFF(SECOND, d.fecha_inicio, d.fecha_fin) AS duracionSegundos,
             (SELECT COUNT(*) FROM entrega e WHERE e.duelo_id = d.id AND e.usuario_id = ?) AS envios,
             (SELECT e.porcentaje_tests FROM entrega e
               WHERE e.duelo_id = d.id AND e.usuario_id = ?
-              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC LIMIT 1) AS mejorPorcentaje,
+              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC, e.id ASC LIMIT 1) AS mejorPorcentaje,
             (SELECT TIMESTAMPDIFF(SECOND, d.fecha_inicio, e.fecha_envio) FROM entrega e
               WHERE e.duelo_id = d.id AND e.usuario_id = ?
-              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC LIMIT 1) AS segundos
+              ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC, e.id ASC LIMIT 1) AS segundos
        FROM duelo d
        JOIN problema p ON p.id = d.problema_id
        JOIN lenguaje l ON l.id = p.lenguaje_id
@@ -185,6 +187,7 @@ export async function duelosFinalizados(id) {
     rival: { nick: fila.rivalNick, elo: Number(fila.rivalElo) },
     cambio: Number(fila.cambio ?? 0),
     resultado: fila.resultado,
+    amistoso: Boolean(fila.amistoso),
     fechaFin: fila.fechaFin,
     duracionSegundos: Number(fila.duracionSegundos ?? 0),
     envios: Number(fila.envios),
@@ -198,7 +201,7 @@ export async function codigoPropio(dueloId, usuarioId) {
     `SELECT e.codigo
        FROM entrega e
       WHERE e.duelo_id = ? AND e.usuario_id = ?
-      ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC
+      ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC, e.id ASC
       LIMIT 1`,
     [dueloId, usuarioId]
   );
@@ -213,7 +216,7 @@ export async function marcaDelRival(dueloId, usuarioId) {
       WHERE d.id = ?
         AND ? IN (d.jugador1_id, d.jugador2_id)
         AND e.usuario_id = IF(d.jugador1_id = ?, d.jugador2_id, d.jugador1_id)
-      ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC
+      ORDER BY e.porcentaje_tests DESC, e.fecha_envio ASC, e.id ASC
       LIMIT 1`,
     [dueloId, usuarioId, usuarioId]
   );

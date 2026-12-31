@@ -4,7 +4,7 @@ import { iniciarCabecera } from './cabecera.js';
 import { bajarAlDetalle } from './dom.js';
 import { motivoSinPartida, sigla as siglaDe } from './lenguajes.js';
 import { formatoNumero } from './formato.js';
-import { RESULTADOS, claseColor, conSigno, duracion, fechaRelativa, mayuscula } from './duelo-comun.js';
+import { RESULTADOS, claseColor, claseInsignia, conSigno, contexto, duracion, fechaRelativa, mayuscula } from './duelo-comun.js';
 
 const CLAVE_LENGUAJE = 'kodelo.lenguaje';
 const DUELOS_CARGADOS = 50;
@@ -193,8 +193,8 @@ function pintarSemana() {
     const duelosDelDia = estado.duelos
       .filter((d) => mismoDia(fechaDeDuelo(d.fechaFin), fecha))
       .sort((a, b) => fechaDeDuelo(a.fechaFin) - fechaDeDuelo(b.fechaFin));
-    const victorias = duelosDelDia.filter((d) => d.resultado === 'victoria').length;
-    const derrotas = duelosDelDia.filter((d) => d.resultado === 'derrota').length;
+    const victorias = duelosDelDia.filter((d) => !d.amistoso && d.resultado === 'victoria').length;
+    const derrotas = duelosDelDia.filter((d) => !d.amistoso && d.resultado === 'derrota').length;
     const total = victorias + derrotas;
     const proporcion = total ? victorias / total : 0;
 
@@ -336,15 +336,15 @@ function pintarLista() {
     const fecha = fechaRelativa(duelo.fechaFin);
     const ancho = document.createElement('span');
     ancho.className = 'd-lista__texto-ancho';
-    ancho.textContent = `${mayuscula(fecha)}, ${duelo.lenguaje}`;
+    ancho.textContent = contexto(mayuscula(fecha), duelo);
     const movil = document.createElement('span');
     movil.className = 'd-lista__resultado-movil';
-    movil.textContent = `${RESULTADOS[duelo.resultado]}, ${fecha}, ${duelo.lenguaje}`;
+    movil.textContent = contexto(`${RESULTADOS[duelo.resultado]}, ${fecha}`, duelo);
     detalle.append(ancho, movil);
     texto.append(titulo, detalle);
 
     const insignia = document.createElement('span');
-    insignia.className = `d-insignia${duelo.resultado === 'victoria' ? ' d-insignia--gana' : ''}`;
+    insignia.className = claseInsignia(duelo.resultado);
     insignia.textContent = RESULTADOS[duelo.resultado];
 
     const cambio = document.createElement('span');
@@ -384,7 +384,7 @@ function pintarDetalle(duelo) {
   const titulos = document.createElement('div');
   const antetitulo = document.createElement('p');
   antetitulo.className = 'd-detalle__antetitulo';
-  antetitulo.textContent = 'Detalle del duelo';
+  antetitulo.textContent = duelo.amistoso ? 'Detalle del duelo amistoso' : 'Detalle del duelo';
   const titulo = document.createElement('h3');
   titulo.className = 'd-detalle__titulo';
   titulo.textContent = duelo.problema;
