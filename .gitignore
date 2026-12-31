@@ -1,5 +1,11 @@
 # Secretos
 .env
+.env.*
+!.env.example
+!.env.produccion.example
+
+# Copias de la base de datos
+copias/
 
 # Dependencias y builds
 node_modules/
