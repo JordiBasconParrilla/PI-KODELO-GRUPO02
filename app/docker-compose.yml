@@ -13,9 +13,8 @@ services:
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
     volumes:
       - db_data:/var/lib/mysql
-      - ./db/init:/docker-entrypoint-initdb.d:ro
-    ports:
-      - "127.0.0.1:${DB_PORT_LOCAL:-3307}:3306"
+      - ./db/init/01-esquema.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+      - ./db/init/02-datos-base.sql:/docker-entrypoint-initdb.d/02-datos-base.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
@@ -58,7 +57,7 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_DIRECCION:-0.0.0.0}:${WEB_PORT:-8080}:80"
     networks: [frontend]
 
   juez:

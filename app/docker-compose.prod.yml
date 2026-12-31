@@ -1,0 +1,39 @@
+x-registros: &registros
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+services:
+  comprobar:
+    build: ./backend
+    command: ["node", "src/scripts/comprobar-secretos.js"]
+    restart: "no"
+    network_mode: none
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+
+  db:
+    depends_on:
+      comprobar:
+        condition: service_completed_successfully
+    logging: *registros
+
+  api:
+    logging: *registros
+
+  web:
+    environment:
+      PROXY_DE_CONFIANZA: ${PROXY_DE_CONFIANZA:-127.0.0.1}
+    logging: *registros
+
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: ${RED_WEB:-172.31.250}.0/24
+          gateway: ${RED_WEB:-172.31.250}.1
+  backend:
+    internal: true

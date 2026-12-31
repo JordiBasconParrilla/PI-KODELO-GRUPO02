@@ -1,3 +1,9 @@
+import { exigirSecretos } from './secretos.js';
+
+if (process.env.NODE_ENV === 'production') {
+  exigirSecretos(process.env, ['JWT_SECRET', 'DB_PASSWORD']);
+}
+
 const obligatorias = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'JWT_SECRET'];
 
 for (const nombre of obligatorias) {

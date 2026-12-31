@@ -1,4 +1,10 @@
 services:
+  db:
+    volumes:
+      - ./db/init/03-datos-ejemplo.sql:/docker-entrypoint-initdb.d/03-datos-ejemplo.sql:ro
+    ports:
+      - "127.0.0.1:${DB_PORT_LOCAL:-3307}:3306"
+
   api:
     environment:
       NODE_ENV: development
