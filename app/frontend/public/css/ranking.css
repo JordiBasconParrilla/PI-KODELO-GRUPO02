@@ -1,0 +1,264 @@
+.rk-resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.rk-almohadilla {
+  color: #98a2b3;
+}
+
+.rk-cerca__texto {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.rk-cerca__texto span:last-child {
+  color: var(--d-tinta-suave);
+  white-space: nowrap;
+}
+
+.rk-cerca__pista {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--d-pista);
+}
+
+.rk-cerca__pista div {
+  width: var(--avance, 0);
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #4f46e5, #a5a0ff);
+  transition: width 0.5s var(--d-curva);
+}
+
+.rk-cerca__pista i {
+  position: absolute;
+  top: -5px;
+  left: calc(var(--avance, 0%) - 9px);
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--d-acento);
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.d-tarjeta-oscura.rk-podio {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 28px 0;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.rk-podio__puesto {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.rk-podio .d-inicial {
+  width: 46px;
+  height: 46px;
+  font-size: 18px;
+}
+
+.rk-podio__nick {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rk-podio__bloque {
+  width: 100%;
+  height: 84px;
+  padding-top: 12px;
+  border-radius: 20px 20px 0 0;
+  background: #344054;
+  text-align: center;
+}
+
+.rk-podio__puesto--1 .rk-podio__bloque {
+  height: 118px;
+  background: var(--d-acento);
+}
+
+.rk-podio__puesto--3 .rk-podio__bloque {
+  height: 64px;
+}
+
+.rk-podio__bloque b {
+  display: block;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.rk-podio__bloque span {
+  display: block;
+  margin-top: 6px;
+  color: #e4e7ec;
+  font-size: 14px;
+}
+
+.rk-panel {
+  flex: 1 0 auto;
+}
+
+.rk-nota {
+  color: var(--d-sobre-suave);
+}
+
+.rk-cuerpo {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.d-lista__fila.rk-fila {
+  grid-template-columns: 30px 42px minmax(0, 1fr) auto;
+  height: auto;
+  min-height: 58px;
+  padding: 6px 20px 6px 12px;
+  font-size: 15px;
+}
+
+.rk-fila__puesto {
+  color: var(--d-sobre-suave);
+  font-size: 18px;
+  text-align: center;
+}
+
+.rk-fila[aria-pressed='true'] .rk-fila__puesto {
+  color: var(--d-tinta-suave);
+}
+
+.rk-vacio {
+  margin: 16px 8px;
+  color: var(--d-sobre-suave);
+}
+
+.rk-jugador {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rk-jugador div {
+  min-width: 0;
+}
+
+.rk-jugador .rk-jugador__inicial {
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+}
+
+.rk-jugador__nick {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rk-celdas {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 190px;
+}
+
+.rk-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 10px 10px 24px;
+  border-radius: 34px;
+  background: #344054;
+}
+
+.rk-pie span {
+  display: block;
+  color: #d0d5dd;
+  font-size: 14px;
+}
+
+.rk-pie b {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+@media (max-width: 1099px) {
+  .rk-resumen,
+  .rk-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rk-panel {
+    padding-top: 70px;
+  }
+}
+
+@media (max-width: 899px) {
+  .rk-pestanas {
+    gap: 4px;
+  }
+
+  .rk-pestanas .d-pestana {
+    padding: 0 13px;
+  }
+}
+
+@media (max-width: 599px) {
+  .d-tarjeta-oscura.rk-podio {
+    padding: 22px 16px 0;
+  }
+
+  .rk-podio__nick {
+    font-size: 13px;
+  }
+
+  .rk-panel {
+    padding: 70px 10px 10px;
+  }
+
+  .rk-panel .d-panel__hueco {
+    max-width: calc(100% - 28px);
+  }
+
+  .rk-pestanas {
+    overflow-x: auto;
+    border-radius: 23px;
+    scrollbar-width: none;
+  }
+
+  .rk-pestanas::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rk-pestanas .d-pestana {
+    flex: none;
+  }
+
+  .rk-nota {
+    display: none;
+  }
+
+  .rk-panel .d-detalle {
+    padding: 16px;
+  }
+}
