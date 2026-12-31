@@ -8,16 +8,20 @@ export async function emailDe(usuarioId) {
   return filas[0]?.email ?? null;
 }
 
-export async function contarHilosRecientes(usuarioId, minutos) {
-  const [filas] = await pool.query(
+export async function bloquearUsuario(conexion, usuarioId) {
+  await conexion.query('SELECT id FROM usuario WHERE id = ? FOR UPDATE', [usuarioId]);
+}
+
+export async function contarHilosRecientes(conexion, usuarioId, minutos) {
+  const [filas] = await conexion.query(
     'SELECT COUNT(*) AS total FROM hilo WHERE usuario_id = ? AND fecha >= NOW() - INTERVAL ? MINUTE',
     [usuarioId, minutos]
   );
   return Number(filas[0].total);
 }
 
-export async function contarMensajesJugador(usuarioId, minutos) {
-  const [filas] = await pool.query(
+export async function contarMensajesJugador(conexion, usuarioId, minutos) {
+  const [filas] = await conexion.query(
     `SELECT COUNT(*) AS total
        FROM hilo_mensaje m
        JOIN hilo h ON h.id = m.hilo_id

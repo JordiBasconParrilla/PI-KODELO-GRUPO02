@@ -12,5 +12,8 @@ export function manejarErrores(error, req, res, next) {
   if (estado === 500) {
     console.error(error);
   }
+  if (error.esperaSegundos) {
+    res.set('Retry-After', String(error.esperaSegundos));
+  }
   res.status(estado).json({ error: estado === 500 ? 'Error interno del servidor' : error.message });
 }

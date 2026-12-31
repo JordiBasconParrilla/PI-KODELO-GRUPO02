@@ -2,7 +2,7 @@ import * as hilos from '../services/thread-service.js';
 import { validarId } from '../utils/validacion.js';
 
 export async function abrir(req, res) {
-  res.status(201).json(await hilos.abrir(req.usuario.id, req.body ?? {}));
+  res.status(201).json(await hilos.abrir(req.usuario.id, req.body ?? {}, req.ip));
 }
 
 export async function mios(req, res) {
@@ -14,7 +14,7 @@ export async function detalle(req, res) {
 }
 
 export async function escribir(req, res) {
-  res.status(201).json(await hilos.escribir(req.usuario.id, validarId(req.params.id), req.body ?? {}));
+  res.status(201).json(await hilos.escribir(req.usuario.id, validarId(req.params.id), req.body ?? {}, req.ip));
 }
 
 export async function leido(req, res) {

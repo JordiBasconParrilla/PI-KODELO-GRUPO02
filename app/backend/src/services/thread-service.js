@@ -5,6 +5,7 @@ import { HttpError } from '../utils/http-error.js';
 import { formatearMensaje } from '../utils/mensaje-hilo.js';
 import { enviarAviso } from '../utils/telegram.js';
 import { validarHilo, validarMensaje } from '../utils/validacion.js';
+import { frenarConsulta, frenarMensaje } from './limits-service.js';
 
 export const MAX_HILOS_POR_HORA = 5;
 export const MAX_MENSAJES_POR_HORA = 20;
@@ -39,12 +40,14 @@ function hiloCerrado(mensaje) {
   return new HttpError(409, mensaje);
 }
 
-export async function abrir(usuarioId, datos) {
+export async function abrir(usuarioId, datos, ip) {
   const { nombre, consulta } = validarHilo(datos);
-  if ((await hilos.contarHilosRecientes(usuarioId, 60)) >= MAX_HILOS_POR_HORA) {
-    throw new HttpError(429, `Solo puedes abrir ${MAX_HILOS_POR_HORA} hilos por hora. Espera un poco antes de enviar otro.`);
-  }
+  frenarConsulta(ip);
   const id = await enTransaccion(async (conexion) => {
+    await hilos.bloquearUsuario(conexion, usuarioId);
+    if ((await hilos.contarHilosRecientes(conexion, usuarioId, 60)) >= MAX_HILOS_POR_HORA) {
+      throw new HttpError(429, `Solo puedes abrir ${MAX_HILOS_POR_HORA} hilos por hora. Espera un poco antes de enviar otro.`);
+    }
     const hiloId = await hilos.crearHilo(conexion, usuarioId, { nombre, consulta });
     await hilos.insertarMensaje(conexion, hiloId, { autorTipo: 'JUGADOR', autorId: usuarioId, texto: consulta });
     return hiloId;
@@ -74,16 +77,17 @@ export async function detalle(usuarioId, hiloId) {
   };
 }
 
-export async function escribir(usuarioId, hiloId, datos) {
+export async function escribir(usuarioId, hiloId, datos, ip) {
   const texto = validarMensaje(datos);
-  if ((await hilos.contarMensajesJugador(usuarioId, 60)) >= MAX_MENSAJES_POR_HORA) {
-    throw new HttpError(429, `Solo puedes enviar ${MAX_MENSAJES_POR_HORA} mensajes por hora. Espera un poco antes de escribir otro.`);
-  }
+  frenarMensaje(ip);
   const { mensajeId, nombre } = await enTransaccion(async (conexion) => {
     const hilo = await hilos.bloquearHilo(conexion, hiloId);
     if (!hilo || hilo.usuario_id !== usuarioId) throw hiloNoEncontrado();
     if (hilo.estado === 'CERRADO') {
       throw hiloCerrado('Este hilo está cerrado. Abre una consulta nueva si lo necesitas.');
+    }
+    if ((await hilos.contarMensajesJugador(conexion, usuarioId, 60)) >= MAX_MENSAJES_POR_HORA) {
+      throw new HttpError(429, `Solo puedes enviar ${MAX_MENSAJES_POR_HORA} mensajes por hora. Espera un poco antes de escribir otro.`);
     }
     const id = await hilos.insertarMensaje(conexion, hiloId, { autorTipo: 'JUGADOR', autorId: usuarioId, texto });
     await hilos.marcarAbiertoJugador(conexion, hiloId);
