@@ -323,7 +323,7 @@ function mostrarErrorPractica(mensaje) {
 function montarKody() {
   kody = KODY.montar($('kody-ayudas'), {
     modo: 'tranquilo',
-    escala: 0.3,
+    escala: 0.5,
     mudo: true,
     perseguir: false,
     esArena: true,
