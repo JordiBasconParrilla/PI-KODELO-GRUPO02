@@ -203,6 +203,7 @@
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+  flex: 1 0 auto;
 }
 
 .d-titulo-fila {
@@ -800,6 +801,7 @@
   color: var(--d-sobre-blanco);
   text-align: left;
   cursor: pointer;
+  font-weight: 400;
 }
 
 .d-lista__fila[aria-pressed='true'] {
