@@ -7,14 +7,22 @@ Estado a 31/12/2026. Este documento es una evaluación. No se ha publicado nada 
 **Parcialmente. El frontend sí; el backend, tal como está, no.**
 
 - **Frontend (HTML, CSS y JS sin framework):** es estático y se puede servir desde Vercel sin cambios. Solo hay que decidir cómo llegan las llamadas a `/api` al backend, por ejemplo con reglas de reescritura hacia el servidor donde corra Express.
-- **Backend (Express 5 + `ws`):** Vercel ejecuta funciones sin estado y de corta duración. Express puede ir en una función serverless, pero el socket de `src/sockets/duel-socket.js` necesita una conexión WebSocket persistente, que las funciones de Vercel no mantienen. El backend tiene que ir en un servicio con proceso continuo (una VM, Railway, Render, Fly.io o el propio Docker Compose en un VPS).
+- **Backend (Express 5 + `ws`):** Vercel sí admite WebSockets con Fluid compute (https://vercel.com/docs/functions/websockets). Pero hay tres condiciones que afectan a KODELO:
+  - Cada conexión queda en **una** instancia de función, y la conexión se cierra cuando la función llega a su duración máxima. Según https://vercel.com/docs/functions/limitations la duración máxima es **300 s en Hobby** y **800 s en Pro** (1800 s en beta, solo para algunos runtimes y con configuración por función). El cliente tiene que reconectar.
+  - Al reconectar, el cliente puede caer en **otra instancia**. Por eso el estado de un duelo (problema, progreso, tiempo) no puede vivir en memoria del proceso: tiene que estar en MySQL/TiDB o en un almacén compartido como Redis, tal como recomienda la documentación de Vercel.
+  - Mientras una conexión está abierta, la instancia cuenta como memoria provisionada aunque no haya mensajes, así que cada duelo activo tiene coste.
+  - El código Express actual (`src/index.js`) crea un servidor HTTP y monta el socket sobre él; no está escrito para el patrón `api/*.js` de Vercel. Haría falta adaptarlo.
 - **Base de datos (TiDB Cloud Starter):** TiDB es compatible con el protocolo de MySQL, pero hay que comprobar antes de migrar:
   - El esquema usa `COLLATE=utf8mb4_0900_ai_ci` (`app/db/init/01-esquema.sql`). Confirmar en TiDB que esa collation existe en la versión del plan gratuito; si no, habría que cambiarla, y eso sería un cambio de esquema que hoy no está autorizado.
   - TiDB Cloud exige TLS. `src/db/pool.js` crea el pool sin opciones `ssl`, así que habría que añadir la configuración de certificado y probarla.
   - Las migraciones (`src/db/migraciones.js`) deben ejecutarse contra TiDB y comprobarse, no asumirse.
 - **Variables de entorno:** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `PORT`. Ninguna va en el repositorio.
 
-**Recomendación:** frontend en Vercel; backend y WebSocket en un servicio con proceso continuo; base en TiDB Cloud Starter tras comprobar la collation y el TLS.
+**Recomendación:** dos opciones válidas.
+- **A (más sencilla):** frontend en Vercel y backend con WebSocket en un servicio de proceso continuo (VM, Render, Railway o Fly.io). Sin límite de duración de conexión ni reconexiones forzadas por la plataforma.
+- **B (todo en Vercel):** posible, pero exige Pro para conexiones de 800 s, Redis o equivalente para compartir el estado entre instancias y reconexión transparente en el cliente. Más piezas que mantener.
+
+En ambos casos la base es TiDB Cloud Starter tras comprobar la collation y el TLS.
 
 ## 2. Qué hay que proteger antes de publicar
 
@@ -34,7 +42,7 @@ Estado a 31/12/2026. Este documento es una evaluación. No se ha publicado nada 
 
 Lo que existe y lo que falta:
 
-- **Existe:** el socket `/ws` acepta conexiones con token y responde a `ping`. La Arena muestra el problema, el editor, el reloj y el progreso propio. El ELO se calcula con la fórmula de `elo-service.js` y los duelos finalizados se leen en `/usuarios/yo/duelos`.
+- **Existe:** el socket `/ws` acepta conexiones con token y responde a `ping`. Vercel lo soportaría (ver sección 1), pero el estado del duelo debería salir de la memoria del proceso. La Arena muestra el problema, el editor, el reloj y el progreso propio. El ELO se calcula con la fórmula de `elo-service.js` y los duelos finalizados se leen en `/usuarios/yo/duelos`.
 - **Falta:**
   1. **Emparejamiento.** No hay cola ni búsqueda de rival. La Arena muestra «Sin emparejar» y el progreso del rival como «—».
   2. **Salas.** «Crear sala» y «Unirse» muestran un aviso de que llegan en una próxima versión. No hay código de sala en el servidor.
@@ -47,7 +55,7 @@ Hasta que existan esos cinco puntos, el duelo funciona solo en modo práctica, s
 ## 4. Orden sugerido
 
 1. Implementar el juez en un contenedor aislado.
-2. Añadir mensajes de duelo al socket y el emparejamiento sencillo.
+2. Añadir mensajes de duelo al socket, con el estado del duelo guardado fuera del proceso, y el emparejamiento sencillo.
 3. Limitar intentos de login y retirar datos de ejemplo.
 4. Probar TiDB Cloud (collation, TLS, migraciones) con una base de pruebas.
 5. Desplegar el backend en un servicio con proceso continuo y el frontend en Vercel.
