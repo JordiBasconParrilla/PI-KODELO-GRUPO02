@@ -78,7 +78,7 @@ function crearItem(hilo) {
   texto.className = 'ayuda-item__texto';
   const titulo = document.createElement('span');
   titulo.className = 'ayuda-item__titulo';
-  titulo.textContent = hilo.nombre;
+  titulo.textContent = hilo.asunto || hilo.nombre;
   const cuando = document.createElement('span');
   cuando.className = 'ayuda-item__fecha';
   cuando.textContent = fechaChat(hilo.ultimoMensajeEn ?? hilo.fecha);
@@ -135,7 +135,7 @@ function firmaDe(detalle) {
 
 function pintarChat(detalle) {
   $('chat').hidden = false;
-  $('chat-titulo').textContent = detalle.nombre;
+  $('chat-titulo').textContent = detalle.asunto || detalle.nombre;
   $('chat-fecha').textContent = fechaChat(detalle.fecha);
   const etiqueta = $('chat-estado');
   etiqueta.textContent = ESTADO_JUGADOR[detalle.estado] ?? '';

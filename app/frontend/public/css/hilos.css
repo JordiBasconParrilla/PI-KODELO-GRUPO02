@@ -8,6 +8,7 @@
 }
 
 .ayuda-conteo {
+  display: none;
   color: var(--d-sobre-suave);
   font-size: 15px;
 }
@@ -481,7 +482,7 @@
   }
 
   .ayuda-chat__titulo {
-    font-size: 22px;
+    font-size: 28px;
   }
 
   .ayuda-burbuja {

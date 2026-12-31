@@ -1,6 +1,7 @@
 import { pool } from '../db/pool.js';
 
 const EXPR_ULTIMO = `(SELECT MAX(m.fecha) FROM hilo_mensaje m WHERE m.hilo_id = h.id)`;
+const EXPR_ASUNTO = `(SELECT m.texto FROM hilo_mensaje m WHERE m.hilo_id = h.id ORDER BY m.fecha ASC, m.id ASC LIMIT 1)`;
 
 export async function emailDe(usuarioId) {
   const [filas] = await pool.query('SELECT email FROM usuario WHERE id = ?', [usuarioId]);
@@ -90,7 +91,7 @@ export async function cambiarEstado(conexion, hiloId, estado) {
 
 export async function hiloDelUsuario(usuarioId, hiloId) {
   const [filas] = await pool.query(
-    `SELECT h.id, h.nombre, h.estado, h.sin_leer, h.fecha, ${EXPR_ULTIMO} AS ultimoMensajeEn
+    `SELECT h.id, h.nombre, h.estado, h.sin_leer, h.fecha, ${EXPR_ULTIMO} AS ultimoMensajeEn, ${EXPR_ASUNTO} AS asunto
        FROM hilo h
       WHERE h.id = ? AND h.usuario_id = ?`,
     [hiloId, usuarioId]
@@ -100,7 +101,7 @@ export async function hiloDelUsuario(usuarioId, hiloId) {
 
 export async function listaDelUsuario(usuarioId, limite = 50) {
   const [filas] = await pool.query(
-    `SELECT h.id, h.nombre, h.estado, h.sin_leer AS sinLeer, h.fecha, ${EXPR_ULTIMO} AS ultimoMensajeEn
+    `SELECT h.id, h.nombre, h.estado, h.sin_leer AS sinLeer, h.fecha, ${EXPR_ULTIMO} AS ultimoMensajeEn, ${EXPR_ASUNTO} AS asunto
        FROM hilo h
       WHERE h.usuario_id = ?
       ORDER BY ultimoMensajeEn DESC, h.id DESC
