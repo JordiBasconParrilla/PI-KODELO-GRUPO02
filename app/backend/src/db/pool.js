@@ -3,6 +3,7 @@ import { config } from '../config/env.js';
 
 export const pool = mysql.createPool({
   ...config.db,
+  allowPublicKeyRetrieval: true,
   charset: 'utf8mb4',
   dateStrings: true,
   connectionLimit: 10,
