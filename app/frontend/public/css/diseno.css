@@ -1425,3 +1425,62 @@
 .ac-chat {
   scroll-margin-top: 16px;
 }
+
+[data-kody] {
+  display: inline-block;
+  flex: none;
+}
+
+[data-kody] .kody-cara {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kc-cuerpo {
+  fill: var(--kody-cuerpo, #4f46e5);
+  stroke: var(--kody-borde, none);
+  stroke-width: 2.5;
+}
+
+.kody--sobre-acento .kc-cuerpo {
+  fill: var(--kody-cuerpo-oscuro, #312e81);
+}
+
+.kc-antena { fill: var(--kody-antena, #f79009); }
+.kc-luz { fill: var(--kody-ojos, #a5f3c4); }
+.kc-trazo { stroke: var(--kody-ojos, #a5f3c4); }
+
+.kc-anima {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kc-parpadea { animation: kc-parpadea 4.6s infinite; }
+.kc-latido { animation: kc-latido 1.1s ease-in-out infinite; }
+.kody-cara--estrellas .kc-latido { animation-duration: 1.3s; }
+.kc-voltea { animation: kc-voltea 2.6s ease-in-out infinite; }
+.kc-flotaq { animation: kc-flotaq 2s ease-in-out infinite; }
+.kody-cara--dormido .kc-flotaq { animation-duration: 2.4s; }
+.kc-gota { animation: kc-gota 2.2s ease-in infinite; }
+.kc-brinca { animation: kc-brinca 1.2s ease-in-out infinite; }
+.kc-gira { animation: kc-gira 2.4s linear infinite; }
+.kc-tiembla { animation: kc-tiembla 0.5s linear infinite; }
+.kc-mira { animation: kc-mira 3.2s ease-in-out infinite; }
+
+@keyframes kc-parpadea { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes kc-latido { 50% { transform: scale(1.18); } }
+@keyframes kc-voltea { 0%, 60%, 100% { transform: scaleX(1); } 80% { transform: scaleX(0.1); } }
+@keyframes kc-flotaq { 50% { transform: translateY(-1.5px); } }
+@keyframes kc-gota { 0% { transform: translateY(-1px); opacity: 0; } 25%, 80% { opacity: 1; } 100% { transform: translateY(4px); opacity: 0; } }
+@keyframes kc-brinca { 50% { transform: translateY(-1.8px); } }
+@keyframes kc-gira { to { transform: rotate(360deg); } }
+@keyframes kc-tiembla { 25% { transform: translateX(-0.5px); } 75% { transform: translateX(0.5px); } }
+@keyframes kc-mira { 0%, 15%, 95%, 100% { transform: translateX(-6px); } 45%, 65% { transform: translateX(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-anima,
+  .kc-mira {
+    animation: none;
+  }
+}

@@ -1,3 +1,5 @@
+import { CARAS } from './kody-caras.js';
+
 const CSS = `
 .kody-esc{position:relative;overflow:hidden}
 .kody-esc.kody-cursor{cursor:none}
@@ -128,7 +130,12 @@ function audio() {
   if (AC.state === 'suspended') AC.resume();
   return AC;
 }
-['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => audio(), { capture: true }));
+let escuchaAudio = false;
+function prepararAudio() {
+  if (escuchaAudio) return;
+  escuchaAudio = true;
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => audio(), { capture: true }));
+}
 const R = (a, b) => a + Math.random() * (b - a);
 function tono(f0, f1, dur, o) {
   o = o || {}; const t = AC.currentTime + (o.at || 0), osc = AC.createOscillator(), g = AC.createGain();
@@ -173,6 +180,7 @@ function estilos() {
 
 function montar(st, opciones) {
   estilos();
+  prepararAudio();
   const op = Object.assign({ modo: 'libre', escala: 1, perseguir: true, mudo: false, zonaIzq: 0, zonaArr: 0, acciones: null, esArena: false, botonSonido: null, evitar: null }, opciones || {});
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   st.classList.add('kody-esc');
@@ -412,4 +420,84 @@ function montar(st, opciones) {
   };
 }
 
-export const KODY = { montar, ACCIONES, ajustar, config: () => CFG, probabilidades, stats: () => Object.assign({}, STATS), escuchar: f => oyentes.push(f) };
+const MOMENTO_MS = 3000;
+const CLAVE_MODELO = 'kodelo.kody.modelo';
+const MODELOS = {
+  'kody-neon': { cuerpo: '#1E1B4B', 'cuerpo-oscuro': '#1E1B4B', borde: '#A5B4FC', ojos: '#67E8F9', antena: '#E879F9' }
+};
+const COLORES = ['cuerpo', 'cuerpo-oscuro', 'borde', 'ojos', 'antena'];
+const estados = new WeakMap();
+
+function dibujo(nombre) {
+  const cara = Object.hasOwn(CARAS, nombre) ? nombre : 'feliz';
+  return [cara, `<rect class="kc-cuerpo" x="12.2" y="19.6" width="63.6" height="53.7" rx="17"/><rect x="22" y="31.8" width="44" height="24.4" rx="9.8" fill="#101828"/>${CARAS[cara].dibujo}<path d="M44 19.6V9.8" stroke="#C7C8FA" stroke-width="3" stroke-linecap="round"/><circle class="kc-antena" cx="44" cy="8.6" r="4.3"/>`];
+}
+
+function cara(nombre, tamano) {
+  const [real, trazos] = dibujo(nombre);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '8 2 72 74');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', `kody-cara kody-cara--${real}`);
+  if (tamano) { svg.setAttribute('width', tamano); svg.setAttribute('height', tamano); }
+  svg.innerHTML = trazos;
+  return svg;
+}
+
+function mostrar(caja, nombre) {
+  const estado = estados.get(caja);
+  if (estado.vista === nombre) return;
+  estado.vista = nombre;
+  caja.replaceChildren(cara(nombre));
+}
+
+function poner(caja, nombre) {
+  if (!caja) return;
+  if (!estados.has(caja)) estados.set(caja, { base: 'feliz', vista: null, reloj: null, ocupado: null });
+  const estado = estados.get(caja);
+  estado.base = nombre;
+  if (!estado.reloj) mostrar(caja, estado.ocupado || nombre);
+}
+
+function ocupar(caja, nombre) {
+  if (!caja) return;
+  if (!estados.has(caja)) poner(caja, caja.dataset.kody || 'feliz');
+  const estado = estados.get(caja);
+  clearTimeout(estado.reloj);
+  estado.reloj = null;
+  estado.ocupado = nombre;
+  mostrar(caja, nombre);
+}
+
+function desocupar(caja) {
+  const estado = estados.get(caja);
+  if (!estado) return;
+  estado.ocupado = null;
+  if (!estado.reloj) mostrar(caja, estado.base);
+}
+
+function momento(caja, nombre, ms = MOMENTO_MS) {
+  if (!caja) return;
+  if (!estados.has(caja)) poner(caja, caja.dataset.kody || 'feliz');
+  const estado = estados.get(caja);
+  clearTimeout(estado.reloj);
+  mostrar(caja, nombre);
+  estado.reloj = setTimeout(() => { estado.reloj = null; mostrar(caja, estado.ocupado || estado.base); }, ms);
+}
+
+function aplicarModelo(nombre) {
+  const colores = MODELOS[nombre] || {};
+  COLORES.forEach(c => (colores[c] ? document.documentElement.style.setProperty(`--kody-${c}`, colores[c]) : document.documentElement.style.removeProperty(`--kody-${c}`)));
+}
+
+function modelo(imagen) {
+  const nombre = String(imagen || '').split('/').pop().replace(/\.svg$/, '');
+  aplicarModelo(nombre);
+  try { localStorage.setItem(CLAVE_MODELO, nombre); } catch (e) { }
+}
+
+try { aplicarModelo(localStorage.getItem(CLAVE_MODELO)); } catch (e) { }
+document.querySelectorAll('[data-kody]').forEach(caja => poner(caja, caja.dataset.kody));
+
+export const KODY = { cara, poner, momento, ocupar, desocupar, modelo, CARAS: Object.keys(CARAS), montar, ACCIONES, ajustar, config: () => CFG, probabilidades, stats: () => Object.assign({}, STATS), escuchar: f => oyentes.push(f) };

@@ -1,6 +1,7 @@
 import { api, cerrarSesion, leerSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { formatoNumero } from './formato.js';
+import { KODY } from './kody.js';
 
 const ROLES_ADMIN = ['ADMIN', 'MODERADOR'];
 
@@ -66,8 +67,13 @@ export function iniciarCabecera() {
     .then((datos) => {
       pintarMonedasCabecera(datos);
       pintarAvisos(datos);
+      KODY.modelo(datos.avatar);
     })
     .catch(() => {});
+
+  document.querySelectorAll('.d-monedero').forEach((monedero) => {
+    monedero.addEventListener('pointerenter', () => KODY.momento(document.getElementById('kody-titulo'), 'arriba'));
+  });
 
   document.querySelectorAll('[data-seccion]').forEach((elemento) => {
     elemento.addEventListener('click', (evento) => {

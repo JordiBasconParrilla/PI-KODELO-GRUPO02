@@ -2,6 +2,7 @@ import { api, exigirSesion } from './api.js';
 import { mostrarToast } from './barra-lateral.js';
 import { iniciarCabecera, pintarMonedasCabecera } from './cabecera.js';
 import { formatoNumero } from './formato.js';
+import { KODY } from './kody.js';
 
 const TODO = 'TODO';
 const INVENTARIO = 'INVENTARIO';
@@ -261,6 +262,7 @@ async function comprar(item, boton) {
     pintarMonedasCabecera(resultado);
     await recargarItems();
     const saldo = resultado.monedasIlimitadas ? 'Como administrador no gastas monedas.' : `Te quedan ${resultado.monedas} monedas.`;
+    KODY.momento($('kody-titulo'), 'enamorado');
     mostrarToast(`¡Comprado! ${resultado.item} ya está en tu inventario. ${saldo}`, 'ok');
   } catch (error) {
     mostrarToast(error.message, 'error');
@@ -275,6 +277,8 @@ async function equipar(item, boton) {
   try {
     await api(`/tienda/${item.id}/equipar`, { metodo: 'POST' });
     await recargarItems();
+    if (item.tipo === 'AVATAR') KODY.modelo(item.imagen);
+    KODY.momento($('kody-titulo'), 'enamorado');
     mostrarToast(`${item.nombre} equipado`, 'ok');
   } catch (error) {
     mostrarToast(error.message, 'error');

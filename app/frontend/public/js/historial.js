@@ -4,6 +4,7 @@ import { iniciarCabecera } from './cabecera.js';
 import { $, bajarAlDetalle, h, prepararPestanas } from './dom.js';
 import { RESULTADOS, claseInsignia, conSigno, contexto, duracion, fechaRelativa, inicial, mayuscula } from './duelo-comun.js';
 import { formatoNumero } from './formato.js';
+import { KODY } from './kody.js';
 
 const LIMITE = 50;
 const DURACION_DUELO = 600;
@@ -106,7 +107,7 @@ function pintarVacio(total) {
   $('vacio').hidden = !vacio;
   if (!vacio) return;
   $('vacio').replaceChildren(
-    h('img', { src: '/img/kody-grande.svg', width: 110, height: 110, alt: '' }),
+    KODY.cara('feliz', 110),
     h('p', {}, total ? 'No hay duelos con ese resultado.' : 'Todavía no has jugado ningún duelo.'),
     total ? '' : h('a', { clase: 'd-boton d-boton--principal', href: '/arena' }, 'Buscar partida'));
 }

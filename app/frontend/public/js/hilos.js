@@ -3,6 +3,7 @@ import { mostrarToast } from './barra-lateral.js';
 import { actualizarAvisos, iniciarCabecera } from './cabecera.js';
 import { bajarAlDetalle } from './dom.js';
 import { formatoNumero } from './formato.js';
+import { KODY } from './kody.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_CONSULTA = 1000;
@@ -292,6 +293,8 @@ if (exigirSesion()) {
     if ($('nombre').getAttribute('aria-invalid') === 'true') marcarError('nombre', '');
   });
   $('formulario-hilo').addEventListener('submit', enviarConsulta);
+  $('consulta').addEventListener('input', () => KODY.momento(document.querySelector('.ayuda-invitacion__kody'), 'abajo', 1500));
+  $('respuesta').addEventListener('input', () => KODY.momento($('kody-titulo'), 'abajo', 1500));
   $('formulario-respuesta').addEventListener('submit', enviarRespuesta);
   $('boton-nueva').addEventListener('click', () => pintarVistaTabs('nueva'));
 
