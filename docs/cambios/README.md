@@ -4,6 +4,7 @@ Aquí se apunta **todo cambio** que se haga en el proyecto: código, diseño, ba
 
 | Archivo | Resumen |
 | --- | --- |
+| [`2027-01-01.md`](2027-01-01.md) | Anuncio «Un duelo» en 3D y guion de su voz en off |
 | [`2026-12-31.md`](2026-12-31.md) | Administración, Historial, Ranking, KODY y Arena con el diseño nuevo; rutas de ranking y detalle de duelo |
 | [`2026-12-30.md`](2026-12-30.md) | Ruta de duelos finalizados y rediseño de Inicio en PC, tablet y móvil |
 | [`2026-12-10.md`](2026-12-10.md) | MER conceptual de la Revisión 1 con las 9 entidades |

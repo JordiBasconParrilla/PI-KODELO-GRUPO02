@@ -4,6 +4,7 @@ Formato: la entrada más reciente arriba. Cada versión enlaza a la sesión de l
 
 | Fecha | Versión | Cambios | Sesión |
 | :--- | :---: | :--- | :--- |
+| 01/01/2027 | `v3.11` | Anuncio «Un duelo» en 3D y guion de voz en `docs/recursos/anuncio/`. | [Sesión 13](prompts/2027-01-01-sesion-13.md) |
 | 31/12/2026 | `v3.10` | Anuncio vertical de KODELO de 60 segundos en `docs/recursos/anuncio/`. | [Sesión 12](prompts/2026-12-31-sesion-12.md) |
 | 30/12/2026 | `v3.9` | Inicio rediseñado (PC, tablet y móvil) con la ruta de duelos finalizados del usuario. | [Sesión 11](prompts/2026-12-30-sesion-11.md) |
 | 10/12/2026 | `v3.8` | MER conceptual del repositorio sustituido por el de 9 entidades de la memoria de la Revisión 1. | [Sesión 10](prompts/2026-12-10-sesion-10.md) |
